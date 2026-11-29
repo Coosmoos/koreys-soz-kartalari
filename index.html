@@ -100,6 +100,8 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .g-p{font-size:14.5px;line-height:1.6;color:#2f2a25}
 .g-list{margin:4px 0 0;padding-left:20px;font-size:14.5px;line-height:1.7}
 .g-list.warn li::marker{content:"⚠️ "}
+.g-pages{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.g-pages img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;display:block}
 .g-qa{border-left:3px solid var(--blue);padding:4px 0 4px 10px;margin:8px 0}
 .g-qa .q{font-weight:700;font-size:14px;margin-bottom:4px}
 .g-img{width:100%;border-radius:12px;border:1px solid var(--line);margin-top:6px}
@@ -1543,6 +1545,7 @@ function gramBody(g, full){
     <div class="g-head"><div class="g-title ko">${esc(g.title)}</div>${spk(g.title.replace(/[-()]/g,""))}</div>
     <div>${g.name_uz?`<span class="tag">${esc(g.name_uz)}</span>`:""}${g.level?`<span class="tag h">${esc(g.level)}</span>`:""}</div>
     ${g.topic||(g.question&&!looksJSON(g.question))?`<div class="g-ask">${g.topic?`<b>Mavzu:</b> ${esc(g.topic)}`:""}${g.question&&!looksJSON(g.question)?`<br><b>Savolim:</b> ${esc(g.question)}`:""}</div>`:""}
+    ${(g.pages||[]).length?`<div class="sec-t">📖 Darslikdagi tushuntirish</div><div class="g-pages">${g.pages.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${i+1}-sahifa" loading="lazy"></a>`).join("")}</div><div class="hint-s">Sahifani bossangiz, kattalashtirib ko'rasiz.</div>`:""}
     ${g.meaning?`<div class="sec-t">Ma'nosi</div><div class="g-p">${para(g.meaning)}</div>`:""}
     ${g.form.length?`<div class="sec-t">Qanday qo'shiladi</div><ul class="g-list ko">${g.form.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
     ${g.explanation?`<div class="sec-t">Tushuntirish</div><div class="g-p">${para(g.explanation)}</div>`:""}
@@ -1612,7 +1615,7 @@ function gramQuestions(onlyId){
       const opts=shuffle([g, ...shuffle(withMeaning.filter(x=>x.id!==g.id)).slice(0,3)]);
       qs.push({kind:"meaning", g, q:{options:opts.map(x=>x.meaning), answer:g.meaning}});
     }
-    if(grams.length>=2){
+    if(grams.length>=2 && !/→/.test(((g.quiz||[])[0]||{}).sentence||"")){
       const c=[...(g.quiz||[]).map(fixCloze), ...autoCloze(g)][0];
       if(c){ const others=shuffle(grams.filter(x=>x.id!==g.id)).slice(0,3);
         qs.push({kind:"which", g, q:{sentence:c.sentence, uz:c.uz, options:shuffle([g.title,...others.map(x=>x.title)]), answer:g.title, full:c.sentence.replace("___",c.answer)}}); }
@@ -1707,7 +1710,7 @@ function wirePaste(){
 }
 async function moreQuiz(g, st){
   const j = await gemini([{text:`Koreys grammatikasi bo'yicha 8 ta yangi test savoli tuz. Faqat JSON qaytar. ___ o'rniga answer qo'yilganda gap to'liq va to'g'ri bo'lsin; asos so'zni ___ dan oldin takrorlama.
-Mavzu: ${g.title}. Ma'nosi: ${g.meaning||""}. Tushuntirish: ${(g.explanation||"").slice(0,3000)}
+Mavzu: ${g.title}. Ma'nosi: ${g.meaning||""}. Tushuntirish: ${(g.explanation||g.source||"").slice(0,3000)}
 Mavjud savollarni takrorlama: ${JSON.stringify((g.quiz||[]).map(q=>q.sentence))}
 Format: {"quiz":[{"sentence":"gap, grammatika o'rnida ___","base":"asos so'z","answer":"to'g'ri shakl","options":["4 ta variant, biri to'g'ri"],"uz":"o'zbekcha tarjima"}]}`}]);
   return normGram({title:g.title, quiz:j.quiz||[]}).quiz;
@@ -2742,15 +2745,21 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-35-v1";
+const SEED_ID="20-40-v2";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
   try{
     const s=await (await fetch("seed-20-35.json",{cache:"no-cache"})).json();
     // foydalanuvchi so'rovi: eski grammatika mavzulari o'chiriladi, darslik mavzulari qo'shiladi
-    for(const g of grams.filter(g=>!String(g.id).startsWith("L"))) await removeGram(g.id);
+    if(!LS.get("seed","")) for(const g of grams.filter(g=>!String(g.id).startsWith("L"))) await removeGram(g.id);
     const now=Date.now(), have=new Set(grams.map(g=>g.id));
+    // mavjud darslik mavzularini yangilash (o'rganish natijalari, izoh va savollaringiz saqlanadi)
+    const upd=[];
+    for(const sg of s.grammar){ const g=grams.find(x=>x.id===sg.id); if(!g) continue;
+      for(const k of ["title","name_uz","level","meaning","form","explanation","examples","mistakes","compare","quiz","pages","source","num"]) g[k]=sg[k];
+      upd.push(stamp(g)); }
+    if(upd.length) await idb.gPutMany(upd);
     const ng=s.grammar.filter(g=>!have.has(g.id)).map((g,i)=>stamp({...g, qa:[], created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(ng.length){ await idb.gPutMany(ng); grams.push(...ng); }
     for(const f of s.folders) if(!folders.find(x=>x.id===f.id)) folders.push({...f, mod:now});
@@ -2759,7 +2768,7 @@ async function applySeed(){
     const nw=s.words.filter(w=>!kos.has(w.ko)&&!ids.has(w.id)).map((w,i)=>stamp({...w, roman:"", en:"", note:"", hanja:"", examples:[], img:null, created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(nw.length){ await idb.putMany(nw); cards.push(...nw); }
     LS.set("seed", SEED_ID); scheduleSync(); renderAll();
-    notice(`📚 20–35-darslar qo'shildi: ${ng.length} ta grammatika mavzusi va ${nw.length} ta yangi so'z (mavzular bo'yicha papkalarda).`);
+    notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu (39–40-darslar)${upd.length?`, ${upd.length} ta mavzuga asl darslik sahifalari qo'shildi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}.`);
   }catch(e){} finally{ seeding=false; }
 }
 

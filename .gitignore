@@ -17,3 +17,5 @@ koreys-sozlar-*.json
 # ilova ikonkalari yuklanishi kerak
 !icons/
 !icons/*.png
+!lessons/
+!lessons/*.jpg
