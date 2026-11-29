@@ -1593,7 +1593,7 @@ const COMMON_GR = ["은","는","이","가","을","를","에","에서","로","으
 function autoCloze(g){
   const vars=gVariants(g.title); if(!vars.length) return [];
   const seen=new Set((g.quiz||[]).map(q=>q.sentence)), out=[];
-  const pool=[...g.examples, ...extractExamples(g.explanation)].filter(e=>e.ko);
+  const pool=[...g.examples, ...(String(g.id).startsWith("L")?[]:extractExamples(g.explanation))].filter(e=>e.ko && !/→/.test(e.ko));
   for(const ex of pool){
     const v=vars.find(v=>ex.ko.includes(v)); if(!v) continue;
     const sentence=ex.ko.replace(v,"___"); if(seen.has(sentence)) continue; seen.add(sentence);
@@ -2745,7 +2745,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-40-v2";
+const SEED_ID="20-40-v3";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -2768,7 +2768,7 @@ async function applySeed(){
     const nw=s.words.filter(w=>!kos.has(w.ko)&&!ids.has(w.id)).map((w,i)=>stamp({...w, roman:"", en:"", note:"", hanja:"", examples:[], img:null, created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(nw.length){ await idb.putMany(nw); cards.push(...nw); }
     LS.set("seed", SEED_ID); scheduleSync(); renderAll();
-    notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu (39–40-darslar)${upd.length?`, ${upd.length} ta mavzuga asl darslik sahifalari qo'shildi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}.`);
+    notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu (39–40-darslar)${upd.length?`, ${upd.length} ta mavzuning tushuntirishi darslikdagidek yangilandi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}.`);
   }catch(e){} finally{ seeding=false; }
 }
 
