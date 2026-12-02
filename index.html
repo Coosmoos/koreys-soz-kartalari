@@ -155,7 +155,7 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .fb-h{font-weight:800;font-size:18px}
 .fb-c{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fb-s{font-size:13px;opacity:.9}
-.fb-bar .btn{margin-top:6px;align-self:stretch}
+.fb-bar .btn{margin-top:6px;align-self:flex-end;min-width:170px}
 .btn.green{background:var(--green);border-color:var(--green);color:#fff}
 .end-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 @media (max-width:480px){.end-stats{grid-template-columns:1fr 1fr}}
@@ -454,6 +454,10 @@ body.nav-dark nav.tabs button{color:rgba(255,255,255,.72)}
 body.nav-dark nav.tabs button.on{color:#fff}
 body.nav-dark nav.tabs button.on i{background:rgba(255,255,255,.18)}
 body.nav-dark nav.tabs .badge{border-color:var(--navbg)}
+
+.nav-r{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap}
+.nav-r .sp{flex:1}
+.nav-r #spPrev{min-width:52px;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -1418,7 +1422,7 @@ async function renderSP(){
         <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz):"ko'rish uchun bosing"}</span></button>
         <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?esc(x.n):"ko'rish uchun bosing"}</span></button>
       </div>
-      <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>← Oldingi</button><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
+      <div class="nav-r"><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><span class="sp"></span><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>←</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
     wireBack(); wireRate();
     const go=d=>{ sp.i=Math.max(0,Math.min(sp.list.length-1,sp.i+d)); sp.open={}; renderSP(); if(LS.get("spAutoSpeak",true)) speak(sp.list[sp.i].ko, ttsRate()); };
     $("#spPlay").onclick=()=>speak(x.ko, ttsRate()); $("#spSlow").onclick=()=>speak(x.ko, Math.max(.4, ttsRate()*.6));
@@ -1458,7 +1462,7 @@ async function renderSP(){
   if(q.k==="uz") body=`<div class="q-title">Gapning tarjimasini tanlang</div><div class="sp-ko ko">${esc(x.ko)} <button class="iconbtn" data-again>🔊</button><button class="iconbtn" data-ai="${esc(x.ko)}">✨</button></div>`;
   if(q.k==="cloze") body=`<div class="q-title">Bo'sh joyga to'g'ri qismni qo'ying</div><div class="sp-ko ko">${esc(x.ko).replace(esc(q.ans),'<span class="blank">___</span>')}</div><div class="muted" style="font-size:13.5px">${esc(x.uz)}</div>`;
   if(q.k==="listen") body=`<div class="q-title">Eshiting va qaysi gap ekanini toping</div><div style="text-align:center;margin:10px 0"><button class="btn primary big-play" data-again>🔊</button> <button class="btn" data-slow>🐢</button> <button class="btn" data-ai="${esc(x.ko)}">✨</button></div>`;
-  if(q.k==="order") body=`<div class="q-title">Gapni tuzing</div><div class="muted" style="font-size:15px;margin-bottom:8px">${esc(x.uz)}</div><div class="ord-ans ko" id="ordA"></div><div class="ord-pool ko" id="ordP"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ordClr">Tozalash</button><button class="btn primary" id="ordChk">Tekshirish</button></div>`;
+  if(q.k==="order") body=`<div class="q-title">Gapni tuzing</div><div class="muted" style="font-size:15px;margin-bottom:8px">${esc(x.uz)}</div><div class="ord-ans ko" id="ordA"></div><div class="ord-pool ko" id="ordP"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ordClr">Tozalash</button><button class="btn primary" id="ordChk">Tekshirish</button></div>`;
   el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${body}${q.opts?`<div class="optsq ${q.k==="cloze"?"":"one"}">${q.opts.map((o,i)=>`<button class="${q.k==="uz"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>`:""}</div>${rateBar()}<div id="spFb"></div></div>`;
   wireRate();
   $("#spQ").onclick=()=>{ sp={mode:"test",view:"setup",sel:sp.sel,n:sp.n}; renderSP(); };
@@ -1532,7 +1536,7 @@ function renderPractice(){
     el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>${c.pos?`<span class="tag">${esc(c.pos)}</span>`:""}
       <input id="ans" class="field ko" style="margin-top:14px;text-align:center;font-size:20px" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off">
       <div class="fb" id="fb"></div>
-      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn primary" id="chk">Tekshirish</button><button class="btn" id="skip">Bilmayman</button></div></div></div>`;
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="skip">Bilmayman</button><button class="btn primary" id="chk">Tekshirish</button></div></div></div>`;
     const inp=$("#ans"); inp.focus();
     const norm=s=>String(s).normalize("NFC").replace(/[\s.,!?~·]/g,"");
     const finish=ok=>{
@@ -1552,7 +1556,7 @@ function renderPractice(){
     ${askKo?`<div class="word-ko" style="font-size:44px">${esc(c.ko)}</div><div class="row" style="justify-content:center;margin-top:6px">${spk(c.ko)}</div>`:`${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>`}
     <div class="optsq">${opts.map(o=>`<button data-o="${esc(o.id)}" class="${askKo?"":"ko"}">${esc(askKo?o.uz:o.ko)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>
-    <div class="row hidden" id="nx" style="justify-content:center"><button class="btn primary" id="nextQ">Keyingisi →</button></div></div></div>`;
+    <div class="row hidden" id="nx" style="justify-content:flex-end"><button class="btn primary" id="nextQ">Keyingisi →</button></div></div></div>`;
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
     if(pr.answered) return; pr.answered=true;
     const ok=b.dataset.o===c.id; logAnswer("wp", ok, c.ko); if(ok) pr.score++; else { b.classList.add("wrong"); markWrong(c); }
