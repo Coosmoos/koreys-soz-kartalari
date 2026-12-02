@@ -1415,10 +1415,10 @@ function speakSeq(list, onStep, onDone){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Hammasi (20–42)"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Hammasi (20–43)"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
-  if(sel==="39"||sel==="40") return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
+  if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
@@ -1546,7 +1546,7 @@ function renderPractice(){
         <button class="mode" data-m="mc-uz" ${pool.length<4?"disabled":""}><div class="i">🖼️→한</div><b>Koreyschasini toping</b><span>Rasm va ma'no — koreyscha so'zni tanlang</span></button>
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–42-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–43-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -3272,7 +3272,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-42-v4";
+const SEED_ID="20-43-v5";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
