@@ -492,6 +492,14 @@ body.nav-l:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 body.nav-top:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){bottom:calc(20px + env(safe-area-inset-bottom))}
 body.back-br #gBack.primary, body.back-bl #gBack.primary{background:var(--accent)}
 body:is(.back-bl,.back-br) .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* papka ichidagi kartalar: rasm ustunni kengaytirmasin */
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{min-width:0;overflow:hidden}
+.tile .pic{width:100%;overflow:hidden}
+.tile .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .k,.tile .u{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
