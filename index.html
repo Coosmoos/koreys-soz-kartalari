@@ -468,6 +468,9 @@ html,body{overflow-x:hidden;max-width:100%}
   .brand{flex:1 1 100%}
   .stats{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}
 }
+
+#bkTip{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(20,24,38,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
+#bkTip.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -1437,7 +1440,7 @@ async function renderSP(){
     const go=d=>{ sp.i=Math.max(0,Math.min(sp.list.length-1,sp.i+d)); sp.open={}; renderSP(); if(LS.get("spAutoSpeak",true)) speak(sp.list[sp.i].ko, ttsRate()); };
     $("#spPlay").onclick=()=>speak(x.ko, ttsRate()); $("#spSlow").onclick=()=>speak(x.ko, Math.max(.4, ttsRate()*.6));
     $("#spPrev").onclick=()=>go(-1); $("#spNext").onclick=()=>{ if(sp.i<sp.list.length-1) go(1); };
-    document.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ const g=grams.find(z=>z.num===b.dataset.gt); if(g) openGram(g.id); else notice("Bu mavzu grammatikada topilmadi"); });
+    document.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ const g=grams.find(z=>z.num===b.dataset.gt); if(g){ gReturn="sp"; openGram(g.id); } else notice("Bu mavzu grammatikada topilmadi"); });
     $("#spAll").onclick=()=>{ sp.open=Object.keys(o).length?{}:{p:1,uz:1,n:1}; renderSP(); };
     el.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ sp.open[b.dataset.op]=!o[b.dataset.op]; renderSP(); });
     $("#spAuto").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); renderSP(); return; }
@@ -1884,7 +1887,7 @@ $("#importIn").onchange=async e=>{
 };
 
 /* ================= GRAMMATIKA ================= */
-let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "";
+let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "", gReturn = null;
 
 async function persistGram(g){ stamp(g); const i=grams.findIndex(x=>x.id===g.id); if(i>=0) grams[i]=g; else grams.push(g); await idb.gPut(g); scheduleSync(); }
 async function removeGram(id){ const t=(await idb.get("gdeleted"))||{}; t[id]=Date.now(); await idb.set("gdeleted",t); await idb.gDel(id); grams=grams.filter(x=>x.id!==id); scheduleSync(); }
@@ -2304,8 +2307,9 @@ function renderGPreview(){
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
-    <button class="btn sm" id="gBack">← Orqaga</button>
+    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gReturn?"↩ Gapga qaytish":"← Orqaga"}</button>
     <div class="panel" style="margin-top:10px">${gramBody(g, true)}
+      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">↩ O'qiyotgan gapimga qaytish</button>`:""}
       <div class="row" style="margin-top:14px">
         <button class="btn sm primary" id="gTest" ${gramQuestions(g.id).length||settings.key?"":"disabled"}>✍️ Shu mavzu bo'yicha test (${Math.max(gramQuestions(g.id).length, settings.key?7:0)}+)</button>
         <button class="btn sm" id="gMore">➕ Yana 8 ta savol</button>
@@ -2326,7 +2330,9 @@ function renderGDetail(){
         <button class="btn sm" id="gDel" style="color:var(--red)">O'chirish</button>
       </div>
     </div>`;
-  $("#gBack").onclick=()=>{ gOpen=null; renderGrammar(); };
+  const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); window.scrollTo(0,0); };
+  $("#gBack").onclick=()=>{ if(gReturn) return back2sp(); gOpen=null; renderGrammar(); };
+  if($("#gRet")) $("#gRet").onclick=back2sp;
   const ask=async()=>{
     const q=$("#gAsk").value.trim(); if(!q) return; if(!settings.key){ openSettings(); return; }
     const st=$("#gAskSt"); st.className="status"; st.innerHTML='<span class="spinner"></span> Javob tayyorlanmoqda…'; $("#gAskBtn").disabled=true;
@@ -3279,6 +3285,31 @@ async function applySeed(){
   }catch(e){} finally{ seeding=false; }
 }
 
+/* ================= orqaga tortish (Android) ================= */
+let bkArm=0, bkTipT=0;
+function bkTip(m){ let t=$("#bkTip"); if(!t){ t=document.createElement("div"); t.id="bkTip"; document.body.appendChild(t); }
+  t.textContent=m; t.classList.add("on"); clearTimeout(bkTipT); bkTipT=setTimeout(()=>t.classList.remove("on"),1900); }
+function twice(m, act){ if(Date.now()-bkArm<2000){ bkArm=0; act(); return; } bkArm=Date.now(); bkTip(m); }
+function appBack(){
+  const vis=q=>{ const e=$(q); return e && e.offsetParent!==null ? e : null; };
+  if($("#modal").classList.contains("on")){ const x=$("#mx"); x?x.click():closeModal(); return true; }
+  if(foldersOpen){ foldersOpen=false; renderFolders(); return true; }
+  for(const q of ["#gBack","#spBack","#libBack","#nBack"]){ const e=vis(q); if(e){ e.click(); return true; } }
+  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ twice("Testdan chiqish uchun yana bir marta torting", ()=>e.click()); return true; } }
+  if(tab==="practice" && pr){ twice("Mashqdan chiqish uchun yana bir marta torting", ()=>{ pr=null; renderAll(); }); return true; }
+  if(tab==="review" && session){ twice("Takrorlashdan chiqish uchun yana bir marta torting", ()=>{ session=null; renderAll(); }); return true; }
+  if(tab!=="add"){ $(`nav.tabs button[data-tab=add]`).click(); window.scrollTo(0,0); return true; }
+  return false;
+}
+let bkExit=false;
+history.replaceState({root:1},""); history.pushState({app:1},"");
+addEventListener("popstate",()=>{
+  if(bkExit) return;
+  if(appBack()){ history.pushState({app:1},""); return; }
+  if(Date.now()-bkArm<2000){ bkExit=true; history.back(); return; }
+  bkArm=Date.now(); bkTip("Ilovadan chiqish uchun yana bir marta torting"); history.pushState({app:1},"");
+});
+
 /* ================= tabs & init ================= */
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   tab=b.dataset.tab;
@@ -3286,7 +3317,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   ["add","review","practice","library","grammar","numbers"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
   foldersOpen=false; renderFolders(); renderRecBar();
-  if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; }
+  if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; gReturn=null; }
   if(tab!=="library") libFolder=null;
   if(tab!=="numbers"){ nl=null; numView="home"; }
   if(tab!=="practice") pr=null;
