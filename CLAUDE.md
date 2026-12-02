@@ -24,7 +24,7 @@ add flow (so'z: Gemini / ChatGPT natijasini joylash; skan rejimlari) · folders 
 GRAMMATIKA (`renderGrammar` ro'yxat, `renderGramAdd` qo'shish paneli, `fixCloze`, `gramQuestions`, test) · SONLAR · STATISTIKA va GOOGLE SHEETS · Google Drive sinxronlash (`syncNow`, tombstone'lar) ·
 Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`applySeed`, deterministik id: `L20-1`, `w-…`, `t-…`) · tabs & init.
 
-- Dizayn: `<style>` oxiridagi `/* ===== dizayn v2 ===== */` bloki (ranglar, pastki menyu, `.fchip` papka kartalari).
+- Dizayn: `<style>` oxiridagi `dizayn v2` va `sozlanadigan ko.rinish` bloklari; `applyUI/uiBlock` (LS "ui": accent, nav, icons, pos, fpos). Papka tanlagich `#fPick` + `.flist`. Grammatika: `gRecs/markRead` (tavsiya, `g.seen`), `startGTest(20)` (usage turi), `logG` → statDays "g:<id>", `gStatsHTML`.
 
 ## Ma'lumot modeli
 - Karta: `{id, ko, roman, uz, en, pos, note, examples[{ko,roman,uz,en}], img, folder, lesson, due, reps, interval, ease, lapses, mod}`

@@ -367,6 +367,57 @@ nav.tabs .badge{top:3px;right:calc(50% - 26px);border:2px solid #fff}
 .face{border:0;border-radius:24px}
 .bar i{background:var(--accent)}
 .chip.on{background:var(--accent);border-color:var(--accent)}
+
+/* ===== sozlanadigan ko'rinish, tavsiyalar, papka ro'yxati ===== */
+nav.tabs button.on i{background:color-mix(in srgb,var(--accent) 13%,#fff)}
+.fchip.on{background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.field:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.g-num{background:var(--blue-soft)}
+nav.tabs .emo{display:none;font-size:20px;line-height:1}
+body.icons-emoji nav.tabs svg{display:none} body.icons-emoji nav.tabs .emo{display:block}
+body.icons-text nav.tabs i{display:none} body.icons-text nav.tabs button{padding:12px 2px;font-size:12.5px}
+body.nav-s nav.tabs svg{width:17px;height:17px} body.nav-s nav.tabs i{height:22px} body.nav-s nav.tabs button{font-size:9.5px;padding:5px 0 4px;gap:2px}
+body.nav-l nav.tabs svg{width:26px;height:26px} body.nav-l nav.tabs i{height:36px;width:52px} body.nav-l nav.tabs button{font-size:12px;padding:10px 0 9px} body.nav-l .emo{font-size:25px}
+@media (max-width:720px){
+  body.nav-l .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.nav-top nav.tabs{position:sticky;top:6px;bottom:auto;left:auto;right:auto;margin-bottom:12px}
+  body.nav-top .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  body.fold-bottom .folders{position:fixed;left:8px;right:8px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:14;margin:0;flex-direction:column-reverse}
+  body.fold-bottom.nav-l .folders{bottom:calc(104px + env(safe-area-inset-bottom))} body.fold-bottom.nav-s .folders{bottom:calc(70px + env(safe-area-inset-bottom))}
+  body.fold-bottom .wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+  body.fold-bottom .flist{max-height:52vh}
+}
+.folders{display:flex;flex-direction:column;align-items:stretch;gap:8px;overflow:visible}
+.fpick{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-radius:16px;border:0;background:#fff;box-shadow:var(--shadow);text-align:left}
+.fpick .fe{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--blue-soft)}
+.fpick .ft{display:flex;flex-direction:column;min-width:0;flex:1}.fpick .ft small{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.fpick b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpick .fm{font-size:12px;color:var(--muted);white-space:nowrap}.fpick .fm em,.fchip small em{font-style:normal;color:var(--red);font-weight:700}
+.fpick .fa{color:var(--accent);font-size:13px;margin-left:2px}
+.flist{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(23,26,38,.16);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow-y:auto;animation:up .15s ease-out}
+.flist .fchip{min-width:0;max-width:none;width:100%;box-shadow:none;border-radius:12px;padding:8px 10px 8px 6px}
+.flist .fchip:hover{background:#f5f6fa}
+.flist-act{display:flex;gap:6px;flex-wrap:wrap;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px}
+.rec-bar{display:flex;gap:6px;margin-bottom:10px}
+.rb-main{flex:1;display:flex;align-items:center;gap:8px;justify-content:space-between;border:0;border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 10%,#fff);color:var(--ink);text-align:left;font-size:13.5px}
+.rb-main span{color:var(--accent);font-weight:800;white-space:nowrap;font-size:12.5px}
+.rb-x{border:0;background:#fff;border-radius:14px;width:40px;color:var(--muted);box-shadow:var(--shadow)}
+.rec-box{margin-top:10px;padding:12px;border-left:4px solid var(--accent)}
+.rec-h{font-weight:800;font-size:15px;margin:0 2px 6px}
+.rec-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}
+.rec-row:first-of-type{border-top:0}.rec-row .g-tt{font-size:15.5px;font-weight:700}.rec-row .g-tm{white-space:normal;font-size:12px}
+.rec-row .btn{flex:none;color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,#fff)}
+.g-stat-h{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:12px 14px;border:0;text-align:left;font-size:14px;gap:8px}
+.gs-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 4px;text-align:center}
+.gs-col small{display:block;font-size:11px}
+.gs-bar{height:90px;display:flex;align-items:flex-end;justify-content:center}
+.gs-bar i{display:flex;flex-direction:column;justify-content:flex-end;width:70%;background:#fbd5d5;border-radius:6px;overflow:hidden;min-height:2px}
+.gs-bar b{display:block;background:var(--green);width:100%}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;position:relative;overflow:hidden;cursor:pointer}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ui-seg{margin-bottom:4px}.ui-seg button{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -385,6 +436,7 @@ nav.tabs .badge{top:3px;right:calc(50% - 26px);border:2px solid #fff}
 
   <button id="acctChip" class="acct-chip hidden" title="Google hisobi — sozlamalar"></button>
   <div id="notice" class="notice hidden"></div>
+  <div id="recBar" class="rec-bar hidden"></div>
   <div id="installBar" class="install-bar hidden"><img src="icons/icon-192.png" alt=""><div style="flex:1"><b>Ilova sifatida o'rnating</b><div class="muted" style="font-size:12.5px">Bosh ekranda ikonka bilan, internetsiz ham ochiladi</div></div><button class="btn sm primary" id="installBtn">O'rnatish</button><button class="iconbtn" id="installX" title="Yopish">✕</button></div>
 
   <nav class="tabs">
@@ -1072,19 +1124,26 @@ renderAddMode();
 
 /* ================= folders ================= */
 let addingFolder=false;
+let foldersOpen=false;
 function renderFolders(){
   const cnt = id => cards.filter(c=>id==="all"||c.folder===id).length;
   if(curFolder!=="all" && !folders.find(f=>f.id===curFolder)) curFolder="all";
   const now=Date.now(), dueN = id => cards.filter(c=>(id==="all"||c.folder===id)&&(c.due||0)<=now).length;
   const fc=(id,emo,name)=>{ const d=dueN(id); return `<button class="fchip ${curFolder===id?"on":""}" data-fo="${esc(id)}"><span class="fe">${emo}</span><span class="ft"><b>${esc(name)}</b><small>${cnt(id)} so'z${d?` · <em>${d} takror</em>`:""}</small></span></button>`; };
-  let h = fc("all","🗂","Hammasi");
-  for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
+  const curF = curFolder==="all" ? {emoji:"🗂",name:"Hammasi"} : (folders.find(f=>f.id===curFolder)||{emoji:"🗂",name:"Hammasi"});
+  const cd=dueN(curFolder);
+  let h = `<button class="fpick" id="fPick"><span class="fe">${curFolder==="all"?"🗂":fEmoji(curF)}</span><span class="ft"><small>Papka</small><b>${esc(curF.name)}</b></span><span class="fm">${cnt(curFolder)} so'z${cd?` · <em>${cd} takror</em>`:""}</span><span class="fa">${foldersOpen?"▴":"▾"}</span></button>`;
+  if(foldersOpen){ h += `<div class="flist">` + fc("all","🗂","Hammasi");
+    for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
+    h += `<div class="flist-act">`; }
   h += addingFolder ? `<span class="chip add"><input id="newFolder" placeholder="Papka nomi" maxlength="40"><button class="btn sm" id="okFolder">OK</button></span>`
                     : `<button class="chip add" id="addFolderBtn">＋ Papka</button>`;
   if(curFolder!=="all") h += `<button class="chip" id="renFolder">✎ Nomini o'zgartirish</button>`;
   if(curFolder!=="all" && cnt(curFolder)===0) h += `<button class="chip" id="delFolder" style="color:var(--red)">O'chirish</button>`;
+  if(foldersOpen) h += `</div></div>`; else h=h.replace(/<button class="chip add" id="addFolderBtn">[\s\S]*$/,"");
   $("#folders").innerHTML = h;
-  $("#folders").querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{ curFolder=b.dataset.fo; LS.set("folder",curFolder); session=null; pr=null; renderAll(); });
+  $("#fPick").onclick=()=>{ foldersOpen=!foldersOpen; renderFolders(); };
+  $("#folders").querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{ curFolder=b.dataset.fo; LS.set("folder",curFolder); foldersOpen=false; session=null; pr=null; renderAll(); });
   const ab=$("#addFolderBtn"); if(ab) ab.onclick=()=>{ addingFolder=true; renderFolders(); $("#newFolder").focus(); };
   const ok=$("#okFolder");
   if(ok){
@@ -1410,6 +1469,28 @@ function openCard(id){
     await removeCard(c.id); closeModal(); renderAll();
   };
 }
+/* ---- ko'rinish (UI) sozlamalari ---- */
+const NAV_EMO={add:"➕",review:"🔁",practice:"🎯",library:"📚",grammar:"📝",numbers:"🔢"};
+const ACCENTS=["#4357e8","#0ea5e9","#14b8a6","#18a06a","#f59e0b","#ef6c35","#e5484d","#d6409f","#8b5cf6","#334155"];
+function uiPrefs(){ return {accent:"#4357e8", nav:"m", icons:"line", pos:"bottom", fpos:"top", ...LS.get("ui",{})}; }
+function applyUI(){ const u=uiPrefs(), r=document.documentElement.style, b=document.body.classList;
+  r.setProperty("--accent",u.accent); r.setProperty("--blue",u.accent);
+  r.setProperty("--blue-soft",`color-mix(in srgb, ${u.accent} 12%, #fff)`);
+  ["nav-s","nav-l","nav-top","icons-emoji","icons-text","fold-bottom"].forEach(c=>b.remove(c));
+  if(u.nav!=="m") b.add("nav-"+u.nav); if(u.pos==="top") b.add("nav-top");
+  if(u.icons!=="line") b.add("icons-"+u.icons); if(u.fpos==="bottom" && u.pos!=="top") b.add("fold-bottom");
+  document.querySelectorAll("nav.tabs button").forEach(x=>{ if(!x.querySelector(".emo")) x.querySelector("i").insertAdjacentHTML("beforeend",`<b class="emo">${NAV_EMO[x.dataset.tab]||""}</b>`); });
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content="#f4f5fa"; }
+function setUI(k,v){ LS.set("ui",{...LS.get("ui",{}),[k]:v}); applyUI(); }
+function uiBlock(){ const u=uiPrefs(); const seg=(k,opts)=>`<div class="seg ui-seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,l])=>`<button data-ui="${k}" data-v="${v}" class="${u[k]===v?"on":""}">${l}</button>`).join("")}</div>`;
+  return `<div class="lbl">Asosiy rang</div><div class="swatches">${ACCENTS.map(c=>`<button class="sw ${u.accent===c?"on":""}" data-acc="${c}" style="background:${c}"></button>`).join("")}<label class="sw sw-own" title="O'z rangingiz" style="background:${ACCENTS.includes(u.accent)?"conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)":u.accent}"><input type="color" id="accOwn" value="${u.accent}"></label></div>
+    <div class="lbl">Menyu hajmi</div>${seg("nav",[["s","Kichik"],["m","O'rta"],["l","Katta"]])}
+    <div class="lbl">Menyu belgilari</div>${seg("icons",[["line","Chiziqli"],["emoji","Rangli emoji"],["text","Faqat yozuv"]])}
+    <div class="lbl">Menyu joyi (telefonda)</div>${seg("pos",[["bottom","Pastda"],["top","Tepada"]])}
+    <div class="lbl">Papka tanlagich joyi</div>${seg("fpos",[["top","Sahifa tepasida"],["bottom","Menyu yonida (pastda)"]])}`; }
+function wireUI(){ document.querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>{ setUI(b.dataset.ui,b.dataset.v); document.querySelectorAll(`[data-ui=${b.dataset.ui}]`).forEach(x=>x.classList.toggle("on",x===b)); });
+  document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{ setUI("accent",b.dataset.acc); document.querySelectorAll("[data-acc]").forEach(x=>x.classList.toggle("on",x===b)); });
+  const o=$("#accOwn"); if(o) o.oninput=()=>{ setUI("accent",o.value); o.parentElement.style.background=o.value; document.querySelectorAll("[data-acc]").forEach(x=>x.classList.remove("on")); }; }
 function closeModal(){ $("#modal").classList.remove("on"); cardImgState=null; }
 $("#modal").onclick=e=>{ if(e.target.id==="modal") closeModal(); };
 
@@ -1450,6 +1531,10 @@ function openSettings(msg){
       : `<p class="muted" style="font-size:13px;margin:0">Google sinxronlash hali sozlanmagan.</p>`}
     </div>
     <div class="set-sec">
+      <h4>🎨 Ko'rinish</h4>
+      ${uiBlock()}
+    </div>
+    <div class="set-sec">
       <h4>Transkripsiya (o'qilishi)</h4>
       <label class="switch"><input type="checkbox" id="romSet" ${LS.get("showRoman",false)?"checked":""}><i></i>Doim ko'rsatish</label>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">O'chiq bo'lsa, o'qilishi xira turadi — ustiga bossangiz ochiladi. Takrorlash va mashqda 🔤 tugmasi bilan ham almashtirish mumkin.</p>
@@ -1485,6 +1570,7 @@ function openSettings(msg){
   };
   wireSheetBlock(()=>openSettings());
   const rs=$("#romSet"); if(rs) rs.onchange=()=>setRoman(rs.checked);
+  wireUI();
   const si=$("#setInstall"); if(si) si.onclick=()=>{ doInstall(); closeModal(); };
   const gi=$("#gIn"); if(gi) gi.onclick=()=>{ signIn(false); closeModal(); };
   const gs=$("#gSync"); if(gs) gs.onclick=()=>{ tokenOk() ? syncNow() : signIn(false); };
@@ -1790,15 +1876,58 @@ function renderGrammar(){
   el.innerHTML = grams.length ? `
     <div class="g-actions" style="margin-top:0">
       <button class="panel g-act" id="gRev" ${due?"":"disabled"}><span class="i">🔁</span><b>Takrorlash</b><span>${due?`${due} ta mavzu tayyor`:"Hozircha yo'q"}</span></button>
-      <button class="panel g-act" id="gQuiz" ${quizN?"":"disabled"}><span class="i">✍️</span><b>Test</b><span>${quizN?(quizN>10?`${quizN} ta savoldan 10 tasi`:`${quizN} ta savol`):"Savollar yo'q"}</span></button>
+      <button class="panel g-act" id="gTest20" ${quizN?"":"disabled"}><span class="i">🧠</span><b>Takror testi</b><span>20 savol: ma'nosi, qayerda ishlatiladi, shakli</span></button>
     </div>
+    ${recsHTML()}
+    ${gStatsHTML()}
     <input id="gSearchIn" class="field" style="margin-top:10px" placeholder="Qidirish: raqam, nom yoki ma'no…" value="${esc(gSearch)}">
     <div class="g-list2">${tiles||`<div class="muted" style="padding:14px">Hech narsa topilmadi.</div>`}</div>`
     : `<div class="panel empty"><div class="e">📝</div><h3>Hali grammatika yo'q</h3><p class="muted">«Qo'shish» → «📘 Grammatika qo'shish» orqali mavzu qo'shing.</p></div>`;
   const gr=$("#gRev"); if(gr) gr.onclick=()=>startGReview();
   const gqz=$("#gQuiz"); if(gqz) gqz.onclick=()=>startGPractice();
   const si=$("#gSearchIn"); if(si) si.oninput=()=>{ gSearch=si.value; const pos=si.selectionStart; renderGrammar(); const n=$("#gSearchIn"); n.focus(); n.setSelectionRange(pos,pos); };
-  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gOpen=b.dataset.g; renderGrammar(); window.scrollTo(0,0); });
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>openGram(b.dataset.g));
+  el.querySelectorAll("[data-rd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); markRead(b.dataset.rd); });
+  const gt=$("#gTest20"); if(gt) gt.onclick=()=>startGTest(20);
+  const gsx=$("#gStatsTg"); if(gsx) gsx.onclick=()=>{ LS.set("gStatsOpen",!LS.get("gStatsOpen",false)); renderGrammar(); };
+}
+function openGram(id){ const g=grams.find(x=>x.id===id); gOpen=id; if(tab!=="grammar") $(`nav.tabs button[data-tab=grammar]`).click();
+  if(g){ g.seen=Date.now(); persistGram(g).catch(()=>{}); } renderGrammar(); window.scrollTo(0,0); }
+/* ---- kunlik tavsiyalar ---- */
+function gRecs(){
+  const now=Date.now(), done=LS.get("gRecDone",{}), today=dayKey(), dn=done.day===today?done.ids||[]:[];
+  const e=LS.get("gErr",{}), st=gStatsRange(0,14).per, out=[];
+  for(const g of grams){ if(dn.includes(g.id)) continue; let sc=0; const why=[];
+    if(g.seen){ const d=Math.round((new Date(today)-new Date(dayKey(g.seen)))/DAY);
+      if(d===1){ sc+=3; why.push("kecha o'qigansiz"); } else if([3,7,14,30].includes(d)){ sc+=2.5; why.push(`${d} kun oldin o'qigansiz`); } }
+    if((g.reps||g.last) && (g.due||0)<=now){ sc+=2; why.push("takrorlash vaqti keldi"); }
+    if((e[g.id]||0)>=1){ sc+=Math.min(3,e[g.id]); why.push(`testda ${Math.ceil(e[g.id])} marta xato`); }
+    const a=st[g.id]; if(a && a[0]>=3 && a[1]/a[0]<.7){ sc+=2; why.push(`natija ${Math.round(a[1]/a[0]*100)}%`); }
+    if(sc && /2/.test(g.level||"")){ sc+=.5; why.push("TOPIK 2 — qiyinroq"); }
+    if(sc) out.push({g, sc, why}); }
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,4);
+}
+function markRead(id){ const today=dayKey(), d=LS.get("gRecDone",{}); const ids=d.day===today?(d.ids||[]):[]; ids.push(id); LS.set("gRecDone",{day:today, ids});
+  const g=grams.find(x=>x.id===id); if(g){ if((g.due||0)<=Date.now() && (g.reps||g.last)){ const {_in,...u}=schedule(g,2); Object.assign(g,u); } g.seen=Date.now(); persistGram(g).catch(()=>{}); }
+  renderRecBar(); if(tab==="grammar") renderGrammar(); }
+function recsHTML(){ const r=gRecs(); if(!r.length) return "";
+  return `<div class="panel rec-box"><div class="rec-h">🔔 Bugun takrorlang</div>${r.map(x=>`<div class="rec-row" data-g="${esc(x.g.id)}" role="button"><span class="g-num">${esc(x.g.num||"✎")}</span><span class="g-main"><span class="g-tt ko">${esc(cleanTitle(x.g.title))}</span><span class="g-tm">${esc(x.why.join(" · "))}</span></span><button class="btn sm" data-rd="${esc(x.g.id)}">✓ O'qildi</button></div>`).join("")}</div>`; }
+function renderRecBar(){ const el=$("#recBar"); if(!el) return; const n=gRecs().length, hid=LS.get("recHide","")===dayKey();
+  el.classList.toggle("hidden", !n || hid || tab==="grammar" || tab==="numbers");
+  el.innerHTML=`<button class="rb-main" id="rbGo">🔔 <b>Bugun ${n} ta grammatika mavzusini takrorlang</b><span>Ko'rish →</span></button><button class="rb-x" id="rbX" title="Bugun yashirish">✕</button>`;
+  $("#rbGo").onclick=()=>$(`nav.tabs button[data-tab=grammar]`).click(); $("#rbX").onclick=()=>{ LS.set("recHide",dayKey()); renderRecBar(); }; }
+function gStatsHTML(){
+  const open=LS.get("gStatsOpen",false), t=gStatsRange(0,1), w=gStatsRange(0,7);
+  const head=`<button class="panel g-stat-h" id="gStatsTg"><span>📈 <b>Natijalarim</b></span><span class="muted">Bugun: ${t.n?`${t.ok}/${t.n} (${Math.round(t.ok/t.n*100)}%)`:"hali test yo'q"} ${open?"▴":"▾"}</span></button>`;
+  if(!open) return head;
+  const days=[]; let mx=1; for(let i=6;i>=0;i--){ const r=gStatsRange(i,i+1); mx=Math.max(mx,r.n); days.push({i,...r,lbl:["Ya","Du","Se","Ch","Pa","Ju","Sh"][new Date(Date.now()-i*DAY).getDay()]}); }
+  const bars=days.map(d=>`<div class="gs-col"><div class="gs-bar" title="${d.ok}/${d.n}"><i style="height:${d.n/mx*100}%"><b style="height:${d.n?d.ok/d.n*100:0}%"></b></i></div><small>${d.n?Math.round(d.ok/d.n*100)+"%":"–"}</small><small class="muted">${d.lbl}</small></div>`).join("");
+  const per0=Object.entries(gStatsRange(0,14).per).filter(([id])=>grams.find(g=>g.id===id)), per=(per0.some(([,a])=>a[0]>=2)?per0.filter(([,a])=>a[0]>=2):per0).map(([id,a])=>({g:grams.find(g=>g.id===id),n:a[0],acc:Math.round(a[1]/a[0]*100)})).sort((a,b)=>a.acc-b.acc);
+  const row=x=>`<div class="krow"><span class="ko">${esc(x.g.num||"")} ${esc(cleanTitle(x.g.title))}</span><span class="muted">${x.n} ta</span><span class="kbar"><i style="width:${x.acc}%"></i></span><b>${x.acc}%</b></div>`;
+  return head+`<div class="panel" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">
+    <div class="kpis"><div><b>${t.n}</b><small>bugun savol</small></div><div><b>${t.n?Math.round(t.ok/t.n*100)+"%":"–"}</b><small>bugun to'g'ri</small></div><div><b>${w.n}</b><small>7 kunda</small></div><div><b>${w.n?Math.round(w.ok/w.n*100)+"%":"–"}</b><small>7 kun aniqlik</small></div></div>
+    <div class="gs-chart">${bars}</div>
+    ${per.length?`<div class="sec-t">Eng qiyin mavzular (14 kun)</div>${per.slice(0,5).map(row).join("")}${per.length>5?`<div class="sec-t">Yaxshi o'zlashtirilgan</div>${per.slice(-3).reverse().map(row).join("")}`:""}`:`<p class="muted" style="font-size:13px">Test ishlaganingizdan keyin mavzular bo'yicha natija shu yerda chiqadi.</p>`}</div>`;
 }
 function renderGramAdd(){
   const el=$("#addGramBox"); if(!el) return;
@@ -1997,6 +2126,31 @@ function renderGReview(){
 }
 
 /* mashq: bo'sh joyni to'ldirish */
+function usageQs(g){
+  const good = e => e && e.ko && !/→/.test(e.ko) && e.ko.length>=6;
+  const mine=(g.examples||[]).filter(good); if(!mine.length) return [];
+  const others=grams.filter(x=>x.id!==g.id && cleanTitle(x.title)!==cleanTitle(g.title)).flatMap(x=>(x.examples||[]).filter(good).map(e=>e.ko));
+  if(others.length<3) return [];
+  return shuffle(mine).slice(0,2).map(e=>({kind:"usage", g, q:{options:[e.ko,...shuffle(others).slice(0,3)], answer:e.ko, uz:e.uz||"", full:e.ko}}));
+}
+function startGTest(n=20){
+  const seen=grams.filter(g=>g.seen||g.reps||g.last), base=(seen.length>=4?seen:grams).filter(g=>!/^4[0]\.|^39\./.test(g.num||"")||seen.includes(g));
+  const e=LS.get("gErr",{}), st=gStatsRange(0,14).per;
+  const weak = g => (e[g.id]||0)*2 + (st[g.id]&&st[g.id][0]>=2 ? (1-st[g.id][1]/st[g.id][0])*3 : 0) + Math.random();
+  const topics=[...base].sort((a,b)=>weak(b)-weak(a));
+  const all=gramQuestions(); const byG={};
+  for(const q of all) (byG[q.g.id]||(byG[q.g.id]=[])).push(q);
+  for(const g of topics) (byG[g.id]||(byG[g.id]=[])).push(...usageQs(g));
+  const order=["meaning","usage","which","cloze"], list=[]; let round=0;
+  while(list.length<n && round<6){ let added=false;
+    for(const g of topics){ if(list.length>=n) break; const qs=byG[g.id]||[]; if(!qs.length) continue;
+      const want=order[(round+topics.indexOf(g))%4]; let i=qs.findIndex(q=>q.kind===want); if(i<0) i=Math.floor(Math.random()*qs.length);
+      list.push(qs.splice(i,1)[0]); added=true; }
+    if(!added) break; round++; }
+  if(!list.length) return;
+  gPr={list:shuffle(list), i:0, ok:0, combo:0, answered:false, only:null, big:true, wrong:{}}; gOpen=null;
+  renderGPractice();
+}
 function startGPractice(onlyId){
   const pool=gramQuestions(onlyId); if(!pool.length) return;
   const e=LS.get("gErr",{});
@@ -2007,15 +2161,20 @@ function startGPractice(onlyId){
 function renderGPractice(){
   const el=$("#tab-grammar");
   if(gPr.i>=gPr.list.length){
-    const pct=Math.round(gPr.ok/gPr.list.length*100), only=gPr.only;
-    el.innerHTML=`<div class="panel empty"><div class="e">${pct>=80?"🏆":"💪"}</div><h3>${gPr.ok} / ${gPr.list.length} to'g'ri</h3><p class="muted">Xato qilingan mavzular takrorlashga qo'shildi.</p>
-      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn primary" id="gpA">Yana test</button><button class="btn" id="gpB">Grammatika</button></div></div>`;
-    $("#gpA").onclick=()=>startGPractice(only); $("#gpB").onclick=()=>{ gPr=null; renderGrammar(); }; return;
+    const pct=Math.round(gPr.ok/gPr.list.length*100), only=gPr.only, big=gPr.big;
+    const wr=Object.entries(gPr.wrong||{}).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{ const g=grams.find(x=>x.id===id); return g?`<button class="g-row" data-g="${esc(id)}" style="margin-top:6px"><span class="g-num">${esc(g.num||"✎")}</span><span class="g-main"><span class="g-tt ko">${esc(cleanTitle(g.title))}</span><span class="g-tm">${n} ta xato — qayta o'qib chiqing</span></span></button>`:""; }).join("");
+    el.innerHTML=`<div class="panel empty"><div class="e">${pct>=80?"🏆":"💪"}</div><h3>${gPr.ok} / ${gPr.list.length} to'g'ri</h3><p class="muted">${pct}% · Xato qilingan mavzular takrorlashga qo'shildi.</p>
+      ${wr?`<div style="text-align:left;margin-top:10px"><div class="sec-t">Qayta ko'rib chiqing</div>${wr}</div>`:""}
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" id="gpA">Yana test</button><button class="btn" id="gpB">Grammatika</button></div></div>`;
+    $("#gpA").onclick=()=>big?startGTest():startGPractice(only); $("#gpB").onclick=()=>{ gPr=null; renderGrammar(); };
+    el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gPr=null; openGram(b.dataset.g); }); return;
   }
   const {g,q,kind}=gPr.list[gPr.i]; gPr.answered=false;
   const opts=shuffle(q.options.length>=2?q.options:[q.answer]);
   const sent = s => `<div class="g-front-s ko" style="margin:8px 0">${esc(s).replace("___",'<span class="blank">___</span>')}</div>`;
-  const body = kind==="meaning"
+  const body = kind==="usage"
+    ? `<div class="q-title">Qaysi gapda shu grammatika ishlatilgan?</div><div class="g-front-t ko" style="margin:6px 0 4px;font-size:30px">${esc(cleanTitle(g.title))}</div><div class="muted" style="font-size:13px">${esc(g.name_uz||g.meaning||"")}</div>`
+    : kind==="meaning"
     ? `<div class="q-title">Bu grammatika nimani bildiradi?</div><div class="g-front-t ko" style="margin:6px 0 4px">${esc(g.title)}</div>`
     : kind==="which"
     ? `<div class="q-title">Bo'sh joyga qaysi grammatika mos?</div>${sent(q.sentence)}<div class="muted" style="font-size:13px">${esc(q.uz||"")}</div>`
@@ -2023,18 +2182,18 @@ function renderGPractice(){
   el.innerHTML=`<div class="q-wrap">
     <div class="lesson-top"><button class="iconbtn" id="gpQ">✕</button><div class="bar" style="margin:0"><i style="width:${gPr.i/gPr.list.length*100}%"></i></div><span class="combo ${gPr.combo>=3?"hot":""}">🔥 ${gPr.combo}</span></div>
     <div class="panel q-card">${body}
-      <div class="optsq ${kind==="meaning"?"one":""}">${opts.map((o,i)=>`<button class="${kind==="meaning"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="optsq ${kind==="meaning"||kind==="usage"?"one":""}">${opts.map((o,i)=>`<button class="${kind==="meaning"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
     </div><div id="gFb"></div></div>`;
   $("#gpQ").onclick=()=>{ gPr=null; renderGrammar(); };
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=async()=>{
     if(gPr.answered) return; gPr.answered=true;
-    const ok=opts[+b.dataset.o]===q.answer; beep(ok); logAnswer("gp", ok, g.title);
+    const ok=opts[+b.dataset.o]===q.answer; beep(ok); logAnswer("gp", ok, g.title); logG(g.id, ok); if(!ok) (gPr.wrong||(gPr.wrong={}))[g.id]=(gPr.wrong[g.id]||0)+1;
     el.querySelectorAll("[data-o]").forEach(x=>{ if(opts[+x.dataset.o]===q.answer) x.classList.add("right"); });
     const e=LS.get("gErr",{});
     if(ok){ gPr.ok++; gPr.combo++; e[g.id]=Math.max(0,(e[g.id]||0)-.5); }
     else { b.classList.add("wrong"); gPr.combo=0; e[g.id]=(e[g.id]||0)+1; g.due=Date.now(); persistGram(g).catch(()=>{}); }
     LS.set("gErr",e);
-    const full = kind==="cloze" ? q.sentence.replace("___",q.answer) : kind==="which" ? q.full : "";
+    const full = kind==="cloze" ? q.sentence.replace("___",q.answer) : (kind==="which"||kind==="usage") ? q.full : "";
     $("#gFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
       ${full?`<div class="fb-c ko">${esc(full)} ${spk(full)}</div>`:""}
       <div class="fb-s">📘 <span class="ko">${esc(cleanTitle(g.title))}</span>${g.meaning?" — "+esc(g.meaning):""}</div>
@@ -2637,6 +2796,11 @@ function logAnswer(kind, ok, item, grade){
   if(sheetQ.length>5000) sheetQ=sheetQ.slice(-5000);
   saveStatsSoon();
 }
+function logG(id, ok){ const k=dayKey(), d=statDays[k]||(statDays[k]={}); const a=d["g:"+id]||(d["g:"+id]=[0,0]); a[0]++; if(ok) a[1]++; saveStatsSoon(); }
+function gStatsRange(from, to){ const days=mergedDays(), per={}; let n=0, ok=0;
+  for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(!d) continue;
+    for(const k in d) if(k.startsWith("g:")){ const id=k.slice(2), a=per[id]||(per[id]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; n+=d[k][0]; ok+=d[k][1]; } }
+  return {n, ok, per}; }
 function logNew(n){ const k=dayKey(), d=statDays[k]||(statDays[k]={}); d.new=(d.new||0)+n; saveStatsSoon(); }
 function mergedDays(){
   // barcha qurilmalar yig'indisi
@@ -2647,7 +2811,7 @@ function mergedDays(){
   }
   return out;
 }
-const sumDay = d => { let n=0,ok=0; for(const k in d) if(k!=="new"){ n+=d[k][0]; ok+=d[k][1]; } return [n,ok]; };
+const sumDay = d => { let n=0,ok=0; for(const k in d) if(k!=="new" && !k.startsWith("g:")){ n+=d[k][0]; ok+=d[k][1]; } return [n,ok]; };
 function rangeSum(days, from, to){ let n=0,ok=0,nw=0; for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d){ const [a,b]=sumDay(d); n+=a; ok+=b; nw+=d.new||0; } } return {n,ok,nw,acc:n?Math.round(ok/n*100):null}; }
 function streakDays(days){ let s=0; let i = days[dayKey()] ? 0 : 1; for(;;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d && sumDay(d)[0]) s++; else break; } return s; }
 function stageOf(c){ if(!c.reps && !c.last) return "new"; const iv=c.interval||0; if(iv<7) return "learn"; if(iv<21) return "young"; return "mature"; }
@@ -2658,7 +2822,7 @@ function openStats(){
   const st={new:0,learn:0,young:0,mature:0}; cards.forEach(c=>st[stageOf(c)]++);
   const gst={new:0,learn:0,young:0,mature:0}; grams.forEach(g=>gst[stageOf(g)]++);
   const hard=[...cards].filter(c=>(c.lapses||0)>0).sort((a,b)=>(b.lapses||0)-(a.lapses||0)).slice(0,6);
-  const byKind={}; for(let i=0;i<30;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k in d) if(k!=="new"){ const a=byKind[k]||(byKind[k]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; } }
+  const byKind={}; for(let i=0;i<30;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k in d) if(k!=="new" && !k.startsWith("g:")){ const a=byKind[k]||(byKind[k]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; } }
   const trend = (w.acc!=null && pw.acc!=null) ? w.acc-pw.acc : null;
   // 14 kunlik diagramma
   const bars=[]; let mx=1; for(let i=13;i>=0;i--){ const d=days[dayKey(Date.now()-i*DAY)]||{}; const [n,ok]=sumDay(d); mx=Math.max(mx,n); bars.push({i,n,ok,lbl:new Date(Date.now()-i*DAY).getDate()}); }
@@ -2840,6 +3004,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
   ["add","review","practice","library","grammar","numbers"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
+  foldersOpen=false; renderFolders(); renderRecBar();
   if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; }
   if(tab!=="library") libFolder=null;
   if(tab!=="numbers"){ nl=null; numView="home"; }
@@ -2854,7 +3019,7 @@ function renderAll(){
   if(tab==="add" && addKind==="gram" && !document.activeElement.closest?.("#addGramBox")) renderGramAdd();
   if(tab==="numbers" && !nl) renderNumbers();
   if(tab==="grammar" && !gSession && !gPr && !gOpen && !document.activeElement.closest?.("#tab-grammar")) renderGrammar();
-  updGBadge();
+  updGBadge(); renderRecBar();
 }
 /* transkripsiya: xohlagan paytda */
 function setRoman(on){ LS.set("showRoman", !!on); document.body.classList.toggle("hide-roman", !on); document.querySelectorAll("[data-romtg]").forEach(b=>b.classList.toggle("on", !!on)); }
@@ -2869,6 +3034,7 @@ document.addEventListener("click", e=>{
 new MutationObserver(()=>document.querySelectorAll("[data-romtg]").forEach(b=>b.classList.toggle("on", LS.get("showRoman",false)))).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("keydown", e=>{ if((e.key==="r"||e.key==="R") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) setRoman(!LS.get("showRoman",false)); });
 async function init(){
+  applyUI();
   setRoman(LS.get("showRoman", false));
   try{
     cards = (await idb.all()) || [];
