@@ -471,6 +471,27 @@ html,body{overflow-x:hidden;max-width:100%}
 
 #bkTip{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(20,24,38,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
 #bkTip.on{opacity:1;transform:translate(-50%,0)}
+
+#cfm{position:fixed;inset:0;background:rgba(17,20,32,.45);display:none;align-items:flex-end;justify-content:center;z-index:70;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#cfm.on{display:flex}
+.cfm-box{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:up .18s ease-out}
+.cfm-q{font-weight:700;font-size:17px;margin-bottom:16px}
+.cfm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfm-row .btn{justify-content:center;padding:14px;font-size:16px}
+/* orqaga / chiqish tugmalari joyi */
+body.back-tr :is(#gBack,#spBack,#nBack), body.back-br :is(#gBack,#spBack,#nBack){display:flex;width:max-content;margin-left:auto}
+body.back-tr :is(#libBack,.lesson-top .iconbtn), body.back-br :is(#libBack,.lesson-top .iconbtn){order:9}
+body.back-tr .lib-head .fe{margin-left:0}
+body.back-tl .modal .x, body.back-bl .modal .x{right:auto;left:12px}
+body:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){position:fixed;z-index:16;bottom:calc(98px + env(safe-area-inset-bottom));box-shadow:0 8px 22px rgba(20,24,40,.22);background:#fff}
+body:is(.back-bl,.back-br) :is(#libBack,#spQ,#gpQ,#nQuit){width:52px;height:52px;font-size:20px}
+body:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack){padding:14px 18px;font-size:15px}
+body.back-br :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){right:16px;left:auto;margin:0}
+body.back-bl :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){left:16px;right:auto;margin:0}
+body.nav-l:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){bottom:calc(112px + env(safe-area-inset-bottom))}
+body.nav-top:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){bottom:calc(20px + env(safe-area-inset-bottom))}
+body.back-br #gBack.primary, body.back-bl #gBack.primary{background:var(--accent)}
+body:is(.back-bl,.back-br) .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1726,7 +1747,7 @@ function openCard(id){
 const NAV_EMO={add:"➕",review:"🔁",practice:"🎯",library:"📚",grammar:"📝",numbers:"🔢"};
 const ACCENTS=["#4357e8","#0ea5e9","#14b8a6","#18a06a","#f59e0b","#ef6c35","#e5484d","#d6409f","#8b5cf6","#334155"];
 const NAVBG=[["glass","Oq (shaffof)"],["#f4f5fa","Kulrang"],["#fdf3e1","Qaymoq"],["#e3f6ee","Yashil"],["#eaedfd","Moviy"],["accent","Asosiy rang"],["#1f2333","Tun"],["#000000","Qora"]];
-function uiPrefs(){ return {accent:"#4357e8", nav:"m", icons:"line", pos:"bottom", fpos:"top", navBg:"glass", ...LS.get("ui",{})}; }
+function uiPrefs(){ return {accent:"#4357e8", nav:"m", icons:"line", pos:"bottom", fpos:"top", navBg:"glass", back:"tr", ...LS.get("ui",{})}; }
 function isDark(hex){ const m=/^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return false; const n=parseInt(m[1],16), r=n>>16, g=n>>8&255, b=n&255; return (r*299+g*587+b*114)/1000<140; }
 function applyUI(){ const u=uiPrefs(), r=document.documentElement.style, b=document.body.classList;
   r.setProperty("--accent",u.accent); r.setProperty("--blue",u.accent);
@@ -1734,7 +1755,7 @@ function applyUI(){ const u=uiPrefs(), r=document.documentElement.style, b=docum
   const nb = u.navBg==="glass" ? "" : u.navBg==="accent" ? u.accent : u.navBg, dark = u.navBg==="accent" ? isDark(u.accent) : isDark(nb);
   if(nb){ r.setProperty("--navbg", nb); } else r.removeProperty("--navbg");
   document.body.classList.toggle("nav-custom", !!nb); document.body.classList.toggle("nav-dark", dark);
-  ["nav-s","nav-l","nav-top","icons-emoji","icons-text","fold-bottom"].forEach(c=>b.remove(c));
+  ["nav-s","nav-l","nav-top","icons-emoji","icons-text","fold-bottom","back-tl","back-tr","back-bl","back-br"].forEach(c=>b.remove(c)); b.add("back-"+(u.back||"tr"));
   if(u.nav!=="m") b.add("nav-"+u.nav); if(u.pos==="top") b.add("nav-top");
   if(u.icons!=="line") b.add("icons-"+u.icons); if(u.fpos==="bottom" && u.pos!=="top") b.add("fold-bottom");
   document.querySelectorAll("nav.tabs button").forEach(x=>{ if(!x.querySelector(".emo")) x.querySelector("i").insertAdjacentHTML("beforeend",`<b class="emo">${NAV_EMO[x.dataset.tab]||""}</b>`); });
@@ -1746,6 +1767,7 @@ function uiBlock(){ const u=uiPrefs(); const seg=(k,opts)=>`<div class="seg ui-s
     <div class="lbl">Menyu hajmi</div>${seg("nav",[["s","Kichik"],["m","O'rta"],["l","Katta"]])}
     <div class="lbl">Menyu belgilari</div>${seg("icons",[["line","Chiziqli"],["emoji","Rangli emoji"],["text","Faqat yozuv"]])}
     <div class="lbl">Menyu joyi (telefonda)</div>${seg("pos",[["bottom","Pastda"],["top","Tepada"]])}
+    <div class="lbl">Orqaga / chiqish (✕) tugmalari joyi</div>${seg("back",[["tl","↖ Chap tepa"],["tr","↗ O'ng tepa"],["bl","↙ Chap past"],["br","↘ O'ng past"]])}
     <div class="lbl">Papka tanlagich joyi</div>${seg("fpos",[["top","Sahifa tepasida"],["bottom","Menyu yonida (pastda)"]])}`; }
 function wireUI(){ document.querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>{ setUI(b.dataset.ui,b.dataset.v); document.querySelectorAll(`[data-ui=${b.dataset.ui}]`).forEach(x=>x.classList.toggle("on",x===b)); });
   document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{ setUI("accent",b.dataset.acc); document.querySelectorAll("[data-acc]").forEach(x=>x.classList.toggle("on",x===b)); });
@@ -3286,18 +3308,24 @@ async function applySeed(){
 }
 
 /* ================= orqaga tortish (Android) ================= */
-let bkArm=0, bkTipT=0;
+let bkTipT=0, cfmOpen=null;
 function bkTip(m){ let t=$("#bkTip"); if(!t){ t=document.createElement("div"); t.id="bkTip"; document.body.appendChild(t); }
-  t.textContent=m; t.classList.add("on"); clearTimeout(bkTipT); bkTipT=setTimeout(()=>t.classList.remove("on"),1900); }
-function twice(m, act){ if(Date.now()-bkArm<2000){ bkArm=0; act(); return; } bkArm=Date.now(); bkTip(m); }
+  t.textContent=m; t.classList.add("on"); clearTimeout(bkTipT); bkTipT=setTimeout(()=>t.classList.remove("on"),2200); }
+function askYN(q, yes, no){ let d=$("#cfm"); if(!d){ d=document.createElement("div"); d.id="cfm"; document.body.appendChild(d); }
+  d.innerHTML=`<div class="cfm-box"><div class="cfm-q">${q}</div><div class="cfm-row"><button class="btn" id="cfmNo">Yo'q</button><button class="btn primary" id="cfmYes">Ha</button></div></div>`;
+  d.classList.add("on");
+  const done=f=>{ d.classList.remove("on"); cfmOpen=null; if(f) f(); };
+  cfmOpen=()=>done(no); $("#cfmNo").onclick=()=>done(no); $("#cfmYes").onclick=()=>done(yes);
+  d.onclick=e=>{ if(e.target===d) done(no); }; }
 function appBack(){
   const vis=q=>{ const e=$(q); return e && e.offsetParent!==null ? e : null; };
-  if($("#modal").classList.contains("on")){ const x=$("#mx"); x?x.click():closeModal(); return true; }
-  if(foldersOpen){ foldersOpen=false; renderFolders(); return true; }
+  if(cfmOpen){ cfmOpen(); return true; }
+  if($("#modal").classList.contains("on")){ askYN("Oynani yopaymi?", ()=>{ const x=$("#mx"); x?x.click():closeModal(); }); return true; }
+  if(foldersOpen){ askYN("Papka ro'yxatini yopaymi?", ()=>{ foldersOpen=false; renderFolders(); }); return true; }
   for(const q of ["#gBack","#spBack","#libBack","#nBack"]){ const e=vis(q); if(e){ e.click(); return true; } }
-  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ twice("Testdan chiqish uchun yana bir marta torting", ()=>e.click()); return true; } }
-  if(tab==="practice" && pr){ twice("Mashqdan chiqish uchun yana bir marta torting", ()=>{ pr=null; renderAll(); }); return true; }
-  if(tab==="review" && session){ twice("Takrorlashdan chiqish uchun yana bir marta torting", ()=>{ session=null; renderAll(); }); return true; }
+  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ askYN("Testdan chiqaymi? Natija shu joyda tugaydi.", ()=>e.click()); return true; } }
+  if(tab==="practice" && pr){ askYN("Mashqdan chiqaymi?", ()=>{ pr=null; renderAll(); }); return true; }
+  if(tab==="review" && session){ askYN("Takrorlashdan chiqaymi?", ()=>{ session=null; renderAll(); }); return true; }
   if(tab!=="add"){ $(`nav.tabs button[data-tab=add]`).click(); window.scrollTo(0,0); return true; }
   return false;
 }
@@ -3306,8 +3334,9 @@ history.replaceState({root:1},""); history.pushState({app:1},"");
 addEventListener("popstate",()=>{
   if(bkExit) return;
   if(appBack()){ history.pushState({app:1},""); return; }
-  if(Date.now()-bkArm<2000){ bkExit=true; history.back(); return; }
-  bkArm=Date.now(); bkTip("Ilovadan chiqish uchun yana bir marta torting"); history.pushState({app:1},"");
+  askYN("Ilovadan chiqaymi?",
+    ()=>{ bkExit=true; try{ window.close(); }catch(e){} setTimeout(()=>{ bkTip("Chiqish uchun yana bir marta orqaga torting"); },250); },
+    ()=>history.pushState({app:1},""));
 });
 
 /* ================= tabs & init ================= */
