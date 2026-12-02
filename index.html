@@ -458,6 +458,16 @@ body.nav-dark nav.tabs .badge{border-color:var(--navbg)}
 .nav-r{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap}
 .nav-r .sp{flex:1}
 .nav-r #spPrev{min-width:52px;padding-left:0;padding-right:0}
+
+html,body{overflow-x:hidden;max-width:100%}
+.notice{overflow-wrap:anywhere}
+.gtag{border:0;cursor:pointer;text-align:left;font:inherit;font-weight:700}
+.gtag:active{filter:brightness(.92)}
+@media (max-width:560px){
+  header{flex-wrap:wrap;align-items:center}
+  .brand{flex:1 1 100%}
+  .stats{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -1413,7 +1423,7 @@ async function renderSP(){
   if(sp.view==="listen"){
     const x=sp.list[sp.i], o=sp.open, t=SPD.topics[x.t]||"";
     el.innerHTML=`${back}<div class="panel sp-card" style="margin-top:10px">
-      <div class="sp-top"><span class="tag">${esc(x.t)} · ${esc(t)}</span><span class="muted">${sp.i+1} / ${sp.list.length}</span></div>
+      <div class="sp-top"><button class="tag gtag" data-gt="${esc(x.t)}" title="Grammatika tushuntirishini ochish">${esc(x.t)} · ${esc(t)} 📖</button><span class="muted">${sp.i+1} / ${sp.list.length}</span></div>
       <div class="sp-ko ko">${hiKo(x)}</div>
       <div class="sp-btns"><button class="btn primary" id="spPlay">🔊 Eshitish</button><button class="btn" id="spSlow">🐢 Sekin</button><button class="btn" data-ai="${esc(x.ko)}" title="Gemini tabiiy ovozi">✨ Tabiiy</button><button class="btn" id="spAuto">${sp.auto?"⏸ To'xtatish":"▶ Ketma-ket"}</button></div>
       ${rateBar()}
@@ -1427,6 +1437,7 @@ async function renderSP(){
     const go=d=>{ sp.i=Math.max(0,Math.min(sp.list.length-1,sp.i+d)); sp.open={}; renderSP(); if(LS.get("spAutoSpeak",true)) speak(sp.list[sp.i].ko, ttsRate()); };
     $("#spPlay").onclick=()=>speak(x.ko, ttsRate()); $("#spSlow").onclick=()=>speak(x.ko, Math.max(.4, ttsRate()*.6));
     $("#spPrev").onclick=()=>go(-1); $("#spNext").onclick=()=>{ if(sp.i<sp.list.length-1) go(1); };
+    document.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ const g=grams.find(z=>z.num===b.dataset.gt); if(g) openGram(g.id); else notice("Bu mavzu grammatikada topilmadi"); });
     $("#spAll").onclick=()=>{ sp.open=Object.keys(o).length?{}:{p:1,uz:1,n:1}; renderSP(); };
     el.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ sp.open[b.dataset.op]=!o[b.dataset.op]; renderSP(); });
     $("#spAuto").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); renderSP(); return; }
