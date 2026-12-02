@@ -1792,7 +1792,11 @@ function wireUI(){ document.querySelectorAll("[data-ui]").forEach(b=>b.onclick=(
   const o=$("#accOwn"); if(o) o.oninput=()=>{ setUI("accent",o.value); o.parentElement.style.background=o.value; document.querySelectorAll("[data-acc]").forEach(x=>x.classList.remove("on")); }; }
 const AIVOICES=[["Kore","Ayol, tiniq"],["Aoede","Ayol, yumshoq"],["Leda","Ayol, yosh"],["Puck","Erkak, quvnoq"],["Charon","Erkak, past"],["Orus","Erkak, jiddiy"]];
 function voiceBlock(){ const vs=canSpeak?koVoices:[], cur=koVoice?koVoice.name:"";
-  return `<div class="lbl">Qurilma ovozi (bepul, internetsiz)</div>
+  const r=ttsRate();
+  return `<div class="lbl">O'qish tezligi (butun dastur: so'zlar, gaplar, ✨ tabiiy ovoz)</div>
+    <div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="gRate" min="0.4" max="1.4" step="0.05" value="${r}"><span title="Tez">🐇</span><b id="gRateV">${(+r).toFixed(2)}×</b></div>
+    <div class="row" style="gap:6px;margin-top:6px">${[[.6,"Juda sekin"],[.75,"Sekin"],[.9,"O'rtacha"],[1.1,"Tez"]].map(([v,t])=>`<button class="btn sm" data-rate="${v}">${t}</button>`).join("")}<button class="btn sm" id="rTry">▶ Sinash</button></div>
+    <div class="lbl">Qurilma ovozi (bepul, internetsiz)</div>
     ${vs.length?`<div class="row" style="gap:6px"><select id="vSel" class="field" style="flex:1">${vs.map(v=>`<option ${v.name===cur?"selected":""}>${esc(v.name)}</option>`).join("")}</select><button class="btn sm" id="vTry">▶ Sinash</button></div>
     <p class="muted" style="font-size:12.5px;margin:6px 0 0">Ro'yxatda ${vs.length} ta koreyscha ovoz bor. Kompyuterda Edge brauzerida «Natural» ovozlar eng tiniq.</p>`:`<p class="muted" style="font-size:13px;margin:0">Bu qurilmada koreyscha ovoz topilmadi. Telefon sozlamalarida koreys tili ovozini (TTS) o'rnating.</p>`}
     <div class="lbl">✨ Tabiiy ovoz (Gemini)</div>
@@ -1801,6 +1805,10 @@ function voiceBlock(){ const vs=canSpeak?koVoices:[], cur=koVoice?koVoice.name:"
     <p class="muted" style="font-size:12.5px;margin:6px 0 0">✨ tugmasini bosganingizda gap Gemini orqali o'qiladi va saqlanadi — keyingi safar internetsiz, limitsiz eshitiladi. Bepul kalitning kunlik limiti bor. <a href="#" id="aiClr">Saqlangan ovozlarni o'chirish</a></p>
     <label class="switch" style="margin-top:8px"><input type="checkbox" id="muteSet" ${muted()?"checked":""}><i></i>🔇 Avtomatik o'qishni o'chirish (faqat 🔊 bosilganda)</label>`; }
 function wireVoice(){
+  const gr=$("#gRate"), setR=v=>{ LS.set("ttsRate",+v); if(gr) gr.value=v; const t=$("#gRateV"); if(t) t.textContent=(+v).toFixed(2)+"×"; };
+  if(gr) gr.oninput=()=>setR(gr.value);
+  document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{ setR(b.dataset.rate); devSpeak("안녕하세요. 만나서 반갑습니다."); });
+  const rt=$("#rTry"); if(rt) rt.onclick=()=>speak("안녕하세요. 만나서 반갑습니다.");
   const vs=$("#vSel"); if(vs) vs.onchange=()=>{ LS.set("voiceName",vs.value); pickVoice(); };
   const vt=$("#vTry"); if(vt) vt.onclick=()=>devSpeak("안녕하세요. 만나서 반갑습니다.");
   const av=$("#aiVSel"); if(av) av.onchange=()=>LS.set("aiVoice",av.value);
