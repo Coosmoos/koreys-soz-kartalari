@@ -500,6 +500,12 @@ body:is(.back-bl,.back-br) .wrap{padding-bottom:calc(150px + env(safe-area-inset
 .tile .pic{width:100%;overflow:hidden}
 .tile .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .tile .k,.tile .u{overflow-wrap:anywhere}
+
+.baho{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.bnum{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;font-weight:800;background:#eef0f6;color:#667;flex:none}
+.bnum.b5{background:#dff6e8;color:#14894a}.bnum.b4{background:#e3ecff;color:#2f5bd8}.bnum.b3{background:#fff2d6;color:#b07800}.bnum.b2{background:#ffe1e1;color:#c43a3a}
+.up{color:#14894a;font-size:12px;font-weight:700}.down{color:#c43a3a;font-size:12px;font-weight:700}
+button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font:inherit;cursor:pointer;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -1365,6 +1371,7 @@ function renderReview(){
       : `<div class="panel empty"><div class="e">✅</div><h3>Hozircha takrorlaydigan so'z yo'q</h3><p class="muted">${up?`Keyingisi: «${esc(up.ko)}» — ${fmtIn(up.due-Date.now())}dan keyin.`:""}</p><button class="btn" id="cramBtn" style="margin-top:8px">Baribir hammasini ko'rib chiqish</button></div>`;
     const sb=$("#startBtn"); if(sb) sb.onclick=()=>startSession(false);
     const cb=$("#cramBtn"); if(cb) cb.onclick=()=>startSession(true);
+    wStatsMount(el, renderReview);
     return;
   }
   if(!session.cur){
@@ -1565,6 +1572,7 @@ function renderPractice(){
       const list=[...pool].sort((a,b)=>((b.lapses||0)-(a.lapses||0))||Math.random()-.5).slice(0,10).sort(()=>Math.random()-.5);
       pr={mode:b.dataset.m,list,i:0,score:0,answered:false}; renderPractice();
     });
+    wStatsMount(el, renderPractice);
     return;
   }
   if(pr.i>=pr.list.length){
@@ -1610,7 +1618,7 @@ function renderPractice(){
   });
   $("#nextQ").onclick=()=>{pr.i++;pr.answered=false;renderPractice();};
 }
-async function markWrong(c){ c.due=Date.now(); try{ await persist(c); }catch(e){} renderFolders(); }
+async function markWrong(c){ c.due=Date.now(); c.miss=(c.miss||0)+1; try{ await persist(c); }catch(e){} renderFolders(); }
 
 /* ================= library ================= */
 $("#search").oninput=renderLibrary;
@@ -2243,6 +2251,37 @@ function gStatsHTML(){
     <div class="gs-chart">${bars}</div>
     ${per.length?`<div class="sec-t">Eng qiyin mavzular (14 kun)</div>${per.slice(0,5).map(row).join("")}${per.length>5?`<div class="sec-t">Yaxshi o'zlashtirilgan</div>${per.slice(-3).reverse().map(row).join("")}`:""}`:`<p class="muted" style="font-size:13px">Test ishlaganingizdan keyin mavzular bo'yicha natija shu yerda chiqadi.</p>`}</div>`;
 }
+/* ===== so'z natijalari (Takror + Mashq) ===== */
+function wRange(from,to,kinds=["w","wp"]){ const days=mergedDays(); let n=0,ok=0;
+  for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k of kinds) if(d[k]){ n+=d[k][0]; ok+=d[k][1]; } }
+  return {n,ok,acc:n?Math.round(ok/n*100):null}; }
+function bahoOf(r){ if(!r.n) return {t:"–",c:"",s:"hali test yo'q"}; if(r.n<10) return {t:"…",c:"",s:"baho uchun kamida 10 ta javob kerak"};
+  const a=r.acc; return a>=90?{t:"5",c:"b5",s:"A'lo"}:a>=75?{t:"4",c:"b4",s:"Yaxshi"}:a>=60?{t:"3",c:"b3",s:"Qoniqarli"}:{t:"2",c:"b2",s:"Ko'proq takrorlash kerak"}; }
+function wStatsHTML(){
+  const open=LS.get("wStatsOpen",false), t=wRange(0,1), y=wRange(1,2), w=wRange(0,7), pw=wRange(7,14), b=bahoOf(w);
+  const head=`<button class="panel g-stat-h" id="wStatsTg" style="margin-top:12px"><span>📈 <b>So'z natijalarim</b></span><span class="muted">Bugun: ${t.n?`${t.ok}/${t.n} (${t.acc}%)`:"hali test yo'q"} ${open?"▴":"▾"}</span></button>`;
+  if(!open) return head;
+  const days=[]; let mx=1; for(let i=6;i>=0;i--){ const r=wRange(i,i+1); mx=Math.max(mx,r.n); days.push({...r,lbl:i===0?"Bugun":i===1?"Kecha":["Ya","Du","Se","Ch","Pa","Ju","Sh"][new Date(Date.now()-i*DAY).getDay()]}); }
+  const bars=days.map(d=>`<div class="gs-col"><div class="gs-bar" title="${d.ok}/${d.n}"><i style="height:${d.n/mx*100}%"><b style="height:${d.n?d.ok/d.n*100:0}%"></b></i></div><small>${d.n?d.acc+"%":"–"}</small><small class="muted">${d.lbl}</small></div>`).join("");
+  const tr=(a,b2)=>a.acc==null||b2.acc==null?"":a.acc>b2.acc?` <span class="up">▲ ${a.acc-b2.acc}%</span>`:a.acc<b2.acc?` <span class="down">▼ ${b2.acc-a.acc}%</span>`:` <span class="muted">= </span>`;
+  const rv=wRange(0,7,["w"]), pr7=wRange(0,7,["wp"]);
+  const st={new:0,learn:0,young:0,mature:0}; cards.forEach(c=>st[stageOf(c)]++);
+  const xe=c=>(c.lapses||0)+(c.miss||0), hard=cards.filter(c=>xe(c)>0).sort((a,b)=>(xe(b)-xe(a))||((a.ease||2.5)-(b.ease||2.5))).slice(0,6);
+  return head+`<div class="panel" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">
+    <div class="baho"><div class="bnum ${b.c}">${b.t}</div><div><b>Haftalik baho: ${b.s}</b><div class="muted" style="font-size:13px">7 kunda ${w.n} ta javob, ${w.acc??"–"}% to'g'ri${tr(w,pw)} <span class="muted">(oldingi haftaga nisbatan)</span></div></div></div>
+    <div class="kpis"><div><b>${t.n}</b><small>bugun savol</small></div><div><b>${t.acc!=null?t.acc+"%":"–"}${tr(t,y)}</b><small>bugun to'g'ri</small></div><div><b>${y.n?y.acc+"%":"–"}</b><small>kecha (${y.n} ta)</small></div><div><b>${w.acc!=null?w.acc+"%":"–"}</b><small>7 kun aniqlik</small></div></div>
+    <div class="gs-chart">${bars}</div>
+    <div class="sec-t">7 kun: qayerda</div>
+    <div class="krow"><span class="ko">🔁 Takrorlash</span><span class="muted">${rv.n} ta</span><span class="kbar"><i style="width:${rv.acc||0}%"></i></span><b>${rv.acc!=null?rv.acc+"%":"–"}</b></div>
+    <div class="krow"><span class="ko">🎯 Mashq testlari</span><span class="muted">${pr7.n} ta</span><span class="kbar"><i style="width:${pr7.acc||0}%"></i></span><b>${pr7.acc!=null?pr7.acc+"%":"–"}</b></div>
+    <div class="sec-t">So'zlarim holati (${cards.length} ta)</div>
+    <div class="kpis"><div><b>${st.new}</b><small>yangi</small></div><div><b>${st.learn}</b><small>o'rganilmoqda</small></div><div><b>${st.young}</b><small>mustahkamlanmoqda</small></div><div><b>${st.mature}</b><small>o'zlashtirilgan</small></div></div>
+    ${hard.length?`<div class="sec-t">Eng ko'p xato qilingan so'zlar</div>${hard.map(c=>`<button class="krow hardw" data-hc="${esc(c.id)}"><span class="ko">${esc(c.ko)}</span><span class="muted">${esc(c.uz)}</span><b class="down">${xe(c)} xato</b></button>`).join("")}`:`<p class="muted" style="font-size:13px">Xato qilingan so'zlar shu yerda chiqadi.</p>`}
+  </div>`;
+}
+function wStatsMount(el, rerender){ el.insertAdjacentHTML("beforeend", wStatsHTML());
+  const tg=el.querySelector("#wStatsTg"); if(tg) tg.onclick=()=>{ LS.set("wStatsOpen",!LS.get("wStatsOpen",false)); rerender(); };
+  el.querySelectorAll("[data-hc]").forEach(b=>b.onclick=()=>openCard(b.dataset.hc)); }
 function renderGramAdd(){
   const el=$("#addGramBox"); if(!el) return;
   el.innerHTML = `
