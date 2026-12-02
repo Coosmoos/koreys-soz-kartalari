@@ -439,6 +439,21 @@ body.nav-l nav.tabs svg{width:26px;height:26px} body.nav-l nav.tabs i{height:36p
 .st-line:hover{background:#f7f8fb} .st-line.cur{background:color-mix(in srgb,var(--accent) 12%,#fff)}
 .st-ko{font-size:18px;line-height:1.55} .st-uz{color:var(--muted);font-size:14px;margin-top:2px}
 .st-p,.st-g{font-size:13px;margin-top:4px;color:#4b5061}
+
+/* ===== ovoz, papka rangi, menyu foni ===== */
+.gear.off{opacity:.55}
+.fchip[style*="--fc"] .fe,.fpick[style*="--fc"] .fe,.ftile[style*="--fc"] .fe{background:color-mix(in srgb,var(--fc) 22%,#fff)}
+.fchip.on[style*="--fc"]{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 7%,#fff)}
+.fchip.on[style*="--fc"] .fe{background:var(--fc)}
+.ftile[style*="--fc"]{box-shadow:inset 4px 0 0 var(--fc),var(--shadow)}
+.fpick[style*="--fc"]{box-shadow:inset 4px 0 0 var(--fc),var(--shadow)}
+.fsw{width:100%;padding:6px 2px}.fsw .sw{width:28px;height:28px}
+.sw-none{background:#fff!important;color:var(--muted);font-size:12px;display:grid;place-items:center}
+body.nav-custom nav.tabs{background:var(--navbg);border-color:transparent}
+body.nav-dark nav.tabs button{color:rgba(255,255,255,.72)}
+body.nav-dark nav.tabs button.on{color:#fff}
+body.nav-dark nav.tabs button.on i{background:rgba(255,255,255,.18)}
+body.nav-dark nav.tabs .badge{border-color:var(--navbg)}
 </style>
 </head>
 <body>
@@ -451,6 +466,7 @@ body.nav-l nav.tabs svg{width:26px;height:26px} body.nav-l nav.tabs i{height:36p
     <div class="stats">
       <button class="statsbtn" id="statsBtn" title="Statistika"><span class="stat"><b id="stTotal">0</b><small>so'z</small></span><span class="stat"><b id="stDue" style="color:var(--red)">0</b><small>bugun</small></span></button>
       <button class="gear hidden" id="cloudBtn" title="Google bilan kirish">☁️</button>
+      <button class="gear" id="muteBtn" title="Ovozni yoqish / o'chirish">🔊</button>
       <button class="gear" id="openSettings" title="Sozlamalar">⚙️</button>
     </div>
   </header>
@@ -614,18 +630,72 @@ function picHTML(c, loading){
 }
 
 /* speech (brauzerning o'zida, bepul) */
-let koVoice = null;
-function pickVoice(){ const v = speechSynthesis.getVoices(); koVoice = v.find(x=>/^ko/i.test(x.lang)) || null; }
+let koVoice = null, koVoices = [];
+function pickVoice(){ koVoices = speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang)); const want=LS.get("voiceName","");
+  koVoice = koVoices.find(x=>x.name===want) || koVoices.find(x=>/natural|online|neural|premium|enhanced/i.test(x.name)) || koVoices[0] || null; }
 const canSpeak = "speechSynthesis" in window;
 if(canSpeak){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* ovozni o'chirish: o'chiq bo'lsa, faqat 🔊/🐢/✨ tugmasini bosganda o'qiydi */
+let lastSoundTap=0;
+document.addEventListener("pointerdown", e=>{ const b=e.target.closest("button,[data-say]"); if(b && (/🔊|🐢|✨|▶/.test(b.textContent)||b.matches("[data-say],[data-again],[data-slow],[data-ai]"))) lastSoundTap=Date.now(); }, true);
+const muted = () => LS.get("mute", false);
+const soundAllowed = () => !muted() || Date.now()-lastSoundTap<1500;
+/* tabiiy ovoz (Gemini TTS) — keshlanadi */
+const aiCache=new Map();
+function audDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open("danEo-audio",1); r.onupgradeneeded=()=>r.result.createObjectStore("a"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function audGet(k){ if(aiCache.has(k)) return aiCache.get(k); try{ const d=await audDB(); return await new Promise(r=>{ const q=d.transaction("a").objectStore("a").get(k); q.onsuccess=()=>{ if(q.result) aiCache.set(k,q.result); r(q.result||null); }; q.onerror=()=>r(null); }); }catch(e){ return null; } }
+async function audPut(k,blob){ aiCache.set(k,blob); try{ const d=await audDB(); d.transaction("a","readwrite").objectStore("a").put(blob,k); }catch(e){} }
+const aiKey = t => (LS.get("aiVoice","Kore"))+"|"+t;
+function b64bytes(b){ const s=atob(b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+function pcmToWav(pcm, rate=24000){ const h=new DataView(new ArrayBuffer(44)), w=(o,str)=>{ for(let i=0;i<4;i++) h.setUint8(o+i,str.charCodeAt(i)); };
+  w(0,"RIFF"); h.setUint32(4,36+pcm.length,true); w(8,"WAVE"); w(12,"fmt "); h.setUint32(16,16,true); h.setUint16(20,1,true); h.setUint16(22,1,true);
+  h.setUint32(24,rate,true); h.setUint32(28,rate*2,true); h.setUint16(32,2,true); h.setUint16(34,16,true); w(36,"data"); h.setUint32(40,pcm.length,true);
+  return new Blob([h.buffer,pcm],{type:"audio/wav"}); }
+function findAudio(o){ if(!o||typeof o!=="object") return null; if(o.inlineData&&o.inlineData.data) return {d:o.inlineData.data,m:o.inlineData.mimeType||""};
+  if(o.type==="audio"&&o.data) return {d:o.data,m:o.mime_type||o.mimeType||""}; for(const k in o){ const r=findAudio(o[k]); if(r) return r; } return null; }
+async function aiTTS(t){
+  if(!settings.key) throw new Error("Tabiiy ovoz uchun Sozlamalarda Gemini kalitini kiriting.");
+  const voice=LS.get("aiVoice","Kore"), H={"Content-Type":"application/json","x-goog-api-key":settings.key}, base="https://generativelanguage.googleapis.com/v1beta/";
+  const models=[LS.get("ttsModel",""),"gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  let last="";
+  for(const m of models){
+    try{
+      let r=await fetch(base+"interactions",{method:"POST",headers:H,body:JSON.stringify({model:m,input:[{type:"user_input",content:[{type:"text",text:t,annotations:[{type:"speech_metadata",style:"clear, calm Korean teacher, standard Seoul pronunciation"}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{voice}]}})});
+      if(!r.ok && (r.status===404||r.status===400)) r=await fetch(base+"models/"+m+":generateContent",{method:"POST",headers:H,body:JSON.stringify({contents:[{parts:[{text:t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){ last=(j.error&&j.error.message)||("HTTP "+r.status); if(r.status===429) break; continue; }
+      const a=findAudio(j); if(!a){ last="Javobda ovoz yo'q"; continue; }
+      const bytes=b64bytes(a.d), isWav=bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70;
+      LS.set("ttsModel",m); return isWav?new Blob([bytes],{type:"audio/wav"}):pcmToWav(bytes);
+    }catch(e){ last=e.message; }
+  }
+  throw new Error(/quota|exhaust|429/i.test(last)?"Bugungi bepul limit tugadi — qurilma ovozi ishlatiladi.":("Tabiiy ovoz ishlamadi: "+last));
+}
+let curAudio=null;
+function playBlob(b, rate){ if(curAudio){ curAudio.pause(); } const a=new Audio(URL.createObjectURL(b)); a.playbackRate=rate||LS.get("ttsRate",.9)/.9; a.preservesPitch=true; curAudio=a; return a.play().then(()=>a); }
+async function aiSpeak(t, btn){
+  if(canSpeak) speechSynthesis.cancel();
+  let b=await audGet(aiKey(t));
+  if(!b){ if(btn){ btn.disabled=true; btn.dataset.lbl=btn.innerHTML; btn.innerHTML='<span class="spinner"></span>'; }
+    try{ b=await aiTTS(t); await audPut(aiKey(t),b); }catch(e){ notice("🔊 "+e.message); speak(t); return; }
+    finally{ if(btn){ btn.disabled=false; btn.innerHTML=btn.dataset.lbl; } } }
+  playBlob(b);
+}
 function speak(t, rate){
+  if(!soundAllowed()) return;
+  if(curAudio) curAudio.pause();
+  if(LS.get("aiPrefer",true)){ const k=aiKey(t); if(aiCache.has(k)){ playBlob(aiCache.get(k), (rate||LS.get("ttsRate",.9))/.9); return; }
+    audGet(k).then(b=>{ if(b) playBlob(b,(rate||LS.get("ttsRate",.9))/.9); else devSpeak(t,rate); }); return; }
+  devSpeak(t, rate);
+}
+function devSpeak(t, rate){
   if(!canSpeak) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=rate||LS.get("ttsRate",.9); if(koVoice) u.voice=koVoice;
   speechSynthesis.speak(u);
 }
-const spk = t => canSpeak ? `<button class="iconbtn" data-say="${esc(t)}" title="Eshitish">🔊</button>` : "";
-document.addEventListener("click", e => { const b=e.target.closest("[data-say]"); if(!b) return; e.stopPropagation(); speak(b.dataset.say); }, true);
+const spk = t => canSpeak ? `<button class="iconbtn" data-say="${esc(t)}" title="Eshitish">🔊</button><button class="iconbtn" data-ai="${esc(t)}" title="Tabiiy ovoz (Gemini)">✨</button>` : "";
+document.addEventListener("click", e => { const a=e.target.closest("[data-ai]"); if(a){ e.stopPropagation(); aiSpeak(a.dataset.ai, a); return; } const b=e.target.closest("[data-say]"); if(!b) return; e.stopPropagation(); speak(b.dataset.say); }, true);
 
 /* ================= images ================= */
 async function shrink(blob, max=480, q=.82){
@@ -1145,20 +1215,23 @@ renderAddMode();
 
 /* ================= folders ================= */
 let addingFolder=false;
-let foldersOpen=false;
+let foldersOpen=false, colorOpen=false;
+const FCOLS=["#4357e8","#0ea5e9","#14b8a6","#18a06a","#84cc16","#f59e0b","#ef6c35","#e5484d","#d6409f","#8b5cf6","#64748b","#a16207"];
 function renderFolders(){
   const cnt = id => cards.filter(c=>id==="all"||c.folder===id).length;
   if(curFolder!=="all" && !folders.find(f=>f.id===curFolder)) curFolder="all";
   const now=Date.now(), dueN = id => cards.filter(c=>(id==="all"||c.folder===id)&&(c.due||0)<=now).length;
-  const fc=(id,emo,name)=>{ const d=dueN(id); return `<button class="fchip ${curFolder===id?"on":""}" data-fo="${esc(id)}"><span class="fe">${emo}</span><span class="ft"><b>${esc(name)}</b><small>${cnt(id)} so'z${d?` · <em>${d} takror</em>`:""}</small></span></button>`; };
+  const fcol = id => (folders.find(f=>f.id===id)||{}).color || "";
+  const fc=(id,emo,name)=>{ const d=dueN(id), c=fcol(id); return `<button class="fchip ${curFolder===id?"on":""}" data-fo="${esc(id)}" ${c?`style="--fc:${c}"`:""}><span class="fe">${emo}</span><span class="ft"><b>${esc(name)}</b><small>${cnt(id)} so'z${d?` · <em>${d} takror</em>`:""}</small></span></button>`; };
   const curF = curFolder==="all" ? {emoji:"🗂",name:"Hammasi"} : (folders.find(f=>f.id===curFolder)||{emoji:"🗂",name:"Hammasi"});
   const cd=dueN(curFolder);
-  let h = `<button class="fpick" id="fPick"><span class="fe">${curFolder==="all"?"🗂":fEmoji(curF)}</span><span class="ft"><small>Papka</small><b>${esc(curF.name)}</b></span><span class="fm">${cnt(curFolder)} so'z${cd?` · <em>${cd} takror</em>`:""}</span><span class="fa">${foldersOpen?"▴":"▾"}</span></button>`;
+  let h = `<button class="fpick" id="fPick" ${fcol(curFolder)?`style="--fc:${fcol(curFolder)}"`:""}><span class="fe">${curFolder==="all"?"🗂":fEmoji(curF)}</span><span class="ft"><small>Papka</small><b>${esc(curF.name)}</b></span><span class="fm">${cnt(curFolder)} so'z${cd?` · <em>${cd} takror</em>`:""}</span><span class="fa">${foldersOpen?"▴":"▾"}</span></button>`;
   if(foldersOpen){ h += `<div class="flist">` + fc("all","🗂","Hammasi");
     for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
     h += `<div class="flist-act">`; }
   h += addingFolder ? `<span class="chip add"><input id="newFolder" placeholder="Papka nomi" maxlength="40"><button class="btn sm" id="okFolder">OK</button></span>`
                     : `<button class="chip add" id="addFolderBtn">＋ Papka</button>`;
+  if(curFolder!=="all") h += `<button class="chip" id="colFolder">🎨 Rang</button>` + (colorOpen?`<div class="swatches fsw">${FCOLS.map(c=>`<button class="sw ${fcol(curFolder)===c?"on":""}" data-fc="${c}" style="background:${c}"></button>`).join("")}<button class="sw sw-none" data-fc="" title="Rangsiz">✕</button></div>`:"");
   if(curFolder!=="all") h += `<button class="chip" id="renFolder">✎ Nomini o'zgartirish</button>`;
   if(curFolder!=="all" && cnt(curFolder)===0) h += `<button class="chip" id="delFolder" style="color:var(--red)">O'chirish</button>`;
   if(foldersOpen) h += `</div></div>`; else h=h.replace(/<button class="chip add" id="addFolderBtn">[\s\S]*$/,"");
@@ -1173,6 +1246,8 @@ function renderFolders(){
       renderAll(); };
     ok.onclick=go; $("#newFolder").onkeydown=e=>{ if(e.key==="Enter") go(); if(e.key==="Escape"){addingFolder=false;renderFolders();} };
   }
+  const cf=$("#colFolder"); if(cf) cf.onclick=()=>{ colorOpen=!colorOpen; renderFolders(); };
+  $("#folders").querySelectorAll("[data-fc]").forEach(b=>b.onclick=async()=>{ const f=folders.find(x=>x.id===curFolder); if(!f) return; f.color=b.dataset.fc; colorOpen=false; await saveFolders(f); renderFolders(); if(tab==="library") renderLibrary(); });
   const rf=$("#renFolder"); if(rf) rf.onclick=()=>{
     const f=folders.find(x=>x.id===curFolder); rf.outerHTML=`<span class="chip add"><input id="renIn" value="${esc(f.name)}" maxlength="40"><button class="btn sm" id="renOk">OK</button></span>`;
     const inp=$("#renIn"); inp.focus(); inp.select();
@@ -1296,9 +1371,10 @@ function speakSeq(list, onStep, onDone){
   if(!canSpeak){ onDone&&onDone(); return; }
   speechSynthesis.cancel(); let i=0, stopped=false;
   const next=()=>{ if(stopped) return; if(i>=list.length){ onDone&&onDone(); return; }
-    onStep&&onStep(i); const u=new SpeechSynthesisUtterance(list[i]); u.lang="ko-KR"; u.rate=ttsRate(); if(koVoice) u.voice=koVoice;
-    u.onend=()=>{ i++; setTimeout(next, 700); }; speechSynthesis.speak(u); };
-  next(); return { stop(){ stopped=true; speechSynthesis.cancel(); } };
+    onStep&&onStep(i); const t=list[i], done=()=>{ i++; setTimeout(next, 700); };
+    audGet(aiKey(t)).then(b=>{ if(stopped) return; if(b && LS.get("aiPrefer",true)){ playBlob(b, ttsRate()/.9).then(a=>{ a.onended=done; }).catch(done); return; }
+      const u=new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=ttsRate(); if(koVoice) u.voice=koVoice; u.onend=done; speechSynthesis.speak(u); }); };
+  next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
 const spGroups = () => [["all","Hammasi (20–42)"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
@@ -1335,7 +1411,7 @@ async function renderSP(){
     el.innerHTML=`${back}<div class="panel sp-card" style="margin-top:10px">
       <div class="sp-top"><span class="tag">${esc(x.t)} · ${esc(t)}</span><span class="muted">${sp.i+1} / ${sp.list.length}</span></div>
       <div class="sp-ko ko">${hiKo(x)}</div>
-      <div class="sp-btns"><button class="btn primary" id="spPlay">🔊 Eshitish</button><button class="btn" id="spSlow">🐢 Sekin</button><button class="btn" id="spAuto">${sp.auto?"⏸ To'xtatish":"▶ Ketma-ket"}</button></div>
+      <div class="sp-btns"><button class="btn primary" id="spPlay">🔊 Eshitish</button><button class="btn" id="spSlow">🐢 Sekin</button><button class="btn" data-ai="${esc(x.ko)}" title="Gemini tabiiy ovozi">✨ Tabiiy</button><button class="btn" id="spAuto">${sp.auto?"⏸ To'xtatish":"▶ Ketma-ket"}</button></div>
       ${rateBar()}
       <div class="sp-rev">
         ${x.p?`<button class="sp-row ${o.p?"on":""}" data-op="p"><b>🔊 O'qilishi</b><span class="ko">${o.p?esc(x.p):"ko'rish uchun bosing"}</span></button>`:""}
@@ -1359,7 +1435,7 @@ async function renderSP(){
     el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}</p>
       <div class="sp-btns"><button class="btn primary" id="stAll">${sp.auto?"⏸ To'xtatish":"▶ Hammasini o'qish"}</button><label class="switch"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label></div>
       ${rateBar()}
-      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sp="${k}">🔊</button></div>
+      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sp="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
         ${!hide||o[k]?`<div class="st-uz">${esc(l.uz)}</div>`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${esc(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi.</p></div>`;
@@ -1379,9 +1455,9 @@ async function renderSP(){
   const q=sp.list[sp.i], x=q.x; sp.answered=false;
   const head=`<div class="lesson-top"><button class="iconbtn" id="spQ">✕</button><div class="bar" style="margin:0"><i style="width:${sp.i/sp.list.length*100}%"></i></div><span class="combo">✓ ${sp.ok}</span></div>`;
   let body="";
-  if(q.k==="uz") body=`<div class="q-title">Gapning tarjimasini tanlang</div><div class="sp-ko ko">${esc(x.ko)} <button class="iconbtn" data-again>🔊</button></div>`;
+  if(q.k==="uz") body=`<div class="q-title">Gapning tarjimasini tanlang</div><div class="sp-ko ko">${esc(x.ko)} <button class="iconbtn" data-again>🔊</button><button class="iconbtn" data-ai="${esc(x.ko)}">✨</button></div>`;
   if(q.k==="cloze") body=`<div class="q-title">Bo'sh joyga to'g'ri qismni qo'ying</div><div class="sp-ko ko">${esc(x.ko).replace(esc(q.ans),'<span class="blank">___</span>')}</div><div class="muted" style="font-size:13.5px">${esc(x.uz)}</div>`;
-  if(q.k==="listen") body=`<div class="q-title">Eshiting va qaysi gap ekanini toping</div><div style="text-align:center;margin:10px 0"><button class="btn primary big-play" data-again>🔊</button> <button class="btn" data-slow>🐢</button></div>`;
+  if(q.k==="listen") body=`<div class="q-title">Eshiting va qaysi gap ekanini toping</div><div style="text-align:center;margin:10px 0"><button class="btn primary big-play" data-again>🔊</button> <button class="btn" data-slow>🐢</button> <button class="btn" data-ai="${esc(x.ko)}">✨</button></div>`;
   if(q.k==="order") body=`<div class="q-title">Gapni tuzing</div><div class="muted" style="font-size:15px;margin-bottom:8px">${esc(x.uz)}</div><div class="ord-ans ko" id="ordA"></div><div class="ord-pool ko" id="ordP"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ordClr">Tozalash</button><button class="btn primary" id="ordChk">Tekshirish</button></div>`;
   el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${body}${q.opts?`<div class="optsq ${q.k==="cloze"?"":"one"}">${q.opts.map((o,i)=>`<button class="${q.k==="uz"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>`:""}</div>${rateBar()}<div id="spFb"></div></div>`;
   wireRate();
@@ -1534,7 +1610,7 @@ function renderLibrary(){
     grid.className="fgrid";
     const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...used.filter(f=>folderStats(f.id).n)];
     grid.innerHTML=tiles.map(f=>{ const s=folderStats(f.id), pct=s.n?Math.round(s.mature/s.n*100):0;
-      return `<button class="ftile" data-lf="${esc(f.id)}"><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
+      return `<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
       || `<div class="muted" style="padding:20px">Hali so'z yo'q.</div>`;
     grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
     return;
@@ -1631,10 +1707,15 @@ function openCard(id){
 /* ---- ko'rinish (UI) sozlamalari ---- */
 const NAV_EMO={add:"➕",review:"🔁",practice:"🎯",library:"📚",grammar:"📝",numbers:"🔢"};
 const ACCENTS=["#4357e8","#0ea5e9","#14b8a6","#18a06a","#f59e0b","#ef6c35","#e5484d","#d6409f","#8b5cf6","#334155"];
-function uiPrefs(){ return {accent:"#4357e8", nav:"m", icons:"line", pos:"bottom", fpos:"top", ...LS.get("ui",{})}; }
+const NAVBG=[["glass","Oq (shaffof)"],["#f4f5fa","Kulrang"],["#fdf3e1","Qaymoq"],["#e3f6ee","Yashil"],["#eaedfd","Moviy"],["accent","Asosiy rang"],["#1f2333","Tun"],["#000000","Qora"]];
+function uiPrefs(){ return {accent:"#4357e8", nav:"m", icons:"line", pos:"bottom", fpos:"top", navBg:"glass", ...LS.get("ui",{})}; }
+function isDark(hex){ const m=/^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return false; const n=parseInt(m[1],16), r=n>>16, g=n>>8&255, b=n&255; return (r*299+g*587+b*114)/1000<140; }
 function applyUI(){ const u=uiPrefs(), r=document.documentElement.style, b=document.body.classList;
   r.setProperty("--accent",u.accent); r.setProperty("--blue",u.accent);
   r.setProperty("--blue-soft",`color-mix(in srgb, ${u.accent} 12%, #fff)`);
+  const nb = u.navBg==="glass" ? "" : u.navBg==="accent" ? u.accent : u.navBg, dark = u.navBg==="accent" ? isDark(u.accent) : isDark(nb);
+  if(nb){ r.setProperty("--navbg", nb); } else r.removeProperty("--navbg");
+  document.body.classList.toggle("nav-custom", !!nb); document.body.classList.toggle("nav-dark", dark);
   ["nav-s","nav-l","nav-top","icons-emoji","icons-text","fold-bottom"].forEach(c=>b.remove(c));
   if(u.nav!=="m") b.add("nav-"+u.nav); if(u.pos==="top") b.add("nav-top");
   if(u.icons!=="line") b.add("icons-"+u.icons); if(u.fpos==="bottom" && u.pos!=="top") b.add("fold-bottom");
@@ -1643,13 +1724,35 @@ function applyUI(){ const u=uiPrefs(), r=document.documentElement.style, b=docum
 function setUI(k,v){ LS.set("ui",{...LS.get("ui",{}),[k]:v}); applyUI(); }
 function uiBlock(){ const u=uiPrefs(); const seg=(k,opts)=>`<div class="seg ui-seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,l])=>`<button data-ui="${k}" data-v="${v}" class="${u[k]===v?"on":""}">${l}</button>`).join("")}</div>`;
   return `<div class="lbl">Asosiy rang</div><div class="swatches">${ACCENTS.map(c=>`<button class="sw ${u.accent===c?"on":""}" data-acc="${c}" style="background:${c}"></button>`).join("")}<label class="sw sw-own" title="O'z rangingiz" style="background:${ACCENTS.includes(u.accent)?"conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)":u.accent}"><input type="color" id="accOwn" value="${u.accent}"></label></div>
+    <div class="lbl">Menyu foni</div><div class="swatches">${NAVBG.map(([c,t])=>`<button class="sw ${u.navBg===c?"on":""}" data-nbg="${c}" title="${t}" style="background:${c==="glass"?"linear-gradient(135deg,#fff,#e8eaf2)":c==="accent"?"var(--accent)":c}"></button>`).join("")}<label class="sw sw-own" title="O'z rangingiz" style="background:${NAVBG.some(x=>x[0]===u.navBg)?"conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)":u.navBg}"><input type="color" id="nbgOwn" value="${/^#/.test(u.navBg)?u.navBg:"#ffffff"}"></label></div>
     <div class="lbl">Menyu hajmi</div>${seg("nav",[["s","Kichik"],["m","O'rta"],["l","Katta"]])}
     <div class="lbl">Menyu belgilari</div>${seg("icons",[["line","Chiziqli"],["emoji","Rangli emoji"],["text","Faqat yozuv"]])}
     <div class="lbl">Menyu joyi (telefonda)</div>${seg("pos",[["bottom","Pastda"],["top","Tepada"]])}
     <div class="lbl">Papka tanlagich joyi</div>${seg("fpos",[["top","Sahifa tepasida"],["bottom","Menyu yonida (pastda)"]])}`; }
 function wireUI(){ document.querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>{ setUI(b.dataset.ui,b.dataset.v); document.querySelectorAll(`[data-ui=${b.dataset.ui}]`).forEach(x=>x.classList.toggle("on",x===b)); });
   document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{ setUI("accent",b.dataset.acc); document.querySelectorAll("[data-acc]").forEach(x=>x.classList.toggle("on",x===b)); });
+  document.querySelectorAll("[data-nbg]").forEach(b=>b.onclick=()=>{ setUI("navBg",b.dataset.nbg); document.querySelectorAll("[data-nbg]").forEach(x=>x.classList.toggle("on",x===b)); });
+  const nbo=$("#nbgOwn"); if(nbo) nbo.oninput=()=>{ setUI("navBg",nbo.value); nbo.parentElement.style.background=nbo.value; document.querySelectorAll("[data-nbg]").forEach(x=>x.classList.remove("on")); };
   const o=$("#accOwn"); if(o) o.oninput=()=>{ setUI("accent",o.value); o.parentElement.style.background=o.value; document.querySelectorAll("[data-acc]").forEach(x=>x.classList.remove("on")); }; }
+const AIVOICES=[["Kore","Ayol, tiniq"],["Aoede","Ayol, yumshoq"],["Leda","Ayol, yosh"],["Puck","Erkak, quvnoq"],["Charon","Erkak, past"],["Orus","Erkak, jiddiy"]];
+function voiceBlock(){ const vs=canSpeak?koVoices:[], cur=koVoice?koVoice.name:"";
+  return `<div class="lbl">Qurilma ovozi (bepul, internetsiz)</div>
+    ${vs.length?`<div class="row" style="gap:6px"><select id="vSel" class="field" style="flex:1">${vs.map(v=>`<option ${v.name===cur?"selected":""}>${esc(v.name)}</option>`).join("")}</select><button class="btn sm" id="vTry">▶ Sinash</button></div>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">Ro'yxatda ${vs.length} ta koreyscha ovoz bor. Kompyuterda Edge brauzerida «Natural» ovozlar eng tiniq.</p>`:`<p class="muted" style="font-size:13px;margin:0">Bu qurilmada koreyscha ovoz topilmadi. Telefon sozlamalarida koreys tili ovozini (TTS) o'rnating.</p>`}
+    <div class="lbl">✨ Tabiiy ovoz (Gemini)</div>
+    <div class="row" style="gap:6px"><select id="aiVSel" class="field" style="flex:1">${AIVOICES.map(([v,t])=>`<option value="${v}" ${LS.get("aiVoice","Kore")===v?"selected":""}>${v} — ${t}</option>`).join("")}</select><button class="btn sm" id="aiTry">✨ Sinash</button></div>
+    <label class="switch" style="margin-top:8px"><input type="checkbox" id="aiPref" ${LS.get("aiPrefer",true)?"checked":""}><i></i>Bir marta yaratilgan tabiiy ovozni doim ishlatish</label>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">✨ tugmasini bosganingizda gap Gemini orqali o'qiladi va saqlanadi — keyingi safar internetsiz, limitsiz eshitiladi. Bepul kalitning kunlik limiti bor. <a href="#" id="aiClr">Saqlangan ovozlarni o'chirish</a></p>
+    <label class="switch" style="margin-top:8px"><input type="checkbox" id="muteSet" ${muted()?"checked":""}><i></i>🔇 Avtomatik o'qishni o'chirish (faqat 🔊 bosilganda)</label>`; }
+function wireVoice(){
+  const vs=$("#vSel"); if(vs) vs.onchange=()=>{ LS.set("voiceName",vs.value); pickVoice(); };
+  const vt=$("#vTry"); if(vt) vt.onclick=()=>devSpeak("안녕하세요. 만나서 반갑습니다.");
+  const av=$("#aiVSel"); if(av) av.onchange=()=>LS.set("aiVoice",av.value);
+  const at=$("#aiTry"); if(at) at.onclick=()=>aiSpeak("안녕하세요. 만나서 반갑습니다.", at);
+  const ap=$("#aiPref"); if(ap) ap.onchange=()=>LS.set("aiPrefer",ap.checked);
+  const ms=$("#muteSet"); if(ms) ms.onchange=()=>{ LS.set("mute",ms.checked); updMute(); };
+  const ac=$("#aiClr"); if(ac) ac.onclick=e=>{ e.preventDefault(); aiCache.clear(); indexedDB.deleteDatabase("danEo-audio"); notice("Saqlangan ovozlar o'chirildi."); };
+}
 function closeModal(){ $("#modal").classList.remove("on"); cardImgState=null; }
 $("#modal").onclick=e=>{ if(e.target.id==="modal") closeModal(); };
 
@@ -1694,6 +1797,10 @@ function openSettings(msg){
       ${uiBlock()}
     </div>
     <div class="set-sec">
+      <h4>🔊 Ovoz</h4>
+      ${voiceBlock()}
+    </div>
+    <div class="set-sec">
       <h4>Transkripsiya (o'qilishi)</h4>
       <label class="switch"><input type="checkbox" id="romSet" ${LS.get("showRoman",false)?"checked":""}><i></i>Doim ko'rsatish</label>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">O'chiq bo'lsa, o'qilishi xira turadi — ustiga bossangiz ochiladi. Takrorlash va mashqda 🔤 tugmasi bilan ham almashtirish mumkin.</p>
@@ -1729,7 +1836,7 @@ function openSettings(msg){
   };
   wireSheetBlock(()=>openSettings());
   const rs=$("#romSet"); if(rs) rs.onchange=()=>setRoman(rs.checked);
-  wireUI();
+  wireUI(); wireVoice();
   const si=$("#setInstall"); if(si) si.onclick=()=>{ doInstall(); closeModal(); };
   const gi=$("#gIn"); if(gi) gi.onclick=()=>{ signIn(false); closeModal(); };
   const gs=$("#gSync"); if(gs) gs.onclick=()=>{ tokenOk() ? syncNow() : signIn(false); };
@@ -3192,8 +3299,9 @@ document.addEventListener("click", e=>{
 }, true);
 new MutationObserver(()=>document.querySelectorAll("[data-romtg]").forEach(b=>b.classList.toggle("on", LS.get("showRoman",false)))).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("keydown", e=>{ if((e.key==="r"||e.key==="R") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) setRoman(!LS.get("showRoman",false)); });
+function updMute(){ const b=$("#muteBtn"); if(b){ b.textContent=muted()?"🔇":"🔊"; b.classList.toggle("off",muted()); } }
 async function init(){
-  applyUI();
+  applyUI(); updMute(); $("#muteBtn").onclick=()=>{ LS.set("mute",!muted()); updMute(); if(muted()){ if(canSpeak) speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } notice(muted()?"🔇 Ovoz o'chirildi: endi faqat 🔊 ni bosganingizda o'qiydi.":"🔊 Ovoz yoqildi."); };
   setRoman(LS.get("showRoman", false));
   try{
     cards = (await idb.all()) || [];
