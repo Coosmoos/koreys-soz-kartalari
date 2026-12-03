@@ -506,6 +506,13 @@ body:is(.back-bl,.back-br) .wrap{padding-bottom:calc(150px + env(safe-area-inset
 .bnum.b5{background:#dff6e8;color:#14894a}.bnum.b4{background:#e3ecff;color:#2f5bd8}.bnum.b3{background:#fff2d6;color:#b07800}.bnum.b2{background:#ffe1e1;color:#c43a3a}
 .up{color:#14894a;font-size:12px;font-weight:700}.down{color:#c43a3a;font-size:12px;font-weight:700}
 button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font:inherit;cursor:pointer;padding-left:0;padding-right:0}
+
+.g-go{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.g-go-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.gob{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--blue-soft,#eef3ff);font:inherit;cursor:pointer;min-width:0}
+.gob span{font-size:20px}.gob b{font-size:14px;line-height:1.25}.gob small{color:var(--muted,#778);font-size:12px}
+.gob:active{transform:scale(.98)}
+.gob.hidden{display:none}
 </style>
 </head>
 <body>
@@ -2385,6 +2392,31 @@ function renderGPreview(){
     const s=$("#gStatus"); if(s){ s.className="status"; s.textContent=`✓ «${item.title}» saqlandi.`; }
   };
 }
+/* ===== mavzudan mashq / lug'atga o'tish ===== */
+function goBlock(g){ const N=parseInt(g.num), ws=cards.filter(c=>+c.lesson===N);
+  if(!N) return "";
+  return `<div class="g-go"><div class="sec-t">Shu mavzu bo'yicha mashq qilish</div><div class="g-go-grid">
+    <button class="gob hidden" data-go="listen"><span>🎧</span><b>Gaplarni tinglab o'qish</b><small id="goSpN">…</small></button>
+    <button class="gob hidden" data-go="sptest"><span>📝</span><b>Gaplar bo'yicha test</b><small>10 ta savol</small></button>
+    ${ws.length?`<button class="gob" data-go="rev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${ws.length} ta so'z (kartochka)</small></button>`:""}
+    ${ws.length>=4?`<button class="gob" data-go="wp"><span>🎯</span><b>${N}-dars lug'ati: test</b><small>ma'nosini topish, 10 ta</small></button>`:""}
+  </div></div>`; }
+function wireGo(g){ const N=parseInt(g.num); if(!N) return;
+  let pool=[], topicOnly=false;
+  loadSP().then(()=>{ const t=SPD.s.filter(x=>x.t===g.num); topicOnly=!!t.length; pool=t.length?t:SPD.s.filter(x=>parseInt(x.t)===N);
+    if(gOpen!==g.id || !pool.length) return;
+    document.querySelectorAll('[data-go="listen"],[data-go="sptest"]').forEach(b=>b.classList.remove("hidden"));
+    const n=$("#goSpN"); if(n) n.textContent=`${pool.length} ta gap${topicOnly?"":` (${N}-dars)`}`; }).catch(()=>{});
+  const toTab=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.go, sel=topicOnly?g.num:String(N);
+    if(k==="listen"){ sp={mode:"listen",view:"listen",sel,list:pool,i:0,open:{}}; toTab("practice"); renderPractice(); }
+    else if(k==="sptest"){ sp={mode:"test",view:"q",sel,n:10,list:makeSPQ(pool,10),i:0,ok:0}; toTab("practice"); renderPractice(); }
+    else { const ws=cards.filter(c=>+c.lesson===N);
+      if(k==="rev"){ toTab("review"); const q=[...ws].sort(()=>Math.random()-.5).map(c=>c.id); session={queue:q,done:0,total:q.length,cur:null,flipped:false}; next(); }
+      else { sp=null; toTab("practice"); const list=[...ws].sort((a,b)=>((b.lapses||0)+(b.miss||0))-((a.lapses||0)+(a.miss||0))||Math.random()-.5).slice(0,10).sort(()=>Math.random()-.5);
+        pr={mode:"mc-ko",list,i:0,score:0,answered:false}; renderPractice(); } }
+  }); }
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
@@ -2397,6 +2429,7 @@ function renderGDetail(){
         <button class="btn sm" id="gEdit">✏️ Tahrirlash</button>
       </div>
       <div class="status" id="gMoreSt"></div>
+      ${goBlock(g)}
       <div id="gEditBox"></div>
       <div class="sec-t">Yana savolingiz bormi?</div>
       <div style="display:flex;gap:6px"><input id="gAsk" class="field" placeholder="Masalan: bu o'tgan zamonda qanday bo'ladi?"><button class="btn blue" id="gAskBtn">So'rash</button></div>
@@ -2422,6 +2455,7 @@ function renderGDetail(){
   };
   $("#gAskBtn").onclick=ask; $("#gAsk").onkeydown=e=>{ if(e.key==="Enter") ask(); };
   $("#gNoteSave").onclick=async()=>{ g.note=$("#gNoteEd").value.trim(); await persistGram(g); $("#gNoteSave").textContent="✓ Saqlandi"; };
+  wireGo(g);
   $("#gTest").onclick=async()=>{
     // kamida 7 ta savol bo'lsin — yetmasa, Gemini'dan to'ldiramiz
     if(gramQuestions(g.id).length<7 && settings.key){
