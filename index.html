@@ -1933,7 +1933,7 @@ $("#importIn").onchange=async e=>{
 };
 
 /* ================= GRAMMATIKA ================= */
-let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "", gReturn = null;
+let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "", gReturn = null, gListY = 0;
 
 async function persistGram(g){ stamp(g); const i=grams.findIndex(x=>x.id===g.id); if(i>=0) grams[i]=g; else grams.push(g); await idb.gPut(g); scheduleSync(); }
 async function removeGram(id){ const t=(await idb.get("gdeleted"))||{}; t[id]=Date.now(); await idb.set("gdeleted",t); await idb.gDel(id); grams=grams.filter(x=>x.id!==id); scheduleSync(); }
@@ -2195,7 +2195,11 @@ function renderGrammar(){
   if(gOpen){ renderGDetail(); return; }
   const due = gDue().length, quizN = gramQuestions().length;
   const q = gSearch.toLowerCase();
-  const list = grams.filter(g=>!q || [g.title,g.name_uz,g.meaning,g.topic,g.num].join(" ").toLowerCase().includes(q)).sort((a,b)=>gNumKey(a)-gNumKey(b));
+  const nq=s=>String(s||"").toLowerCase().replace(/[\s+·,/→()«»\[\]-]/g,""), qq=nq(q);
+  const hay=g=>[g.title,g.name_uz,g.meaning,g.topic,g.num].join(" ").toLowerCase()+" "+nq([g.title,g.name_uz,(g.explanation||"").split("\n").filter(l=>/^(##|- )/.test(l)&&!/Tezkor qidiruv|→ 40\.\d/.test(l)).join(" ")].join(" "));
+  const jm=[...qq].filter(ch=>/[\u3131-\u318E]/.test(ch)), pairQ=jm.length===2&&jm.length===[...qq].length;
+  const pairHit=g=>(g.explanation||"").split("\n").some(l=>/^(##|- )/.test(l)&&!/→ 40\.\d/.test(l)&&l.includes("+")&&(()=>{ const i=l.indexOf("+"), L=l.slice(0,i), R=l.slice(i+1).split("→")[0]; return L.includes(jm[0])&&R.includes(jm[1]); })());
+  const list = grams.filter(g=>!q || hay(g).includes(q) || (qq && hay(g).includes(qq)) || (pairQ && pairHit(g))).sort((a,b)=>gNumKey(a)-gNumKey(b));
   let last=null;
   const tiles = list.map(g=>{
     const lesson = g.num ? String(g.num).split(".")[0]+"-dars" : "Mening mavzularim";
@@ -2210,18 +2214,18 @@ function renderGrammar(){
     </div>
     ${recsHTML()}
     ${gStatsHTML()}
-    <input id="gSearchIn" class="field" style="margin-top:10px" placeholder="Qidirish: raqam, nom yoki ma'no…" value="${esc(gSearch)}">
+    <input id="gSearchIn" class="field" style="margin-top:10px" placeholder="Qidirish: raqam, nom, ma'no yoki harflar (masalan: ㅇ ㄹ)…" value="${esc(gSearch)}">
     <div class="g-list2">${tiles||`<div class="muted" style="padding:14px">Hech narsa topilmadi.</div>`}</div>`
     : `<div class="panel empty"><div class="e">📝</div><h3>Hali grammatika yo'q</h3><p class="muted">«Qo'shish» → «📘 Grammatika qo'shish» orqali mavzu qo'shing.</p></div>`;
   const gr=$("#gRev"); if(gr) gr.onclick=()=>startGReview();
   const gqz=$("#gQuiz"); if(gqz) gqz.onclick=()=>startGPractice();
   const si=$("#gSearchIn"); if(si) si.oninput=()=>{ gSearch=si.value; const pos=si.selectionStart; renderGrammar(); const n=$("#gSearchIn"); n.focus(); n.setSelectionRange(pos,pos); };
-  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>openGram(b.dataset.g));
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ gListY=window.scrollY; openGram(b.dataset.g); });
   el.querySelectorAll("[data-rd]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); markRead(b.dataset.rd); });
   const gt=$("#gTest20"); if(gt) gt.onclick=()=>startGTest(20);
   const gsx=$("#gStatsTg"); if(gsx) gsx.onclick=()=>{ LS.set("gStatsOpen",!LS.get("gStatsOpen",false)); renderGrammar(); };
 }
-function openGram(id){ const g=grams.find(x=>x.id===id); gOpen=id; if(tab!=="grammar") $(`nav.tabs button[data-tab=grammar]`).click();
+function openGram(id){ const g=grams.find(x=>x.id===id); if(!gOpen && tab==="grammar") gListY=window.scrollY; gOpen=id; if(tab!=="grammar") $(`nav.tabs button[data-tab=grammar]`).click();
   if(g){ g.seen=Date.now(); persistGram(g).catch(()=>{}); } renderGrammar(); window.scrollTo(0,0); }
 /* ---- kunlik tavsiyalar ---- */
 function gRecs(){
@@ -2408,7 +2412,7 @@ function renderGDetail(){
       </div>
     </div>`;
   const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); window.scrollTo(0,0); };
-  $("#gBack").onclick=()=>{ if(gReturn) return back2sp(); gOpen=null; renderGrammar(); };
+  $("#gBack").onclick=()=>{ if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   if($("#gRet")) $("#gRet").onclick=back2sp;
   const ask=async()=>{
     const q=$("#gAsk").value.trim(); if(!q) return; if(!settings.key){ openSettings(); return; }
@@ -3327,7 +3331,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-43-v5";
+const SEED_ID="20-43-v6";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
