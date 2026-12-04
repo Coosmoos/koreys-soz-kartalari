@@ -537,6 +537,13 @@ button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid va
 .st-nav{display:flex;gap:6px;margin-left:auto}
 .st-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .st-end .muted{font-size:12.5px;text-align:right}
+
+.sim-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sim-it{padding:10px 12px;border-radius:14px;background:#f6f7fb;border:1px solid var(--line);text-align:left}
+.sim-d{font-size:14px;line-height:1.45;color:var(--ink,#1c2233)}
+.sim-go{display:inline-block;margin-top:6px;font-size:13px;text-decoration:none;background:var(--blue-soft,#eef3ff);padding:4px 10px;border-radius:999px}
+.sim-row{display:block;cursor:pointer}
+.sim-row .sim-it{cursor:default}
 </style>
 </head>
 <body>
@@ -1491,9 +1498,13 @@ async function storyAudioUI(S){
 async function audDel(k){ aiCache.delete(k); try{ const d=await audDB(); d.transaction("a","readwrite").objectStore("a").delete(k); }catch(e){} }
 /* ===== izohdagi (21), (39.7) havolalari → grammatika mavzusi ===== */
 function gFind(n){ return grams.find(g=>g.num===n) || grams.filter(g=>g.num.startsWith(n+".")).sort((a,b)=>gNumKey(a)-gNumKey(b))[0]; }
+function simHTML(g, compact){ const L=(g.similar||[]).map(z=>({...z,g:gFind(z.num)})).filter(z=>z.g); if(!L.length) return "";
+  return `${compact?"":`<div class="sec-t">🔀 O'xshash mavzular — farqi nimada?</div>`}<div class="sim-list">${L.map(z=>`<div class="sim-it"><div class="sim-d">${esc(z.diff)}</div>
+    <span class="sim-go gref" data-gref="${esc(z.g.id)}">📘 ${esc(z.g.num)} · ${esc(z.g.title)} — o'qish ›</span></div>`).join("")}</div>`; }
 function gLinks(t){ return esc(t||"").replace(/\(([^()]*)\)/g,(m,inner)=>"("+inner.replace(/(^|[^\d.])([2-4]\d(?:\.\d)?)(?![\d.%])/g,(x,pre,n)=>{ const g=gFind(n); return g?`${pre}<span class="gref" data-gref="${g.id}" title="${esc(g.title)}">${n}</span>`:x; })+")"); }
 document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-gref]"); if(!r) return; e.preventDefault(); e.stopPropagation();
-  if(sp) sp.y=window.scrollY; gReturn="sp"; openGram(r.dataset.gref); }, true);
+  if(tab==="grammar" && gOpen){ if(r.dataset.gref===gOpen) return; gStack.push({id:gOpen,y:window.scrollY}); openGram(r.dataset.gref); return; }
+  if(sp) sp.y=window.scrollY; gReturn="sp"; gStack=[]; openGram(r.dataset.gref); }, true);
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
@@ -1530,6 +1541,7 @@ async function renderSP(){
         ${x.p?`<button class="sp-row ${o.p?"on":""}" data-op="p"><b>🔊 O'qilishi</b><span class="ko">${o.p?esc(x.p):"ko'rish uchun bosing"}</span></button>`:""}
         <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz)+`<br>${x.en?`<em class="en">🇬🇧 ${esc(x.en)}</em>`:""}`:"ko'rish uchun bosing"}</span></button>
         <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?gLinks(x.n):"ko'rish uchun bosing"}</span></button>
+        ${(()=>{ const g=gFind(x.t); return g&&(g.similar||[]).length?`<div class="sp-row sim-row ${o.sim?"on":""}" data-op="sim" role="button"><b>🔀 O'xshash mavzular — farqi nimada?</b>${o.sim?simHTML(g,true):`<span>${g.similar.map(z=>esc(z.num)).join(" · ")} bilan solishtirish — bosing</span>`}</div>`:""; })()}
       </div>
       <div class="nav-r"><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><span class="sp"></span><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>←</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
     wireBack(); wireRate();
@@ -1539,6 +1551,7 @@ async function renderSP(){
     document.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ const g=grams.find(z=>z.num===b.dataset.gt); if(g){ gReturn="sp"; openGram(g.id); } else notice("Bu mavzu grammatikada topilmadi"); });
     $("#spAll").onclick=()=>{ sp.open=Object.keys(o).length?{}:{p:1,uz:1,n:1}; renderSP(); };
     el.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ sp.open[b.dataset.op]=!o[b.dataset.op]; renderSP(); });
+    el.querySelectorAll(".sim-list").forEach(l=>l.onclick=e=>e.stopPropagation());
     $("#spAuto").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); renderSP(); return; }
       sp.auto=true; const rest=sp.list.slice(sp.i).map(s=>s.ko), start=sp.i;
       sp.play=speakSeq(rest, k=>{ if(!sp||sp.view!=="listen") return; if(start+k!==sp.i){ sp.i=start+k; sp.open={}; } renderSP(); }, ()=>{ if(sp){ sp.auto=false; renderSP(); } }); };
@@ -2017,7 +2030,7 @@ $("#importIn").onchange=async e=>{
 };
 
 /* ================= GRAMMATIKA ================= */
-let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "", gReturn = null, gListY = 0;
+let grams = [], gView = "list", gDraft = null, gPhoto = null, gSession = null, gPr = null, gOpen = null, gSearch = "", gReturn = null, gListY = 0, gStack = [];
 
 async function persistGram(g){ stamp(g); const i=grams.findIndex(x=>x.id===g.id); if(i>=0) grams[i]=g; else grams.push(g); await idb.gPut(g); scheduleSync(); }
 async function removeGram(id){ const t=(await idb.get("gdeleted"))||{}; t[id]=Date.now(); await idb.set("gdeleted",t); await idb.gDel(id); grams=grams.filter(x=>x.id!==id); scheduleSync(); }
@@ -2106,6 +2119,7 @@ function gramBody(g, full){
     ${g.examples.length?`<div class="sec-t">Misollar</div>${exHTML(g.examples)}`:""}
     ${g.mistakes.length?`<div class="sec-t">Ko'p uchraydigan xatolar</div><ul class="g-list warn">${g.mistakes.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`:""}
     ${g.compare?`<div class="sec-t">O'xshash grammatikadan farqi</div><div class="g-p">${para(g.compare)}</div>`:""}
+    ${simHTML(g)}
     ${full && (g.qa||[]).length?`<div class="sec-t">Qo'shimcha savollarim</div>${g.qa.map(x=>`<div class="g-qa"><div class="q">❓ ${esc(x.q)}</div><div class="g-p">${para(x.a)}</div>${exHTML(x.examples||[])}</div>`).join("")}`:""}
     ${full && g.note?`<div class="sec-t">Mening izohim</div><div class="note">${para(g.note)}</div>`:""}
     ${full && g.img?`<div class="sec-t">Asl manba</div><img class="g-img" src="${esc(g.img)}" alt="">`:""}`;
@@ -2513,7 +2527,7 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
-    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
+    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gStack.length?`← ${esc((grams.find(z=>z.id===gStack[gStack.length-1].id)||{}).num||"")} mavzuga qaytish`:gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
     <div class="panel" style="margin-top:10px">${gramBody(g, true)}
       ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
       <div class="row" style="margin-top:14px">
@@ -2538,7 +2552,7 @@ function renderGDetail(){
       </div>
     </div>`;
   const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); const y=(sp&&sp.y)||0; requestAnimationFrame(()=>window.scrollTo(0,y)); };
-  $("#gBack").onclick=()=>{ if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
+  $("#gBack").onclick=()=>{ if(gStack.length){ const t=gStack.pop(); gOpen=t.id; renderGrammar(); requestAnimationFrame(()=>window.scrollTo(0,t.y)); return; } if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   if($("#gRet")) $("#gRet").onclick=back2sp;
   const ask=async()=>{
     const q=$("#gAsk").value.trim(); if(!q) return; if(!settings.key){ openSettings(); return; }
@@ -3458,7 +3472,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-45-v7";
+const SEED_ID="20-45-v8";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -3470,7 +3484,7 @@ async function applySeed(){
     // mavjud darslik mavzularini yangilash (o'rganish natijalari, izoh va savollaringiz saqlanadi)
     const upd=[];
     for(const sg of s.grammar){ const g=grams.find(x=>x.id===sg.id); if(!g) continue;
-      for(const k of ["title","name_uz","level","meaning","form","explanation","examples","mistakes","compare","quiz","pages","source","num"]) g[k]=sg[k];
+      for(const k of ["title","name_uz","level","meaning","form","explanation","examples","mistakes","compare","quiz","pages","source","num","similar"]) g[k]=sg[k];
       upd.push(stamp(g)); }
     if(upd.length) await idb.gPutMany(upd);
     const ng=s.grammar.filter(g=>!have.has(g.id)).map((g,i)=>stamp({...g, qa:[], created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
@@ -3532,7 +3546,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   ["add","review","practice","library","grammar","numbers"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
   foldersOpen=false; renderFolders(); renderRecBar();
-  if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; gReturn=null; }
+  if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; gReturn=null; gStack=[]; }
   if(tab!=="library") libFolder=null;
   if(tab!=="numbers"){ nl=null; numView="home"; }
   if(tab!=="practice") pr=null;
