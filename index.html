@@ -529,6 +529,9 @@ button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid va
 .st-n{min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--blue-soft,#eef3ff);font-weight:800;color:var(--accent)}
 .st-play{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .st-play .btn{justify-content:center;text-align:center;white-space:normal;line-height:1.25}
+
+.gref{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0 1px;border-radius:4px}
+.gref:active{background:var(--blue-soft,#eef3ff)}
 </style>
 </head>
 <body>
@@ -1481,6 +1484,11 @@ async function storyAudioUI(S){
   };
 }
 async function audDel(k){ aiCache.delete(k); try{ const d=await audDB(); d.transaction("a","readwrite").objectStore("a").delete(k); }catch(e){} }
+/* ===== izohdagi (21), (39.7) havolalari → grammatika mavzusi ===== */
+function gFind(n){ return grams.find(g=>g.num===n) || grams.filter(g=>g.num.startsWith(n+".")).sort((a,b)=>gNumKey(a)-gNumKey(b))[0]; }
+function gLinks(t){ return esc(t||"").replace(/\(([^()]*)\)/g,(m,inner)=>"("+inner.replace(/(^|[^\d.])([2-4]\d(?:\.\d)?)(?![\d.%])/g,(x,pre,n)=>{ const g=gFind(n); return g?`${pre}<span class="gref" data-gref="${g.id}" title="${esc(g.title)}">${n}</span>`:x; })+")"); }
+document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-gref]"); if(!r) return; e.preventDefault(); e.stopPropagation();
+  if(sp) sp.y=window.scrollY; gReturn="sp"; openGram(r.dataset.gref); }, true);
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
@@ -1516,7 +1524,7 @@ async function renderSP(){
       <div class="sp-rev">
         ${x.p?`<button class="sp-row ${o.p?"on":""}" data-op="p"><b>🔊 O'qilishi</b><span class="ko">${o.p?esc(x.p):"ko'rish uchun bosing"}</span></button>`:""}
         <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz)+`<br>${x.en?`<em class="en">🇬🇧 ${esc(x.en)}</em>`:""}`:"ko'rish uchun bosing"}</span></button>
-        <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?esc(x.n):"ko'rish uchun bosing"}</span></button>
+        <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?gLinks(x.n):"ko'rish uchun bosing"}</span></button>
       </div>
       <div class="nav-r"><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><span class="sp"></span><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>←</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
     wireBack(); wireRate();
@@ -1554,7 +1562,7 @@ async function renderSP(){
       <label class="switch" style="margin:6px 0 10px"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label>
       <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
         ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
-        ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${esc(l.g)}</div>`:""}</div>`).join("")}</div>
+        ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi.</p></div>`;
     wireRate();
     $("#stBack").onclick=()=>{ if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
@@ -1587,7 +1595,7 @@ async function renderSP(){
   if(q.k==="uz"||q.k==="listen") speak(x.ko, ttsRate());
   const finish=(ok)=>{ if(sp.answered) return; sp.answered=true; beep(ok); if(ok) sp.ok++; logAnswer("sp", ok, x.ko);
     $("#spFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
-      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${esc(x.en)}</div>`:""}<div class="fb-s">📘 ${esc(x.n)}</div>
+      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${esc(x.en)}</div>`:""}<div class="fb-s">📘 ${gLinks(x.n)}</div>
       <button class="btn ${ok?"green":"primary"}" id="spN">Davom etish</button></div>`;
     $("#spN").onclick=()=>{ sp.i++; renderSP(); }; $("#spN").focus(); if(q.k!=="listen"&&q.k!=="uz") speak(x.ko, ttsRate()); };
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ if(sp.answered) return; const ok=q.opts[+b.dataset.o]===q.ans;
@@ -2495,9 +2503,9 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
-    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gReturn?"↩ Gapga qaytish":"← Orqaga"}</button>
+    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
     <div class="panel" style="margin-top:10px">${gramBody(g, true)}
-      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">↩ O'qiyotgan gapimga qaytish</button>`:""}
+      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
       <div class="row" style="margin-top:14px">
         <button class="btn sm primary" id="gTest" ${gramQuestions(g.id).length||settings.key?"":"disabled"}>✍️ Shu mavzu bo'yicha test (${Math.max(gramQuestions(g.id).length, settings.key?7:0)}+)</button>
         <button class="btn sm" id="gMore">➕ Yana 8 ta savol</button>
@@ -2519,7 +2527,7 @@ function renderGDetail(){
         <button class="btn sm" id="gDel" style="color:var(--red)">O'chirish</button>
       </div>
     </div>`;
-  const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); window.scrollTo(0,0); };
+  const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); const y=(sp&&sp.y)||0; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   $("#gBack").onclick=()=>{ if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   if($("#gRet")) $("#gRet").onclick=back2sp;
   const ask=async()=>{
