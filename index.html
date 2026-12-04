@@ -513,6 +513,22 @@ button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid va
 .gob span{font-size:20px}.gob b{font-size:14px;line-height:1.25}.gob small{color:var(--muted,#778);font-size:12px}
 .gob:active{transform:scale(.98)}
 .gob.hidden{display:none}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#f5f6fa;text-align:center}
+.mcol:last-child{background:var(--blue-soft,#eef3ff)}
+.mcol b{font-size:18px}
+.bnum.sm{width:30px;height:30px;font-size:15px;border-radius:10px;margin-top:4px}
+
+.en{color:#5a6478;font-style:normal;font-size:.95em}
+.st-uz.en{margin-top:2px}
+.st-pick{display:flex;flex-direction:column;gap:8px}
+.st-it{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+.st-it b{display:block;font-size:16px}.st-it small{color:var(--muted,#778);font-size:12.5px}
+.st-it i{margin-left:auto;font-style:normal}
+.st-n{min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--blue-soft,#eef3ff);font-weight:800;color:var(--accent)}
+.st-play{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-play .btn{justify-content:center;text-align:center;white-space:normal;line-height:1.25}
 </style>
 </head>
 <body>
@@ -1427,20 +1443,44 @@ let pr=null;
 /* ===== GAP MASHQI (darslik gaplari: tinglash, test, hikoya) ===== */
 let sp=null, SPD=null;
 const ttsRate = () => LS.get("ttsRate", .9);
-function speakSeq(list, onStep, onDone){
+function speakSeq(list, onStep, onDone, rep, dev){
   if(!canSpeak){ onDone&&onDone(); return; }
   speechSynthesis.cancel(); let i=0, stopped=false;
   const next=()=>{ if(stopped) return; if(i>=list.length){ onDone&&onDone(); return; }
-    onStep&&onStep(i); const t=list[i], done=()=>{ i++; setTimeout(next, 700); };
-    audGet(aiKey(t)).then(b=>{ if(stopped) return; if(b && LS.get("aiPrefer",true)){ playBlob(b, ttsRate()/.9).then(a=>{ a.onended=done; }).catch(done); return; }
+    onStep&&onStep(i); const t=list[i], done=()=>{ i++; setTimeout(next, rep?Math.max(2200, t.length*260/ttsRate()):700); };
+    audGet(aiKey(t)).then(b=>{ if(stopped) return; if(b && !dev && LS.get("aiPrefer",true)){ playBlob(b, ttsRate()/.9).then(a=>{ a.onended=done; }).catch(done); return; }
       const u=new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=ttsRate(); if(koVoice) u.voice=koVoice; u.onend=done; speechSynthesis.speak(u); }); };
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Hammasi (20–43)"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Hammasi (20–45)"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
+/* ===== hikoya: Gemini ovozi bir marta yuklanadi va saqlanadi ===== */
+const storyKey=S=>"story|"+(LS.get("aiVoice","Kore"))+"|"+S.id+"|"+S.lines.length;
+async function storyAudioUI(S){
+  const box=$("#stAud"), btn=$("#stAi"), lab=$("#stAiL"); if(!box||!btn) return;
+  const show=b=>{ const u=URL.createObjectURL(b); box.innerHTML=`<audio id="stAudio" controls src="${u}" style="width:100%;margin-top:8px"></audio>
+      <div class="row" style="gap:6px;margin-top:6px"><label class="switch"><input type="checkbox" id="stLoop" ${LS.get("stLoop",false)?"checked":""}><i></i>Qayta-qayta</label>
+      <a class="btn sm" download="${S.id}-hikoya.wav" href="${u}">⬇ Telefonga yuklab olish</a><button class="btn sm" id="stDel">🗑 Ovozni o'chirish</button></div>
+      <p class="muted" style="font-size:12px;margin:4px 0 0">Saqlangan — internet va limitsiz qayta eshitiladi. ⏸ bilan to'xtatib, orqasidan takrorlang.</p>`;
+    const a=$("#stAudio"); a.playbackRate=ttsRate()/.9; a.preservesPitch=true; a.loop=LS.get("stLoop",false);
+    $("#stLoop").onchange=e=>{ LS.set("stLoop",e.target.checked); a.loop=e.target.checked; };
+    $("#stDel").onclick=async()=>{ await audDel(storyKey(S)); box.innerHTML=""; lab.textContent="✨ Gemini ovozida o'qish"; };
+    lab.textContent="✨ Gemini ovozini tinglash (saqlangan)"; return a; };
+  const have=await audGet(storyKey(S)); if(have) show(have);
+  btn.onclick=async()=>{
+    if(sp&&sp.play){ sp.play.stop(); sp.auto=false; }
+    let b=await audGet(storyKey(S));
+    if(!b){ btn.disabled=true; lab.innerHTML='<span class="spinner"></span> Gemini hikoyani o\'qiyapti (1 so\'rov)…';
+      try{ b=await aiTTS(S.lines.map(l=>l.ko.replace(/^[^:：]{1,8}[:：]\s*/,"")).join("\n")); await audPut(storyKey(S),b); }
+      catch(e){ notice("🔊 Gemini ovozi ishlamadi: "+e.message+" — telefon ovozidan foydalaning."); lab.textContent="✨ Gemini ovozida o'qish"; return; }
+      finally{ btn.disabled=false; } }
+    const a=show(b); if(a) a.play().catch(()=>{});
+  };
+}
+async function audDel(k){ aiCache.delete(k); try{ const d=await audDB(); d.transaction("a","readwrite").objectStore("a").delete(k); }catch(e){} }
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
@@ -1475,7 +1515,7 @@ async function renderSP(){
       ${rateBar()}
       <div class="sp-rev">
         ${x.p?`<button class="sp-row ${o.p?"on":""}" data-op="p"><b>🔊 O'qilishi</b><span class="ko">${o.p?esc(x.p):"ko'rish uchun bosing"}</span></button>`:""}
-        <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz):"ko'rish uchun bosing"}</span></button>
+        <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz)+`<br>${x.en?`<em class="en">🇬🇧 ${esc(x.en)}</em>`:""}`:"ko'rish uchun bosing"}</span></button>
         <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?esc(x.n):"ko'rish uchun bosing"}</span></button>
       </div>
       <div class="nav-r"><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><span class="sp"></span><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>←</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
@@ -1491,21 +1531,40 @@ async function renderSP(){
       sp.play=speakSeq(rest, k=>{ if(!sp||sp.view!=="listen") return; if(start+k!==sp.i){ sp.i=start+k; sp.open={}; } renderSP(); }, ()=>{ if(sp){ sp.auto=false; renderSP(); } }); };
     return;
   }
+  if(sp.view==="stories"){
+    const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}];
+    el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📖 Hikoyalar</h3><p class="muted" style="margin:0 0 10px">Har dars uchun o'sha darsning grammatikasi va so'zlari bilan yozilgan hikoya. ✨ belgisi — Gemini ovozi saqlangan.</p>
+      <div class="st-pick">${list.map(S=>`<button class="st-it" data-st="${S.id}"><span class="st-n">${S.lesson?S.lesson:"★"}</span><span><b class="ko">${esc(S.title)}</b><small>${esc(S.uz)} · ${S.lines.length} gap</small></span><i data-saved="${S.id}"></i></button>`).join("")}</div></div>`;
+    wireBack();
+    el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ sp={mode:"story",view:"story",sid:b.dataset.st}; renderSP(); window.scrollTo(0,0); });
+    list.forEach(S=>audGet(storyKey(S)).then(a=>{ const t=el.querySelector(`[data-saved="${S.id}"]`); if(a&&t) t.textContent="✨"; }));
+    return;
+  }
   if(sp.view==="story"){
-    const S=SPD.story, o=sp.open||(sp.open={}), hide=LS.get("spHideUz",true);
-    el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}</p>
-      <div class="sp-btns"><button class="btn primary" id="stAll">${sp.auto?"⏸ To'xtatish":"▶ Hammasini o'qish"}</button><label class="switch"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label></div>
+    const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}], S=list.find(x=>x.id===sp.sid)||list[0], o=sp.open||(sp.open={}), hide=LS.get("spHideUz",true);
+    const bk=`<button class="btn sm" id="stBack">← Hikoyalar</button>`;
+    el.innerHTML=`${bk}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}${S.en?` · <em>${esc(S.en)}</em>`:""}${S.lesson?` · ${S.lesson}-dars`:""}</p>
+      <div class="st-play">
+        <button class="btn ${sp.auto?"primary":""}" id="stAll">${sp.auto?"⏸ To'xtatish":"📱 Telefon ovozida o'qish"}</button>
+        <button class="btn primary" id="stAi"><span id="stAiL">✨ Gemini ovozida o'qish</span></button>
+      </div>
+      <div id="stAud"></div>
+      <label class="switch" style="margin:8px 0"><input type="checkbox" id="stRep" ${LS.get("stRepeat",false)?"checked":""}><i></i>Telefon ovozida: har gapdan keyin takrorlash uchun pauza</label>
       ${rateBar()}
-      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sp="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
-        ${!hide||o[k]?`<div class="st-uz">${esc(l.uz)}</div>`:""}
+      <label class="switch" style="margin:6px 0 10px"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label>
+      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
+        ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${esc(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi.</p></div>`;
-    wireBack(); wireRate();
+    wireRate();
+    $("#stBack").onclick=()=>{ if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
     $("#stHide").onchange=e=>{ LS.set("spHideUz",e.target.checked); renderSP(); };
-    el.querySelectorAll("[data-sp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); speak(S.lines[+b.dataset.sp].ko, ttsRate()); });
+    $("#stRep").onchange=e=>LS.set("stRepeat",e.target.checked);
+    el.querySelectorAll("[data-sl]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); speak(S.lines[+b.dataset.sl].ko, ttsRate()); });
     el.querySelectorAll(".st-line").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k; o[k]=!o[k]; renderSP(); });
     $("#stAll").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); sp.cur=null; renderSP(); return; }
-      sp.auto=true; sp.play=speakSeq(S.lines.map(l=>l.ko), k=>{ if(!sp||sp.view!=="story") return; sp.cur=k; renderSP(); document.querySelector(".st-line.cur")?.scrollIntoView({block:"center",behavior:"smooth"}); }, ()=>{ if(sp){ sp.auto=false; sp.cur=null; renderSP(); } }); };
+      sp.auto=true; sp.play=speakSeq(S.lines.map(l=>l.ko), k=>{ if(!sp||sp.view!=="story") return; sp.cur=k; renderSP(); document.querySelector(".st-line.cur")?.scrollIntoView({block:"center",behavior:"smooth"}); }, ()=>{ if(sp){ sp.auto=false; sp.cur=null; renderSP(); } }, LS.get("stRepeat",false), true); };
+    storyAudioUI(S);
     return;
   }
   // test
@@ -1517,7 +1576,7 @@ async function renderSP(){
   const head=`<div class="lesson-top"><button class="iconbtn" id="spQ">✕</button><div class="bar" style="margin:0"><i style="width:${sp.i/sp.list.length*100}%"></i></div><span class="combo">✓ ${sp.ok}</span></div>`;
   let body="";
   if(q.k==="uz") body=`<div class="q-title">Gapning tarjimasini tanlang</div><div class="sp-ko ko">${esc(x.ko)} <button class="iconbtn" data-again>🔊</button><button class="iconbtn" data-ai="${esc(x.ko)}">✨</button></div>`;
-  if(q.k==="cloze") body=`<div class="q-title">Bo'sh joyga to'g'ri qismni qo'ying</div><div class="sp-ko ko">${esc(x.ko).replace(esc(q.ans),'<span class="blank">___</span>')}</div><div class="muted" style="font-size:13.5px">${esc(x.uz)}</div>`;
+  if(q.k==="cloze") body=`<div class="q-title">Bo'sh joyga to'g'ri qismni qo'ying</div><div class="sp-ko ko">${esc(x.ko).replace(esc(q.ans),'<span class="blank">___</span>')}</div><div class="muted" style="font-size:13.5px">${esc(x.uz)}${x.en?`<br><em class="en">${esc(x.en)}</em>`:""}</div>`;
   if(q.k==="listen") body=`<div class="q-title">Eshiting va qaysi gap ekanini toping</div><div style="text-align:center;margin:10px 0"><button class="btn primary big-play" data-again>🔊</button> <button class="btn" data-slow>🐢</button> <button class="btn" data-ai="${esc(x.ko)}">✨</button></div>`;
   if(q.k==="order") body=`<div class="q-title">Gapni tuzing</div><div class="muted" style="font-size:15px;margin-bottom:8px">${esc(x.uz)}</div><div class="ord-ans ko" id="ordA"></div><div class="ord-pool ko" id="ordP"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ordClr">Tozalash</button><button class="btn primary" id="ordChk">Tekshirish</button></div>`;
   el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${body}${q.opts?`<div class="optsq ${q.k==="cloze"?"":"one"}">${q.opts.map((o,i)=>`<button class="${q.k==="uz"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>`:""}</div>${rateBar()}<div id="spFb"></div></div>`;
@@ -1528,7 +1587,7 @@ async function renderSP(){
   if(q.k==="uz"||q.k==="listen") speak(x.ko, ttsRate());
   const finish=(ok)=>{ if(sp.answered) return; sp.answered=true; beep(ok); if(ok) sp.ok++; logAnswer("sp", ok, x.ko);
     $("#spFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
-      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div><div class="fb-s">📘 ${esc(x.n)}</div>
+      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${esc(x.en)}</div>`:""}<div class="fb-s">📘 ${esc(x.n)}</div>
       <button class="btn ${ok?"green":"primary"}" id="spN">Davom etish</button></div>`;
     $("#spN").onclick=()=>{ sp.i++; renderSP(); }; $("#spN").focus(); if(q.k!=="listen"&&q.k!=="uz") speak(x.ko, ttsRate()); };
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ if(sp.answered) return; const ok=q.opts[+b.dataset.o]===q.ans;
@@ -1568,13 +1627,13 @@ function renderPractice(){
         <button class="mode" data-m="mc-uz" ${pool.length<4?"disabled":""}><div class="i">🖼️→한</div><b>Koreyschasini toping</b><span>Rasm va ma'no — koreyscha so'zni tanlang</span></button>
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–43-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–45-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
-        <button class="mode" data-sp="story"><div class="i">📖</div><b>Hikoya</b><span>Aziz va dengiz — ovoz bilan, gapma-gap tahlil</span></button>
+        <button class="mode" data-sp="story"><div class="i">📖</div><b>Hikoya</b><span>Har dars uchun hikoya · telefon yoki ✨ Gemini ovozi</span></button>
       </div></div>`;
-    el.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ const m=b.dataset.sp; sp = m==="story" ? {mode:m, view:"story"} : {mode:m, view:"setup", sel:LS.get("spSel","all"), n:10}; renderSP(); });
+    el.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ const m=b.dataset.sp; sp = m==="story" ? {mode:m, view:"stories"} : {mode:m, view:"setup", sel:LS.get("spSel","all"), n:10}; renderSP(); });
     el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
       const list=[...pool].sort((a,b)=>((b.lapses||0)-(a.lapses||0))||Math.random()-.5).slice(0,10).sort(()=>Math.random()-.5);
       pr={mode:b.dataset.m,list,i:0,score:0,answered:false}; renderPractice();
@@ -2268,8 +2327,20 @@ function gStatsHTML(){
   return head+`<div class="panel" style="margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0">
     <div class="kpis"><div><b>${t.n}</b><small>bugun savol</small></div><div><b>${t.n?Math.round(t.ok/t.n*100)+"%":"–"}</b><small>bugun to'g'ri</small></div><div><b>${w.n}</b><small>7 kunda</small></div><div><b>${w.n?Math.round(w.ok/w.n*100)+"%":"–"}</b><small>7 kun aniqlik</small></div></div>
     <div class="gs-chart">${bars}</div>
+    ${monthHTML(k=>k.startsWith("g:"))}
     ${per.length?`<div class="sec-t">Eng qiyin mavzular (14 kun)</div>${per.slice(0,5).map(row).join("")}${per.length>5?`<div class="sec-t">Yaxshi o'zlashtirilgan</div>${per.slice(-3).reverse().map(row).join("")}`:""}`:`<p class="muted" style="font-size:13px">Test ishlaganingizdan keyin mavzular bo'yicha natija shu yerda chiqadi.</p>`}</div>`;
 }
+/* ===== oylik taqqoslash ===== */
+const OYLAR=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+function monthStat(off, pick){ const d0=new Date(); d0.setDate(1); d0.setMonth(d0.getMonth()-off);
+  const pre=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,"0")}`, days=mergedDays(); let n=0,ok=0,act=0;
+  for(const k in days){ if(!k.startsWith(pre)) continue; let dn=0; for(const x in days[k]) if(pick(x)&&Array.isArray(days[k][x])){ n+=days[k][x][0]; ok+=days[k][x][1]; dn+=days[k][x][0]; } if(dn) act++; }
+  return {name:OYLAR[d0.getMonth()], n, ok, act, acc:n?Math.round(ok/n*100):null}; }
+function monthHTML(pick){ const m=[0,1,2].map(o=>monthStat(o,pick)); if(!m[0].n&&!m[1].n&&!m[2].n) return "";
+  const dl=(a,b,suf="")=>a==null||b==null||a===b?"":a>b?` <span class="up">▲${a-b}${suf}</span>`:` <span class="down">▼${b-a}${suf}</span>`;
+  const cell=(x,prev)=>`<div class="mcol"><small class="muted">${x.name}</small><b>${x.acc!=null?x.acc+"%":"–"}${prev?dl(x.acc,prev.acc,"%"):""}</b><small>${x.n} javob${prev?dl(x.n,prev.n):""}</small><small>${x.act} kun faol</small><span class="bnum sm ${bahoOf(x).c}">${bahoOf(x).t}</span></div>`;
+  return `<div class="sec-t">📅 Oylik taqqoslash</div><div class="mgrid">${cell(m[2])}${cell(m[1],m[2])}${cell(m[0],m[1])}</div>
+    <p class="muted" style="font-size:12px;margin:4px 0 0">${m[0].name} (hozirgi oy) ${m[1].n?`va ${m[1].name}: aniqlik ${m[0].acc??"–"}% / ${m[1].acc??"–"}%`:"— o'tgan oy ma'lumoti hali yo'q"}</p>`; }
 /* ===== so'z natijalari (Takror + Mashq) ===== */
 function wRange(from,to,kinds=["w","wp"]){ const days=mergedDays(); let n=0,ok=0;
   for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k of kinds) if(d[k]){ n+=d[k][0]; ok+=d[k][1]; } }
@@ -2290,6 +2361,7 @@ function wStatsHTML(){
     <div class="baho"><div class="bnum ${b.c}">${b.t}</div><div><b>Haftalik baho: ${b.s}</b><div class="muted" style="font-size:13px">7 kunda ${w.n} ta javob, ${w.acc??"–"}% to'g'ri${tr(w,pw)} <span class="muted">(oldingi haftaga nisbatan)</span></div></div></div>
     <div class="kpis"><div><b>${t.n}</b><small>bugun savol</small></div><div><b>${t.acc!=null?t.acc+"%":"–"}${tr(t,y)}</b><small>bugun to'g'ri</small></div><div><b>${y.n?y.acc+"%":"–"}</b><small>kecha (${y.n} ta)</small></div><div><b>${w.acc!=null?w.acc+"%":"–"}</b><small>7 kun aniqlik</small></div></div>
     <div class="gs-chart">${bars}</div>
+    ${monthHTML(k=>k==="w"||k==="wp")}
     <div class="sec-t">7 kun: qayerda</div>
     <div class="krow"><span class="ko">🔁 Takrorlash</span><span class="muted">${rv.n} ta</span><span class="kbar"><i style="width:${rv.acc||0}%"></i></span><b>${rv.acc!=null?rv.acc+"%":"–"}</b></div>
     <div class="krow"><span class="ko">🎯 Mashq testlari</span><span class="muted">${pr7.n} ta</span><span class="kbar"><i style="width:${pr7.acc||0}%"></i></span><b>${pr7.acc!=null?pr7.acc+"%":"–"}</b></div>
@@ -2398,6 +2470,7 @@ function goBlock(g){ const N=parseInt(g.num), ws=cards.filter(c=>+c.lesson===N);
   return `<div class="g-go"><div class="sec-t">Shu mavzu bo'yicha mashq qilish</div><div class="g-go-grid">
     <button class="gob hidden" data-go="listen"><span>🎧</span><b>Gaplarni tinglab o'qish</b><small id="goSpN">…</small></button>
     <button class="gob hidden" data-go="sptest"><span>📝</span><b>Gaplar bo'yicha test</b><small>10 ta savol</small></button>
+    <button class="gob hidden" data-go="story"><span>📖</span><b>${N}-dars hikoyasi</b><small id="goStN">telefon / ✨ Gemini ovozi</small></button>
     ${ws.length?`<button class="gob" data-go="rev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${ws.length} ta so'z (kartochka)</small></button>`:""}
     ${ws.length>=4?`<button class="gob" data-go="wp"><span>🎯</span><b>${N}-dars lug'ati: test</b><small>ma'nosini topish, 10 ta</small></button>`:""}
   </div></div>`; }
@@ -2406,10 +2479,12 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
   loadSP().then(()=>{ const t=SPD.s.filter(x=>x.t===g.num); topicOnly=!!t.length; pool=t.length?t:SPD.s.filter(x=>parseInt(x.t)===N);
     if(gOpen!==g.id || !pool.length) return;
     document.querySelectorAll('[data-go="listen"],[data-go="sptest"]').forEach(b=>b.classList.remove("hidden"));
-    const n=$("#goSpN"); if(n) n.textContent=`${pool.length} ta gap${topicOnly?"":` (${N}-dars)`}`; }).catch(()=>{});
+    const n=$("#goSpN"); if(n) n.textContent=`${pool.length} ta gap${topicOnly?"":` (${N}-dars)`}`;
+    const st=(SPD.stories||[]).find(x=>x.lesson===N), sb=document.querySelector('[data-go="story"]'); if(st&&sb){ sb.classList.remove("hidden"); const t=$("#goStN"); if(t) t.textContent=st.title; } }).catch(()=>{});
   const toTab=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.go, sel=topicOnly?g.num:String(N);
+    if(k==="story"){ sp={mode:"story",view:"story",sid:"L"+N}; toTab("practice"); renderPractice(); return; }
     if(k==="listen"){ sp={mode:"listen",view:"listen",sel,list:pool,i:0,open:{}}; toTab("practice"); renderPractice(); }
     else if(k==="sptest"){ sp={mode:"test",view:"q",sel,n:10,list:makeSPQ(pool,10),i:0,ok:0}; toTab("practice"); renderPractice(); }
     else { const ws=cards.filter(c=>+c.lesson===N);
@@ -3365,7 +3440,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-43-v6";
+const SEED_ID="20-45-v7";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;

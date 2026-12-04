@@ -25,7 +25,7 @@ GRAMMATIKA (`renderGrammar` ro'yxat, `renderGramAdd` qo'shish paneli, `fixCloze`
 Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`applySeed`, deterministik id: `L20-1`, `w-…`, `t-…`) · tabs & init.
 
 - Ovoz: `speak` (qurilma, `koVoice`/LS voiceName), `aiSpeak/aiTTS` (Gemini TTS, IndexedDB "danEo-audio" kesh), `data-ai` ✨ tugma, LS mute/aiVoice/aiPrefer. Papka rangi `f.color` (`--fc`), menyu foni LS ui.navBg.
-- Gap mashqi: `sentences.json` (20–43-darslar, 600 gap + hikoya; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
+- Gap mashqi: `sentences.json` (20–45-darslar, 660 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
 - Dizayn: `<style>` oxiridagi `dizayn v2` va `sozlanadigan ko.rinish` bloklari; `applyUI/uiBlock` (LS "ui": accent, nav, icons, pos, fpos). Papka tanlagich `#fPick` + `.flist`. Grammatika: `gRecs/markRead` (tavsiya, `g.seen`), `startGTest(20)` (usage turi), `logG` → statDays "g:<id>", `gStatsHTML`.
 
 ## Ma'lumot modeli
