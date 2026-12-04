@@ -532,6 +532,11 @@ button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid va
 
 .gref{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0 1px;border-radius:4px}
 .gref:active{background:var(--blue-soft,#eef3ff)}
+
+.st-top{display:flex;align-items:center;gap:8px}
+.st-nav{display:flex;gap:6px;margin-left:auto}
+.st-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.st-end .muted{font-size:12.5px;text-align:right}
 </style>
 </head>
 <body>
@@ -1550,8 +1555,11 @@ async function renderSP(){
   }
   if(sp.view==="story"){
     const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}], S=list.find(x=>x.id===sp.sid)||list[0], o=sp.open||(sp.open={}), hide=LS.get("spHideUz",true);
-    const bk=`<button class="btn sm" id="stBack">← Hikoyalar</button>`;
-    el.innerHTML=`${bk}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}${S.en?` · <em>${esc(S.en)}</em>`:""}${S.lesson?` · ${S.lesson}-dars`:""}</p>
+    const si=list.indexOf(S), pv=list[si-1], nx=list[si+1];
+    const nav=`<div class="st-nav"><button class="btn sm" data-stgo="${pv?pv.id:""}" ${pv?"":"disabled"}>‹ Oldingi</button><button class="btn sm primary" data-stgo="${nx?nx.id:""}" ${nx?"":"disabled"}>Keyingi hikoya ›</button></div>`;
+    const bk=`<div class="st-top"><button class="btn sm" id="stBack">← Hikoyalar</button>${nav}</div>`;
+    const lg=S.lesson&&gFind(String(S.lesson));
+    el.innerHTML=`${bk}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}${S.en?` · <em>${esc(S.en)}</em>`:""}${S.lesson?` · ${lg?`<span class="gref" data-gref="${esc(lg.id)}">📘 ${S.lesson}-dars grammatikasi</span>`:`${S.lesson}-dars`}`:""}</p>
       <div class="st-play">
         <button class="btn ${sp.auto?"primary":""}" id="stAll">${sp.auto?"⏸ To'xtatish":"📱 Telefon ovozida o'qish"}</button>
         <button class="btn primary" id="stAi"><span id="stAiL">✨ Gemini ovozida o'qish</span></button>
@@ -1563,8 +1571,10 @@ async function renderSP(){
       <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
         ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
-      <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi.</p></div>`;
+      <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi. Ko'k raqamni (masalan, 21) bossangiz, o'sha grammatika ochiladi.</p>
+      <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div></div>`;
     wireRate();
+    el.querySelectorAll("[data-stgo]").forEach(b=>b.onclick=()=>{ if(!b.dataset.stgo) return; if(sp.play) sp.play.stop(); if(curAudio) curAudio.pause(); sp={mode:"story",view:"story",sid:b.dataset.stgo}; renderSP(); window.scrollTo(0,0); });
     $("#stBack").onclick=()=>{ if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
     $("#stHide").onchange=e=>{ LS.set("spHideUz",e.target.checked); renderSP(); };
     $("#stRep").onchange=e=>LS.set("stRepeat",e.target.checked);
