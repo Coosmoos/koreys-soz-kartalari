@@ -544,6 +544,23 @@ button.krow.hardw{width:100%;background:none;border:0;border-bottom:1px solid va
 .sim-go{display:inline-block;margin-top:6px;font-size:13px;text-decoration:none;background:var(--blue-soft,#eef3ff);padding:4px 10px;border-radius:999px}
 .sim-row{display:block;cursor:pointer}
 .sim-row .sim-it{cursor:default}
+
+#apBar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(20,24,40,.18);padding:8px 10px 10px}
+body.nav-l #apBar{bottom:calc(110px + env(safe-area-inset-bottom))}
+body.nav-top #apBar{bottom:calc(12px + env(safe-area-inset-bottom))}
+body.ap-on .wrap{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
+body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){bottom:calc(205px + env(safe-area-inset-bottom))}
+.apb-top{display:flex;align-items:center;gap:8px}.apb-t{flex:1;min-width:0}.apb-t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apb-t small{color:var(--muted,#778);font-size:12px}
+.apb-prog{height:6px;border-radius:6px;background:#e6e9f2;margin:6px 0;cursor:pointer;overflow:hidden}.apb-prog i{display:block;height:100%;background:var(--accent)}
+.apb-row{display:flex;justify-content:space-between;gap:4px}.apb-row button{flex:1;border:0;background:#f2f4f9;border-radius:12px;padding:8px 0;font:inherit;font-weight:700;cursor:pointer}
+.apb-row .pp{background:var(--accent);color:#fff;font-size:17px}
+.ap-it{border-top:1px solid var(--line);padding:10px 0}.ap-it:first-of-type{border-top:0}
+.ap-h{display:flex;align-items:center;gap:10px}.ap-tt{flex:1;cursor:pointer;min-width:0}.ap-tt b{display:block}.ap-tt small{color:var(--muted,#778);font-size:12.5px}
+.ap-h i{font-style:normal}
+.ap-ch{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.ap-c{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font:inherit;cursor:pointer}
+.ap-c span{color:var(--accent);font-weight:700;min-width:38px}
+.ap-topic:not(:empty){margin-top:14px}
 </style>
 </head>
 <body>
@@ -1468,7 +1485,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Hammasi (20–46)"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Hammasi (20–47)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
@@ -1658,7 +1675,7 @@ function renderPractice(){
         <button class="mode" data-m="mc-uz" ${pool.length<4?"disabled":""}><div class="i">🖼️→한</div><b>Koreyschasini toping</b><span>Rasm va ma'no — koreyscha so'zni tanlang</span></button>
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–46-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–47-darslar: 540 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -1669,6 +1686,7 @@ function renderPractice(){
       const list=[...pool].sort((a,b)=>((b.lapses||0)-(a.lapses||0))||Math.random()-.5).slice(0,10).sort(()=>Math.random()-.5);
       pr={mode:b.dataset.m,list,i:0,score:0,answered:false}; renderPractice();
     });
+    apMount(el, null, "afterbegin");
     wStatsMount(el, renderPractice);
     return;
   }
@@ -2536,6 +2554,7 @@ function renderGDetail(){
         <button class="btn sm" id="gEdit">✏️ Tahrirlash</button>
       </div>
       <div class="status" id="gMoreSt"></div>
+      ${apTopicHTML(g)}
       ${goBlock(g)}
       <div id="gEditBox"></div>
       <div class="sec-t">Yana savolingiz bormi?</div>
@@ -2853,6 +2872,7 @@ function renderNumbers(){
       <div class="muted" style="font-size:12.5px;margin-top:6px">Bu so'zlar savollarda tez-tez chiqadi, toki to'g'ri javob bermaguningizcha.</div></div>`:""}`;
   el.querySelectorAll("[data-nm]").forEach(b=>b.onclick=()=>startLesson(b.dataset.nm));
   el.querySelector("[data-nv]").onclick=()=>{ numView="table"; renderNumbers(); };
+  apMount(el, ["sonlar"], "beforeend");
 }
 let numView="home";
 
@@ -3472,7 +3492,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-46-v10";
+const SEED_ID="20-47-v11";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -3544,6 +3564,67 @@ addEventListener("popstate",()=>{
     ()=>{ bkExit=true; try{ window.close(); }catch(e){} setTimeout(()=>{ bkTip("Chiqish uchun yana bir marta orqaga torting"); },250); },
     ()=>history.pushState({app:1},""));
 });
+
+/* ===== audio darslar (yo'lda tinglash) ===== */
+let AP=null, apEl=null, apCur=null, apSaveT=0, apOpen={};
+async function loadAP(){ if(AP) return AP; try{ AP=await (await fetch("audio.json",{cache:"no-cache"})).json(); }catch(e){ AP=[]; } return AP; }
+const fmtT=t=>{ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); };
+const apPos=()=>LS.get("apPos",{});
+function apChapter(a,t){ let c=a.ch[0]; for(const x of a.ch) if(t>=x.t) c=x; return c; }
+async function apPlay(id, t){ await loadAP(); const a=AP.find(x=>x.id===id); if(!a) return;
+  if(!apEl){ apEl=new Audio(); apEl.preload="auto";
+    apEl.addEventListener("timeupdate",()=>{ apBar(); if(Date.now()-apSaveT>4000){ apSaveT=Date.now(); const P=apPos(); P[apCur.id]=apEl.currentTime; LS.set("apPos",P); } });
+    apEl.addEventListener("play",apBar); apEl.addEventListener("pause",()=>{ const P=apPos(); P[apCur.id]=apEl.currentTime; LS.set("apPos",P); apBar(); });
+    apEl.addEventListener("ended",()=>{ const P=apPos(); P[apCur.id]=0; LS.set("apPos",P); apBar(); }); }
+  if(!apCur || apCur.id!==id){ apCur=a; let src=a.file; try{ const b=await audGet("file|"+id); if(b) src=URL.createObjectURL(b); }catch(e){} apEl.src=src; }
+  apEl.playbackRate=LS.get("apRate",1); apEl.preservesPitch=true;
+  const go=()=>{ apEl.currentTime=(t==null?(apPos()[id]||0):t); apEl.play().catch(()=>{}); };
+  if(apEl.readyState>=1) go(); else apEl.addEventListener("loadedmetadata",go,{once:true});
+  if("mediaSession" in navigator){ const ms=navigator.mediaSession;
+    ms.metadata=new MediaMetadata({title:a.title, artist:"단어 — koreys tili", album:a.sub||""});
+    ms.setActionHandler("play",()=>apEl.play()); ms.setActionHandler("pause",()=>apEl.pause());
+    ms.setActionHandler("seekbackward",()=>{ apEl.currentTime=Math.max(0,apEl.currentTime-10); });
+    ms.setActionHandler("seekforward",()=>{ apEl.currentTime=apEl.currentTime+10; });
+    ms.setActionHandler("previoustrack",()=>apJump(-1)); ms.setActionHandler("nexttrack",()=>apJump(1)); }
+  apBar(); }
+function apJump(d){ if(!apCur) return; const t=apEl.currentTime, L=apCur.ch; let i=L.indexOf(apChapter(apCur,t));
+  if(d<0 && t-L[i].t>4) d=0; i=Math.min(L.length-1,Math.max(0,i+d)); apEl.currentTime=L[i].t; }
+function apBar(){ let b=$("#apBar"); if(!apCur){ if(b) b.remove(); document.body.classList.remove("ap-on"); return; }
+  if(!b){ b=document.createElement("div"); b.id="apBar"; document.body.appendChild(b);
+    b.onclick=e=>{ const k=e.target.closest("[data-apb]"); if(!k) return; const v=k.dataset.apb;
+      if(v==="pp") apEl.paused?apEl.play():apEl.pause(); else if(v==="b") apEl.currentTime=Math.max(0,apEl.currentTime-10); else if(v==="f") apEl.currentTime+=10;
+      else if(v==="pv") apJump(-1); else if(v==="nx") apJump(1);
+      else if(v==="r"){ const R=[0.75,0.9,1,1.25], n=R[(R.indexOf(LS.get("apRate",1))+1)%R.length]; LS.set("apRate",n); apEl.playbackRate=n; apBar(); }
+      else if(v==="x"){ apEl.pause(); apCur=null; apBar(); } }; }
+  document.body.classList.add("ap-on");
+  const t=apEl.currentTime||0, d=apEl.duration||apCur.dur||1, c=apChapter(apCur,t);
+  b.innerHTML=`<div class="apb-top"><div class="apb-t"><b>🎧 ${esc(apCur.title)}</b><small>${esc(c.l)} · ${fmtT(t)} / ${fmtT(d)}</small></div><button class="iconbtn" data-apb="x" title="Yopish">✕</button></div>
+    <div class="apb-prog"><i style="width:${Math.min(100,t/d*100)}%"></i></div>
+    <div class="apb-row"><button data-apb="pv" title="Oldingi qism">⏮</button><button data-apb="b">−10</button><button class="pp" data-apb="pp">${apEl.paused?"▶":"⏸"}</button><button data-apb="f">+10</button><button data-apb="nx" title="Keyingi qism">⏭</button><button data-apb="r">${LS.get("apRate",1)}×</button></div>`;
+  const pr=b.querySelector(".apb-prog"); pr.onclick=e=>{ const r=pr.getBoundingClientRect(); apEl.currentTime=(e.clientX-r.left)/r.width*d; }; }
+function apItemHTML(a){ const pos=apPos()[a.id]||0, op=apOpen[a.id];
+  return `<div class="ap-it"><div class="ap-h"><button class="btn primary sm" data-ap="${a.id}|">${pos>5?"▶ "+fmtT(pos)+" dan":"▶ Tinglash"}</button>
+    <div class="ap-tt" data-apo="${a.id}"><b>${esc(a.title)}</b><small>${esc(a.sub||"")} · ${fmtT(a.dur)} ${op?"▴":"▾"}</small></div><i data-aps="${a.id}"></i></div>
+    ${op?`<div class="ap-ch">${a.ch.map(c=>`<button class="ap-c" data-ap="${a.id}|${c.t}"><span>${fmtT(c.t)}</span>${esc(c.l)}</button>`).join("")}
+      <button class="btn sm" data-apdl="${a.id}">⬇ Internetsiz tinglash uchun saqlash</button></div>`:""}</div>`; }
+function apMount(el, only, where){ loadAP().then(L=>{ const list=L.filter(a=>!only||only.includes(a.id)); if(!list.length||!el.isConnected) return;
+  const old=el.querySelector(".ap-panel"); if(old) old.remove();
+  el.insertAdjacentHTML(where, `<div class="panel ap-panel" style="margin-top:12px"><div class="sec-t" style="margin-top:0">🎧 Audio darslar — yo'lda tinglash</div>${list.map(apItemHTML).join("")}
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Ekran o'chsa ham davom etadi. Qayerda to'xtaganingiz eslab qolinadi. ⏮ ⏭ — mavzular orasida o'tish.</p></div>`);
+  const P=el.querySelector(".ap-panel");
+  P.querySelectorAll("[data-apo]").forEach(b=>b.onclick=()=>{ apOpen[b.dataset.apo]=!apOpen[b.dataset.apo]; apMount(el,only,where); });
+  P.querySelectorAll("[data-apdl]").forEach(b=>b.onclick=async()=>{ const a=AP.find(x=>x.id===b.dataset.apdl); b.disabled=true; b.textContent="⏳ Yuklanmoqda…";
+    try{ const bl=await (await fetch(a.file)).blob(); await audPut("file|"+a.id,bl); b.textContent="✅ Saqlandi (internetsiz ishlaydi)"; apMarks(P); }catch(e){ b.textContent="Xato: "+e.message; b.disabled=false; } });
+  apMarks(P); }); }
+function apMarks(P){ P.querySelectorAll("[data-aps]").forEach(i=>audGet("file|"+i.dataset.aps).then(b=>{ if(b) i.textContent="📥"; })); }
+function apTopicHTML(g){ const N=parseInt(g.num); return `<div class="ap-topic" data-apt="${esc(g.num)}" data-apl="${N}"></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ap]"); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const [id,t]=b.dataset.ap.split("|"); apPlay(id, t===""?null:+t); }, true);
+// grammatika mavzusida shu mavzu audiosi
+new MutationObserver(()=>{ document.querySelectorAll(".ap-topic:not([data-done])").forEach(box=>{ box.dataset.done=1;
+  loadAP().then(L=>{ const a=L.find(x=>x.lesson===+box.dataset.apl); if(!a) return; const c=a.ch.find(x=>x.g===box.dataset.apt);
+    box.innerHTML=`<div class="sec-t">🎧 Dars audiosi</div><div class="row" style="gap:6px">${c?`<button class="btn primary" data-ap="${a.id}|${c.t}">▶ ${esc(box.dataset.apt)} qismini tinglash (${fmtT(c.t)})</button>`:""}<button class="btn" data-ap="${a.id}|0">⏮ ${a.lesson}-darsni boshidan</button></div>`; }); }); })
+  .observe(document.body,{childList:true,subtree:true});
 
 /* ================= tabs & init ================= */
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{

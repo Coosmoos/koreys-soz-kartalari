@@ -1,0 +1,216 @@
+[
+{
+"id": "L47",
+"lesson": 47,
+"title": "47-dars audiosi",
+"sub": "-(으)ㄴ 지 · -(으)ㄴ 적이 있다 · -게 되다",
+"file": "audio/L47.m4a",
+"dur": 217,
+"ch": [
+{
+"t": 0,
+"l": "Kirish"
+},
+{
+"t": 5,
+"l": "47.1 · -(으)ㄴ 지 — «...ganimga [vaqt] bo'ldi»",
+"g": "47.1"
+},
+{
+"t": 72,
+"l": "47.2 · -(으)ㄴ 적이 있다/없다 — hayot albomi",
+"g": "47.2"
+},
+{
+"t": 129,
+"l": "47.3 · -게 되다 — taqdir shamoli",
+"g": "47.3"
+},
+{
+"t": 195,
+"l": "Xulosa: 3 ta oltin kalit"
+}
+]
+},
+{
+"id": "L46",
+"lesson": 46,
+"title": "46-dars audiosi",
+"sub": "-기 전에 · ㅂ/ㄹ sifat + ot",
+"file": "audio/L46.m4a",
+"dur": 192,
+"ch": [
+{
+"t": 0,
+"l": "Kirish"
+},
+{
+"t": 5,
+"l": "46.1 · -기 전에 — «...ishdan oldin»",
+"g": "46.1"
+},
+{
+"t": 70,
+"l": "46.2 · ㅂ sifatlar: 쉬운 책, 더운 날씨",
+"g": "46.2"
+},
+{
+"t": 125,
+"l": "46.2 · ㄹ sifatlar: 긴 치마, 먼 학교"
+},
+{
+"t": 166,
+"l": "Xulosa: oltin kalitlar"
+}
+]
+},
+{
+"id": "L45",
+"lesson": 45,
+"title": "45-dars audiosi",
+"sub": "-아/어도 되다 · -다가 · Sifat + Ot",
+"file": "audio/L45.m4a",
+"dur": 723,
+"ch": [
+{
+"t": 0,
+"l": "Kirish"
+},
+{
+"t": 12,
+"l": "45.1 · -아/어도 되다 — ruxsat",
+"g": "45.1"
+},
+{
+"t": 93,
+"l": "45.2 · -다가 — yo'lda burilish",
+"g": "45.2"
+},
+{
+"t": 129,
+"l": "45.3 · Sifat + ㄴ/은 + Ot",
+"g": "45.3"
+},
+{
+"t": 183,
+"l": "Lug'at takrori"
+},
+{
+"t": 213,
+"l": "2-takror · 45.1"
+},
+{
+"t": 298,
+"l": "2-takror · 45.2"
+},
+{
+"t": 336,
+"l": "2-takror · 45.3"
+},
+{
+"t": 393,
+"l": "Lug'at takrori"
+},
+{
+"t": 426,
+"l": "3-takror · 45.1"
+},
+{
+"t": 504,
+"l": "3-takror · 45.2"
+},
+{
+"t": 543,
+"l": "3-takror · 45.3"
+},
+{
+"t": 600,
+"l": "Lug'at takrori"
+},
+{
+"t": 633,
+"l": "4-takror va sifat misollari"
+},
+{
+"t": 696,
+"l": "Xulosa: 3 ta oltin kalit"
+}
+]
+},
+{
+"id": "fellar",
+"lesson": 0,
+"title": "Asosiy fe'llar (30 ta)",
+"sub": "har bir fe'l shakllari va misoli bilan",
+"file": "audio/fellar.m4a",
+"dur": 607,
+"ch": [
+{
+"t": 0,
+"l": "Kirish"
+},
+{
+"t": 12,
+"l": "가다 · 오다 · 먹다 · 마시다 · 보다"
+},
+{
+"t": 105,
+"l": "하다 · 자다 · 일어나다 · 앉다 · 서다"
+},
+{
+"t": 204,
+"l": "읽다 · 쓰다 · 듣다 · 말하다 · 배우다"
+},
+{
+"t": 310,
+"l": "가르치다 · 공부하다 · 일하다 · 만나다 · 사다"
+},
+{
+"t": 410,
+"l": "팔다 · 주다 · 받다 · 타다 · 내리다"
+},
+{
+"t": 500,
+"l": "걷다 · 달리다 · 놀다 · 쉬다 · 씻다"
+}
+]
+},
+{
+"id": "sonlar",
+"lesson": 0,
+"title": "Sonlar va sanash",
+"sub": "asl koreys va xitoy-koreys sonlari, soat",
+"file": "audio/sonlar.m4a",
+"dur": 331,
+"ch": [
+{
+"t": 0,
+"l": "Kirish"
+},
+{
+"t": 22,
+"l": "Asl koreys sonlari: 하나, 둘, 셋…"
+},
+{
+"t": 75,
+"l": "Ular qayerda ishlatiladi (dona, yosh, soat)"
+},
+{
+"t": 117,
+"l": "Xitoy-koreys sonlari: 일, 이, 삼…"
+},
+{
+"t": 172,
+"l": "Ular qayerda ishlatiladi (pul, sana, telefon)"
+},
+{
+"t": 210,
+"l": "Vaqt: soat + daqiqa"
+},
+{
+"t": 305,
+"l": "Amaliy gaplar va xulosa"
+}
+]
+}
+]

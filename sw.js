@@ -1,5 +1,5 @@
 // Ilovani internetsiz ham ochish uchun. Kod yangilansa, keyingi ochilishda o'zi yangilanadi.
-const CACHE = "danEo-v34";
+const CACHE = "danEo-v35";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -15,6 +15,7 @@ self.addEventListener("fetch", e => {
   const own = url.origin === location.origin;
   const fonts = url.host === "fonts.googleapis.com" || url.host === "fonts.gstatic.com";
   if (!own && !fonts) return;                       // Gemini, Google, rasm xizmatlari — har doim internetdan
+  if (url.pathname.includes("/audio/")) return;       // dars audiolari: brauzer o'zi (oflayn nusxa — IndexedDB)
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     // Sahifa: avval internetdan (yangi versiya), bo'lmasa saqlangan nusxa
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("./index.html", c)); return r; })
