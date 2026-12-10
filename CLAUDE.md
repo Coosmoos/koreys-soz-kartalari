@@ -27,7 +27,7 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Ovoz: `speak` (qurilma, `koVoice`/LS voiceName), `aiSpeak/aiTTS` (Gemini TTS, IndexedDB "danEo-audio" kesh), `data-ai` ✨ tugma, LS mute/aiVoice/aiPrefer. Papka rangi `f.color` (`--fc`), menyu foni LS ui.navBg.
 - TOPIK 400: seed `topik[]` (id `v-…`, papkalar `t-topik-fel` / `t-topik-sifat`, `topik` daraja 1/3/5, note'da shakllar); applySeed kuniga 20 tadan `due` bilan qo'shadi, tombstone'larni hurmat qiladi. Manba: /home/claude/seed/verbs.txt, adjs.txt, conj.py.
 - Audio darslar: `audio/*.m4a` (AAC 48k mono) + `audio.json` [{id,lesson,title,sub,file,dur,ch[{t,l,g?}]}] (boblar whisper-small transkripti bo'yicha taxminiy); `apPlay/apBar/apMount/apTopicHTML` (Mashq, Sonlar, grammatika mavzusi), Media Session, joy LS "apPos", oflayn — IndexedDB "file|id"; sw.js /audio/ ni keshlamaydi.
-- Gap mashqi: `sentences.json` (20–47-darslar, 780 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
+- Gap mashqi: `sentences.json` (20–50-darslar, 960 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
 - Dizayn: `<style>` oxiridagi `dizayn v2` va `sozlanadigan ko.rinish` bloklari; `applyUI/uiBlock` (LS "ui": accent, nav, icons, pos, fpos). Papka tanlagich `#fPick` + `.flist`. Grammatika: `gRecs/markRead` (tavsiya, `g.seen`), `startGTest(20)` (usage turi), `logG` → statDays "g:<id>", `gStatsHTML`.
 
 ## Ma'lumot modeli
