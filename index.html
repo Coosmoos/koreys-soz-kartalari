@@ -91,6 +91,7 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .gpt-box{margin-top:12px;background:#f5f6fa;border-radius:12px;padding:10px 12px;font-size:13.5px}
 .gpt-box summary{cursor:pointer;font-weight:700}
 .gpt-box .steps{margin:8px 0}
+.g-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.g-nav .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:58px;white-space:normal}.g-nav .btn.primary{align-items:flex-end;text-align:right}.g-nav small{font-size:11.5px;opacity:.8;font-weight:600}.g-nav b{font-size:13px;line-height:1.3;margin-top:2px}
 .md-h{font-weight:800;margin:2px 0 6px;font-size:15.5px}.md-gap{height:6px}
 .md-li{position:relative;padding-left:18px;margin:3px 0}.md-li::before{content:"";position:absolute;left:5px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--mc,#4c6ef5)}
 .md-box{--mc:#4c6ef5;--mb:#eef2ff;background:var(--mb);border-radius:14px;padding:10px 12px;margin:10px 0}
@@ -2606,7 +2607,11 @@ function renderGDetail(){
         <button class="btn sm" id="gReset">Qaytadan o'rganish</button><span style="flex:1"></span>
         <button class="btn sm" id="gDel" style="color:var(--red)">O'chirish</button>
       </div>
-    </div>`;
+    </div>
+    ${(()=>{ const L=[...grams].sort((a,b)=>gNumKey(a)-gNumKey(b)), i=L.findIndex(x=>x.id===g.id), pv=L[i-1], nx=L[i+1];
+      const t=x=>`${esc(x.num||"")} ${esc(x.title||"")}`;
+      return `<div class="g-nav">${pv?`<button class="btn" data-gnav="${esc(pv.id)}"><small>← Oldingi mavzu</small><b>${t(pv)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-gnav="${esc(nx.id)}"><small>Keyingi mavzu →</small><b>${t(nx)}</b></button>`:"<span></span>"}</div>`; })()}`;
+  $("#tab-grammar").querySelectorAll("[data-gnav]").forEach(b=>b.onclick=()=>{ gOpen=b.dataset.gnav; const n=grams.find(x=>x.id===gOpen); if(n){ n.seen=Date.now(); persistGram(n).catch(()=>{}); } renderGrammar(); window.scrollTo(0,0); });
   const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); const y=(sp&&sp.y)||0; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   $("#gBack").onclick=()=>{ if(gStack.length){ const t=gStack.pop(); gOpen=t.id; renderGrammar(); requestAnimationFrame(()=>window.scrollTo(0,t.y)); return; } if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   if($("#gRet")) $("#gRet").onclick=back2sp;
