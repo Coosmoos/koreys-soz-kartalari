@@ -284,6 +284,8 @@ body.hide-roman .roman:not(.show), body.hide-roman .ex .r:not(.show), body.hide-
 .tile .k{font-family:"Noto Sans KR";font-weight:700;font-size:18px}
 .tile .u{font-size:13px;color:#4b5061;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .d{font-size:11px;color:var(--muted)}
+.tile .u.en{color:#5b6b8a;font-style:italic}.tile .u.big{font-size:16px;font-weight:600;color:var(--ink,#1d2230);white-space:normal}
+.lv-seg{display:flex;gap:4px;margin-top:8px;background:#eef0f5;border-radius:12px;padding:3px}.lv-seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:#5a6070}.lv-seg button.on{background:#fff;color:var(--accent,#3b5bdb);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px;background:#c4c9d5}
 .dot.due{background:var(--red)} .dot.ok{background:var(--green)}
 
@@ -1793,6 +1795,9 @@ function renderLibrary(){
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
     <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z · ${s.mature} tasi o'zlashtirilgan</div></div></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary" id="libRev">🔁 Takrorlash${s.due+Math.min(s.nw,20)?` (${s.due+Math.min(s.nw,20)})`:""}</button><button class="btn sm" id="libPr">🎯 Mashq</button></div>`;
+  const lv=LS.get("libView","all");
+  head.insertAdjacentHTML("beforeend",`<div class="lv-seg">${[["all","Hammasi"],["ko","한국어"],["uz","O'zbek"],["en","English"]].map(([v,l])=>`<button data-lv="${v}" class="${lv===v?"on":""}">${l}</button>`).join("")}</div>`);
+  head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
   const bk=$("#libBack"); if(bk) bk.onclick=()=>{ libFolder=null; renderLibrary(); };
   const go=t=>{ curFolder=libFolder; LS.set("folder",curFolder); session=null; pr=null; document.querySelector(`nav.tabs button[data-tab="${t}"]`).click(); };
   const lr=$("#libRev"); if(lr) lr.onclick=()=>go("review");
@@ -1801,7 +1806,7 @@ function renderLibrary(){
   const now=Date.now();
   grid.innerHTML=list.map(c=>{
     const cls=isNew(c)?"":((c.due||0)<=now?"due":"ok");
-    return `<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div><div class="u">${esc(c.uz)}</div><div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${dueLabel(c)}</div></button>`;
+    return `<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${dueLabel(c)}</div></button>`;
   }).join("");
   grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCard(b.dataset.c));
 }
