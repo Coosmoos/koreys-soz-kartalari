@@ -739,7 +739,11 @@ function fmtIn(ms){
 function isNew(c){ return !c.reps && !c.last; }
 function dueLabel(c){ const diff=(c.due||0)-Date.now(); if(isNew(c)) return "yangi"; if(diff<=0) return "takrorlash vaqti"; return fmtIn(diff)+"dan keyin"; }
 function folderName(id){ return (folders.find(f=>f.id===id)||{}).name || "—"; }
-function inFolder(c){ return curFolder==="all" || c.folder===curFolder; }
+function fMatch(c,id){ return id==="all" || (String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
+function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=20&&n<=52))].sort((a,b)=>a-b);
+  return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
+function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : null); }
+function inFolder(c){ return fMatch(c,curFolder); }
 function dueCards(){ const now=Date.now(); return cards.filter(c=>inFolder(c)&&(c.due||0)<=now); }
 function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function picHTML(c, loading){
@@ -1337,22 +1341,23 @@ let addingFolder=false;
 let foldersOpen=false, colorOpen=false;
 const FCOLS=["#4357e8","#0ea5e9","#14b8a6","#18a06a","#84cc16","#f59e0b","#ef6c35","#e5484d","#d6409f","#8b5cf6","#64748b","#a16207"];
 function renderFolders(){
-  const cnt = id => cards.filter(c=>id==="all"||c.folder===id).length;
-  if(curFolder!=="all" && !folders.find(f=>f.id===curFolder)) curFolder="all";
-  const now=Date.now(), dueN = id => cards.filter(c=>(id==="all"||c.folder===id)&&(c.due||0)<=now).length;
+  const cnt = id => cards.filter(c=>fMatch(c,id)).length;
+  if(curFolder!=="all" && !fObj(curFolder)) curFolder="all";
+  const now=Date.now(), dueN = id => cards.filter(c=>fMatch(c,id)&&(c.due||0)<=now).length;
   const fcol = id => (folders.find(f=>f.id===id)||{}).color || "";
   const fc=(id,emo,name)=>{ const d=dueN(id), c=fcol(id); return `<button class="fchip ${curFolder===id?"on":""}" data-fo="${esc(id)}" ${c?`style="--fc:${c}"`:""}><span class="fe">${emo}</span><span class="ft"><b>${esc(name)}</b><small>${cnt(id)} so'z${d?` · <em>${d} takror</em>`:""}</small></span></button>`; };
-  const curF = curFolder==="all" ? {emoji:"🗂",name:"Hammasi"} : (folders.find(f=>f.id===curFolder)||{emoji:"🗂",name:"Hammasi"});
+  const curF = curFolder==="all" ? {emoji:"🗂",name:"Hammasi"} : (fObj(curFolder)||{emoji:"🗂",name:"Hammasi"});
   const cd=dueN(curFolder);
   let h = `<button class="fpick" id="fPick" ${fcol(curFolder)?`style="--fc:${fcol(curFolder)}"`:""}><span class="fe">${curFolder==="all"?"🗂":fEmoji(curF)}</span><span class="ft"><small>Papka</small><b>${esc(curF.name)}</b></span><span class="fm">${cnt(curFolder)} so'z${cd?` · <em>${cd} takror</em>`:""}</span><span class="fa">${foldersOpen?"▴":"▾"}</span></button>`;
   if(foldersOpen){ h += `<div class="flist">` + fc("all","🗂","Hammasi");
-    for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
+    if(LS.get("libGroup","theme")==="lesson") for(const f of lessonFolders()) h += fc(f.id, f.emoji, f.name);
+    else for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
     h += `<div class="flist-act">`; }
   h += addingFolder ? `<span class="chip add"><input id="newFolder" placeholder="Papka nomi" maxlength="40"><button class="btn sm" id="okFolder">OK</button></span>`
                     : `<button class="chip add" id="addFolderBtn">＋ Papka</button>`;
   if(curFolder!=="all") h += `<button class="chip" id="colFolder">🎨 Rang</button>` + (colorOpen?`<div class="swatches fsw">${FCOLS.map(c=>`<button class="sw ${fcol(curFolder)===c?"on":""}" data-fc="${c}" style="background:${c}"></button>`).join("")}<button class="sw sw-none" data-fc="" title="Rangsiz">✕</button></div>`:"");
-  if(curFolder!=="all") h += `<button class="chip" id="renFolder">✎ Nomini o'zgartirish</button>`;
-  if(curFolder!=="all" && cnt(curFolder)===0) h += `<button class="chip" id="delFolder" style="color:var(--red)">O'chirish</button>`;
+  if(curFolder!=="all" && folders.find(f=>f.id===curFolder)) h += `<button class="chip" id="renFolder">✎ Nomini o'zgartirish</button>`;
+  if(curFolder!=="all" && folders.find(f=>f.id===curFolder) && cnt(curFolder)===0) h += `<button class="chip" id="delFolder" style="color:var(--red)">O'chirish</button>`;
   if(foldersOpen) h += `</div></div>`; else h=h.replace(/<button class="chip add" id="addFolderBtn">[\s\S]*$/,"");
   $("#folders").innerHTML = h;
   $("#fPick").onclick=()=>{ foldersOpen=!foldersOpen; renderFolders(); };
@@ -1775,7 +1780,7 @@ const EXTRA_THEMES = [{id:"t-oila",name:"Oila va odamlar",emoji:"👨‍👩‍�
 let libFolder = null;
 const fEmoji = f => (f && f.emoji) || "📁";
 function folderStats(id){
-  const list=cards.filter(c=>id==="all"||c.folder===id), now=Date.now();
+  const list=cards.filter(c=>fMatch(c,id)), now=Date.now();
   return {n:list.length, due:list.filter(c=>!isNew(c)&&(c.due||0)<=now).length, nw:list.filter(isNew).length, mature:list.filter(c=>(c.interval||0)>=21).length};
 }
 function renderLibrary(){
@@ -1787,10 +1792,12 @@ function renderLibrary(){
   if(!q && !libFolder){
     // papkalar ko'rinishi
     const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-"));
-    head.innerHTML = unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "";
+    const lg=LS.get("libGroup","theme");
+    head.innerHTML = `<div class="lv-seg"><button data-lg="theme" class="${lg==="theme"?"on":""}">🗂 Mavzular bo'yicha</button><button data-lg="lesson" class="${lg==="lesson"?"on":""}">📘 Darslar (20–52)</button></div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
+    head.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ LS.set("libGroup",b.dataset.lg); renderLibrary(); renderFolders(); });
     const sb=$("#sortBtn"); if(sb) sb.onclick=sortByTheme;
     grid.className="fgrid";
-    const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...used.filter(f=>folderStats(f.id).n)];
+    const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...(lg==="lesson" ? lessonFolders() : used.filter(f=>folderStats(f.id).n))];
     grid.innerHTML=tiles.map(f=>{ const s=folderStats(f.id), pct=s.n?Math.round(s.mature/s.n*100):0;
       return `<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
       || `<div class="muted" style="padding:20px">Hali so'z yo'q.</div>`;
@@ -1798,8 +1805,8 @@ function renderLibrary(){
     return;
   }
   grid.className="grid";
-  const f = libFolder==="all" ? {name:"Hamma so'zlar",emoji:"📚"} : folders.find(x=>x.id===libFolder);
-  const list=cards.filter(c=>q ? [c.ko,c.uz,c.en,c.roman].join(" ").toLowerCase().includes(q) : (libFolder==="all"||c.folder===libFolder))
+  const f = libFolder==="all" ? {name:"Hamma so'zlar",emoji:"📚"} : fObj(libFolder);
+  const list=cards.filter(c=>q ? [c.ko,c.uz,c.en,c.roman].join(" ").toLowerCase().includes(q) : fMatch(c,libFolder))
     .sort((a,b)=>((a.lesson||99)-(b.lesson||99)) || ((b.created||0)-(a.created||0)));
   const s = libFolder && !q ? folderStats(libFolder) : null;
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
