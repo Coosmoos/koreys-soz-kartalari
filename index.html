@@ -91,7 +91,17 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .gpt-box{margin-top:12px;background:#f5f6fa;border-radius:12px;padding:10px 12px;font-size:13.5px}
 .gpt-box summary{cursor:pointer;font-weight:700}
 .gpt-box .steps{margin:8px 0}
-.md-h{font-weight:800;margin-top:8px}.md-li{padding-left:6px}.md-gap{height:6px}
+.md-h{font-weight:800;margin:2px 0 6px;font-size:15.5px}.md-gap{height:6px}
+.md-li{position:relative;padding-left:18px;margin:3px 0}.md-li::before{content:"";position:absolute;left:5px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--mc,#4c6ef5)}
+.md-box{--mc:#4c6ef5;--mb:#eef2ff;background:var(--mb);border-radius:14px;padding:10px 12px;margin:10px 0}
+.md-box .md-h{color:var(--mc)}
+.md-box.c1{--mc:#2b8a3e;--mb:#ebfbee}.md-box.c2{--mc:#d9480f;--mb:#fff4e6}.md-box.c3{--mc:#862e9c;--mb:#f8f0fc}.md-box.c4{--mc:#0b7285;--mb:#e3fafc}
+.md-k{color:#1c4fd8;font-weight:600}.md-h .md-k{color:inherit}
+.md-pr,.md-pr .md-k{color:#7a5ea8;font-weight:500;font-size:.94em}
+.md-bad{color:#e03131;font-weight:800}.md-ok{color:#2f9e44;font-weight:800}.md-warn{color:#e8590c;font-weight:800}.md-ar{color:var(--mc,#4c6ef5);font-weight:800}
+.md-tw{overflow-x:auto;margin:8px 0}.md-t{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border-radius:10px;overflow:hidden}
+.md-t th{background:var(--mc,#4c6ef5);color:#fff;text-align:left;padding:6px 8px;font-weight:700}.md-t th .md-k,.md-t th .md-ar{color:#fff}
+.md-t td{padding:6px 8px;border-top:1px solid #edf0f5;vertical-align:top}.md-t tr:nth-child(odd) td{background:#fafbfd}
 .lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .g-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}
 .g-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -1487,7 +1497,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Hammasi (20–50)"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Hammasi (20–52)"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
@@ -1677,7 +1687,7 @@ function renderPractice(){
         <button class="mode" data-m="mc-uz" ${pool.length<4?"disabled":""}><div class="i">🖼️→한</div><b>Koreyschasini toping</b><span>Rasm va ma'no — koreyscha so'zni tanlang</span></button>
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–50-darslar: 960 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–52-darslar: 1080 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -2152,13 +2162,27 @@ function gramBody(g, full){
 /* --- grammatika: tayyor matnni joylashtirish va test --- */
 let gMode = LS.get("gMode","ai");
 const HANGUL = /[가-힣]/;
+function mdInline(line){
+  return esc(line).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,'<span class="ko"><b>$1</b></span>')
+    .replace(/\[([^\]]*[가-힣][^\]]*)\]/g,'<span class="md-pr">[$1]</span>')
+    .replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+(?:[ ·~\-]*[가-힣ㄱ-ㅎㅏ-ㅣ]+)*/g,'<span class="md-k">$&</span>')
+    .replace(/(XATO|NOTO'G'RI|MUMKIN EMAS|\(✕\)|✕|×)/g,'<span class="md-bad">$1</span>')
+    .replace(/(TO'G'RI|MUMKIN(?! EMAS)|\(○\)|○|✓)/g,'<span class="md-ok">$1</span>')
+    .replace(/(Diqqat!?|E'tibor bering|Eslatma|Tuzoq|tuzoq)/g,'<span class="md-warn">$1</span>')
+    .replace(/→/g,'<span class="md-ar">→</span>');
+}
 function mdLite(t){
-  return String(t||"").split(/\n/).map(line=>{
-    let l=esc(line).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,'<span class="ko"><b>$1</b></span>');
-    if(/^\s*#{1,6}\s+/.test(line)) return `<div class="md-h">${l.replace(/^\s*#{1,6}\s+/,"")}</div>`;
-    if(/^\s*([-*•]|\d+[.)])\s+/.test(line)) return `<div class="md-li">• ${l.replace(/^\s*([-*•]|\d+[.)])\s+/,"")}</div>`;
-    return l ? `<div>${l}</div>` : `<div class="md-gap"></div>`;
-  }).join("");
+  const lines=String(t||"").split(/\n/), out=[]; let box=-1, tbl=null;
+  const flush=()=>{ if(tbl){ out.push(`<div class="md-tw"><table class="md-t">${tbl.map((r,i)=>`<tr>${r.map(c=>i?`<td>${mdInline(c)}</td>`:`<th>${mdInline(c)}</th>`).join("")}</tr>`).join("")}</table></div>`); tbl=null; } };
+  for(const line of lines){
+    if(/^\s*\|.*\|\s*$/.test(line)){ const cells=line.trim().slice(1,-1).split("|").map(c=>c.trim()); if(cells.every(c=>/^:?-{2,}:?$/.test(c))) continue; (tbl=tbl||[]).push(cells); continue; }
+    flush();
+    if(/^\s*#{1,6}\s+/.test(line)){ if(box>=0) out.push("</div>"); box++; out.push(`<div class="md-box c${box%5}"><div class="md-h">${mdInline(line.replace(/^\s*#{1,6}\s+/,""))}</div>`); continue; }
+    if(/^\s*([-*•]|\d+[.)])\s+/.test(line)){ out.push(`<div class="md-li">${mdInline(line.replace(/^\s*([-*•]|\d+[.)])\s+/,""))}</div>`); continue; }
+    out.push(line.trim() ? `<div>${mdInline(line)}</div>` : `<div class="md-gap"></div>`);
+  }
+  flush(); if(box>=0) out.push("</div>");
+  return out.join("");
 }
 function gVariants(title){
   const out=new Set();
@@ -3498,7 +3522,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-50-v12";
+const SEED_ID="20-52-v13";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
