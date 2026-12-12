@@ -98,6 +98,7 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 #fastScroll .fs-rail{pointer-events:auto;flex:1;width:22px;border-radius:11px;background:rgba(120,130,160,.10);position:relative;touch-action:none}
 #fastScroll .fs-thumb{position:absolute;left:2px;right:2px;top:0;height:46px;border-radius:9px;background:var(--accent,#4c6ef5);opacity:.55;box-shadow:0 2px 6px rgba(40,60,160,.25)}
 #fastScroll.drag .fs-thumb{opacity:.9}
+#grid .g-nav{grid-column:1/-1}.g-nav.top{margin:8px 0 0}.g-nav.top .btn{min-height:0;padding:7px 10px}
 .g-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.g-nav .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:58px;white-space:normal}.g-nav .btn.primary{align-items:flex-end;text-align:right}.g-nav small{font-size:11.5px;opacity:.8;font-weight:600}.g-nav b{font-size:13px;line-height:1.3;margin-top:2px}
 .md-h{font-weight:800;margin:2px 0 6px;font-size:15.5px}.md-gap{height:6px}
 .md-li{position:relative;padding-left:18px;margin:3px 0}.md-li::before{content:"";position:absolute;left:5px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--mc,#4c6ef5)}
@@ -1834,6 +1835,12 @@ function renderLibrary(){
     return `<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${dueLabel(c)}</div></button>`;
   }).join("");
   grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCard(b.dataset.c));
+  if(!q && String(libFolder).startsWith("L:")){
+    const L=lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
+    const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi dars</small><b>📘 ${pv.name}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi dars →</small><b>📘 ${nx.name}</b></button>`:"<span></span>"}</div>`;
+    head.insertAdjacentHTML("beforeend",nav("top")); grid.insertAdjacentHTML("beforeend",nav("bot"));
+    document.querySelectorAll("[data-lnav]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lnav; renderLibrary(); window.scrollTo(0,0); });
+  }
 }
 async function sortByTheme(){
   if(!settings.key){ openSettings(); return; }
