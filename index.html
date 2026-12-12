@@ -1784,7 +1784,7 @@ function renderLibrary(){
     grid.innerHTML=tiles.map(f=>{ const s=folderStats(f.id), pct=s.n?Math.round(s.mature/s.n*100):0;
       return `<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
       || `<div class="muted" style="padding:20px">Hali so'z yo'q.</div>`;
-    grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
+    grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ libListY=window.scrollY; libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
     return;
   }
   grid.className="grid";
@@ -1798,7 +1798,7 @@ function renderLibrary(){
   const lv=LS.get("libView","all");
   head.insertAdjacentHTML("beforeend",`<div class="lv-seg">${[["all","Hammasi"],["ko","한국어"],["uz","O'zbek"],["en","English"]].map(([v,l])=>`<button data-lv="${v}" class="${lv===v?"on":""}">${l}</button>`).join("")}</div>`);
   head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
-  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ libFolder=null; renderLibrary(); };
+  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
   const go=t=>{ curFolder=libFolder; LS.set("folder",curFolder); session=null; pr=null; document.querySelector(`nav.tabs button[data-tab="${t}"]`).click(); };
   const lr=$("#libRev"); if(lr) lr.onclick=()=>go("review");
   const lp=$("#libPr"); if(lp) lp.onclick=()=>go("practice");
@@ -1836,6 +1836,7 @@ Har bir so'zga eng mos mavzu id sini ber. Format: {"items":[{"id":"…","theme":
   head.innerHTML=`<div class="status">✓ ${todo.length} ta so'z mavzular bo'yicha joylashtirildi.</div>`;
 }
 let cardImgState = null;
+let libListY=0;
 function openCard(id){
   const c=cards.find(x=>x.id===id); if(!c) return;
   const st = cardImgState && cardImgState.id===id ? cardImgState : (cardImgState={id, open:false, opts:null, loading:false, q:c.img_query||""});
@@ -3551,22 +3552,25 @@ function askYN(q, yes, no){ let d=$("#cfm"); if(!d){ d=document.createElement("d
 function appBack(){
   const vis=q=>{ const e=$(q); return e && e.offsetParent!==null ? e : null; };
   if(cfmOpen){ cfmOpen(); return true; }
-  if($("#modal").classList.contains("on")){ askYN("Oynani yopaymi?", ()=>{ const x=$("#mx"); x?x.click():closeModal(); }); return true; }
-  if(foldersOpen){ askYN("Papka ro'yxatini yopaymi?", ()=>{ foldersOpen=false; renderFolders(); }); return true; }
+  if($("#modal").classList.contains("on")){ const y=window.scrollY, x=$("#mx"); x?x.click():closeModal(); requestAnimationFrame(()=>window.scrollTo(0,y)); return true; }
+  if(foldersOpen){ foldersOpen=false; renderFolders(); return true; }
   for(const q of ["#gBack","#spBack","#libBack","#nBack"]){ const e=vis(q); if(e){ e.click(); return true; } }
-  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ askYN("Testdan chiqaymi? Natija shu joyda tugaydi.", ()=>e.click()); return true; } }
-  if(tab==="practice" && pr){ askYN("Mashqdan chiqaymi?", ()=>{ pr=null; renderAll(); }); return true; }
-  if(tab==="review" && session){ askYN("Takrorlashdan chiqaymi?", ()=>{ session=null; renderAll(); }); return true; }
+  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ e.click(); return true; } }
+  if(tab==="practice" && pr){ pr=null; renderAll(); return true; }
+  if(tab==="review" && session){ session=null; renderAll(); return true; }
   if(tab!=="add"){ $(`nav.tabs button[data-tab=add]`).click(); window.scrollTo(0,0); return true; }
   return false;
 }
-let bkExit=false;
+let bkExit=false, bkArm=false;
+if("scrollRestoration" in history) history.scrollRestoration="manual";
 history.replaceState({root:1},""); history.pushState({app:1},"");
+addEventListener("pointerdown",()=>{ if(bkArm || !(history.state&&history.state.g)){ bkArm=false; history.pushState({app:1,g:1},""); } },{capture:true});
 addEventListener("popstate",()=>{
   if(bkExit) return;
+  bkArm=true;
   if(appBack()){ history.pushState({app:1},""); return; }
   askYN("Ilovadan chiqaymi?",
-    ()=>{ bkExit=true; try{ window.close(); }catch(e){} setTimeout(()=>{ bkTip("Chiqish uchun yana bir marta orqaga torting"); },250); },
+    ()=>{ bkExit=true; try{ window.close(); }catch(e){} const n=history.length-1; if(n>0) history.go(-n); setTimeout(()=>{ try{ history.back(); }catch(e){} },150); setTimeout(()=>{ bkTip("Chiqish uchun yana bir marta orqaga torting"); },600); },
     ()=>history.pushState({app:1},""));
 });
 
@@ -3632,17 +3636,19 @@ new MutationObserver(()=>{ document.querySelectorAll(".ap-topic:not([data-done])
   .observe(document.body,{childList:true,subtree:true});
 
 /* ================= tabs & init ================= */
+const tabScroll={};
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+  tabScroll[tab]=window.scrollY; const same=tab===b.dataset.tab;
   tab=b.dataset.tab;
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
   ["add","review","practice","library","grammar","numbers"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
   foldersOpen=false; renderFolders(); renderRecBar();
   if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; gReturn=null; gStack=[]; }
-  if(tab!=="library") libFolder=null;
   if(tab!=="numbers"){ nl=null; numView="home"; }
   if(tab!=="practice") pr=null;
   renderAll();
+  if(!same){ const y=tabScroll[tab]||0; requestAnimationFrame(()=>window.scrollTo(0,y)); }
 });
 function renderAll(){
   renderFolders();
