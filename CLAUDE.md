@@ -28,6 +28,7 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - TOPIK 400: seed `topik[]` (id `v-…`, papkalar `t-topik-fel` / `t-topik-sifat`, `topik` daraja 1/3/5, note'da shakllar); applySeed kuniga 20 tadan `due` bilan qo'shadi, tombstone'larni hurmat qiladi. Manba: /home/claude/seed/verbs.txt, adjs.txt, conj.py.
 - Audio darslar: `audio/*.m4a` (AAC 48k mono) + `audio.json` [{id,lesson,title,sub,file,dur,ch[{t,l,g?}]}] (boblar whisper-small transkripti bo'yicha taxminiy); `apPlay/apBar/apMount/apTopicHTML` (Mashq, Sonlar, grammatika mavzusi), Media Session, joy LS "apPos", oflayn — IndexedDB "file|id"; sw.js /audio/ ni keshlamaydi.
 - Gap mashqi: `sentences.json` (20–52-darslar, 1080 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
+- Seed so'zlarida `examples` (manba: /home/claude/seed/wex1-3.txt + sentences.json, build12.py); applySeed misolsiz kartaga qo'shadi. Grammatikada `#fastScroll` (▲ ▼ + sudraladigan rels).
 - Grammatika matni `mdLite` (rangli bo'limlar `.md-box c0-4`, jadval `|`, koreyscha `.md-k`, [talaffuz] `.md-pr`, XATO/TO'G'RI ranglari).
 - Dizayn: `<style>` oxiridagi `dizayn v2` va `sozlanadigan ko.rinish` bloklari; `applyUI/uiBlock` (LS "ui": accent, nav, icons, pos, fpos). Papka tanlagich `#fPick` + `.flist`. Grammatika: `gRecs/markRead` (tavsiya, `g.seen`), `startGTest(20)` (usage turi), `logG` → statDays "g:<id>", `gStatsHTML`.
 
