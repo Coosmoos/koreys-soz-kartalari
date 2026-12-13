@@ -93,6 +93,8 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .gpt-box .steps{margin:8px 0}
 #fastScroll{position:fixed;right:4px;top:96px;bottom:calc(112px + env(safe-area-inset-bottom));width:34px;z-index:13;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #fastScroll.on{display:flex}
+body.back-br #fastScroll,body.back-bl #fastScroll{bottom:calc(166px + env(safe-area-inset-bottom))}
+body.fs-on #tab-grammar{padding-right:34px}
 #fastScroll .fs-b{pointer-events:auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(20,24,40,.18);color:var(--accent,#3b5bdb);font-size:13px;font-weight:800;transition:opacity .2s}
 #fastScroll .fs-b.dim{opacity:.35}
 #fastScroll .fs-rail{pointer-events:auto;flex:1;width:22px;border-radius:11px;background:rgba(120,130,160,.10);position:relative;touch-action:none}
@@ -110,6 +112,7 @@ nav.tabs button i{font-style:normal;font-size:17px;line-height:1}
 .md-bad{color:#e03131;font-weight:800}.md-ok{color:#2f9e44;font-weight:800}.md-warn{color:#e8590c;font-weight:800}.md-ar{color:var(--mc,#4c6ef5);font-weight:800}
 .md-tw{overflow-x:auto;margin:8px 0}.md-t{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border-radius:10px;overflow:hidden}
 .md-t th{background:var(--mc,#4c6ef5);color:#fff;text-align:left;padding:6px 8px;font-weight:700}.md-t th .md-k,.md-t th .md-ar{color:#fff}
+.md-tr{font-size:12px;color:#5f6b7a;margin-top:3px;font-weight:400}.md-tr .md-k{font-weight:500}
 .md-t td{padding:6px 8px;border-top:1px solid #edf0f5;vertical-align:top}.md-t tr:nth-child(odd) td{background:#fafbfd}
 .lbl{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .g-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}
@@ -749,7 +752,7 @@ function isNew(c){ return !c.reps && !c.last; }
 function dueLabel(c){ const diff=(c.due||0)-Date.now(); if(isNew(c)) return "yangi"; if(diff<=0) return "takrorlash vaqti"; return fmtIn(diff)+"dan keyin"; }
 function folderName(id){ return (folders.find(f=>f.id===id)||{}).name || "—"; }
 function fMatch(c,id){ return id==="all" || (String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
-function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=20&&n<=52))].sort((a,b)=>a-b);
+function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=54))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
 function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : null); }
 function inFolder(c){ return fMatch(c,curFolder); }
@@ -1511,7 +1514,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Hammasi (20–52)"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Hammasi (20–54)"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
@@ -1701,7 +1704,7 @@ function renderPractice(){
         <button class="mode" data-m="mc-uz" ${pool.length<4?"disabled":""}><div class="i">🖼️→한</div><b>Koreyschasini toping</b><span>Rasm va ma'no — koreyscha so'zni tanlang</span></button>
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–52-darslar: 1080 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–54-darslar: 1200 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -1802,7 +1805,7 @@ function renderLibrary(){
     // papkalar ko'rinishi
     const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-"));
     const lg=LS.get("libGroup","theme");
-    head.innerHTML = `<div class="lv-seg"><button data-lg="theme" class="${lg==="theme"?"on":""}">🗂 Mavzular bo'yicha</button><button data-lg="lesson" class="${lg==="lesson"?"on":""}">📘 Darslar (20–52)</button></div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
+    head.innerHTML = `<div class="lv-seg"><button data-lg="theme" class="${lg==="theme"?"on":""}">🗂 Mavzular bo'yicha</button><button data-lg="lesson" class="${lg==="lesson"?"on":""}">📘 Darslar (19–54)</button></div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
     head.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ LS.set("libGroup",b.dataset.lg); renderLibrary(); renderFolders(); });
     const sb=$("#sortBtn"); if(sb) sb.onclick=sortByTheme;
     grid.className="fgrid";
@@ -2195,7 +2198,7 @@ function mdInline(line){
 }
 function mdLite(t){
   const lines=String(t||"").split(/\n/), out=[]; let box=-1, tbl=null;
-  const flush=()=>{ if(tbl){ out.push(`<div class="md-tw"><table class="md-t">${tbl.map((r,i)=>`<tr>${r.map(c=>i?`<td>${mdInline(c)}</td>`:`<th>${mdInline(c)}</th>`).join("")}</tr>`).join("")}</table></div>`); tbl=null; } };
+  const flush=()=>{ if(tbl){ out.push(`<div class="md-tw"><table class="md-t">${tbl.map((r,i)=>`<tr>${r.map(c=>{ if(!i) return `<th>${mdInline(c)}</th>`; const k=c.indexOf(" — "); return k>0?`<td>${mdInline(c.slice(0,k))}<div class="md-tr">${mdInline(c.slice(k+3))}</div></td>`:`<td>${mdInline(c)}</td>`; }).join("")}</tr>`).join("")}</table></div>`); tbl=null; } };
   for(const line of lines){
     if(/^\s*\|.*\|\s*$/.test(line)){ const cells=line.trim().slice(1,-1).split("|").map(c=>c.trim()); if(cells.every(c=>/^:?-{2,}:?$/.test(c))) continue; (tbl=tbl||[]).push(cells); continue; }
     flush();
@@ -3548,7 +3551,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="20-52-v14";
+const SEED_ID="19-54-v15";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -3633,7 +3636,7 @@ addEventListener("popstate",()=>{
   const rail=fs.querySelector(".fs-rail"), th=fs.querySelector(".fs-thumb");
   const max=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
   const upd=()=>{ const on=tab==="grammar" && document.documentElement.scrollHeight>innerHeight*1.8 && !$("#modal").classList.contains("on");
-    fs.classList.toggle("on",on); if(!on) return;
+    fs.classList.toggle("on",on); document.body.classList.toggle("fs-on",on); if(!on) return;
     const r=rail.clientHeight-th.offsetHeight; th.style.transform=`translateY(${Math.round(r*Math.min(1,scrollY/max()))}px)`;
     fs.querySelector('[data-fs=top]').classList.toggle("dim",scrollY<40); fs.querySelector('[data-fs=bot]').classList.toggle("dim",scrollY>max()-40); };
   fs.querySelector('[data-fs=top]').onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
