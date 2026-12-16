@@ -38,3 +38,4 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Grammatika: `{id, num, title, name_uz, level, meaning, form[], explanation, examples[], mistakes[], compare, quiz[{sentence(___), base, answer, options[4], uz}], qa[], …SRS}`
 - Har o'zgarish `persist*/saveFolders/removeCard/removeGram` orqali (mod + sync).
 - 55–62-darslar: manba /home/claude/seed/L55 (g1.py, g2.py grammatika + 🎬 Hayotiy vaziyat; w.txt so'zlar+misol; en55-62.txt; sents.py; st.py hikoyalar; pron.py talaffuz qoidalari) → build14.py, keyin build12.py. Yangi papkalar t-telefon, t-sevgi. gLinks 19 va 20–69 raqamlarni bog'laydi.
+- Grammatika `form` misollariga o'zbekcha tarjima: /home/claude/seed/tr/dict.txt → build15.py (build14/12 dan keyin oxirida yurgiz).
