@@ -27,7 +27,7 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Ovoz: `speak` (qurilma, `koVoice`/LS voiceName), `aiSpeak/aiTTS` (Gemini TTS, IndexedDB "danEo-audio" kesh), `data-ai` ✨ tugma, LS mute/aiVoice/aiPrefer. Papka rangi `f.color` (`--fc`), menyu foni LS ui.navBg.
 - TOPIK 400: seed `topik[]` (id `v-…`, papkalar `t-topik-fel` / `t-topik-sifat`, `topik` daraja 1/3/5, note'da shakllar); applySeed kuniga 20 tadan `due` bilan qo'shadi, tombstone'larni hurmat qiladi. Manba: /home/claude/seed/verbs.txt, adjs.txt, conj.py.
 - Audio darslar: `audio/*.m4a` (AAC 48k mono) + `audio.json` [{id,lesson,title,sub,file,dur,ch[{t,l,g?}]}] (boblar whisper-small transkripti bo'yicha taxminiy); `apPlay/apBar/apMount/apTopicHTML` (Mashq, Sonlar, grammatika mavzusi), Media Session, joy LS "apPos", oflayn — IndexedDB "file|id"; sw.js /audio/ ni keshlamaydi.
-- Gap mashqi: `sentences.json` (20–54-darslar, 1200 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
+- Gap mashqi: `sentences.json` (20–62-darslar, 1680 gap {t,ko,b,p,uz,en,n} + `stories[]` har dars hikoyasi {id,lesson,title,uz,en,lines[{ko,p,g,uz,en}]}; Gemini hikoya audiosi `storyKey`, `storyAudioUI`; Docs hujjatidan eksport), `renderSP/makeSPQ/speakSeq`, LS "ttsRate".
 - 19-mavzu (raqamlar, sana, hafta kunlari, -번째): /home/claude/seed/g19.py, papka `t-sonlar`, so'zlar lesson=19; build13.py.
 - Seed so'zlarida `examples` (manba: /home/claude/seed/wex1-4.txt + sentences.json, build12.py); applySeed misolsiz kartaga qo'shadi. Grammatikada `#fastScroll` (▲ ▼ + sudraladigan rels).
 - Grammatika matni `mdLite` (rangli bo'limlar `.md-box c0-4`, jadval `|`, koreyscha `.md-k`, [talaffuz] `.md-pr`, XATO/TO'G'RI ranglari).
@@ -37,3 +37,4 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Karta: `{id, ko, roman, uz, en, pos, note, examples[{ko,roman,uz,en}], img, folder, lesson, due, reps, interval, ease, lapses, mod}`
 - Grammatika: `{id, num, title, name_uz, level, meaning, form[], explanation, examples[], mistakes[], compare, quiz[{sentence(___), base, answer, options[4], uz}], qa[], …SRS}`
 - Har o'zgarish `persist*/saveFolders/removeCard/removeGram` orqali (mod + sync).
+- 55–62-darslar: manba /home/claude/seed/L55 (g1.py, g2.py grammatika + 🎬 Hayotiy vaziyat; w.txt so'zlar+misol; en55-62.txt; sents.py; st.py hikoyalar; pron.py talaffuz qoidalari) → build14.py, keyin build12.py. Yangi papkalar t-telefon, t-sevgi. gLinks 19 va 20–69 raqamlarni bog'laydi.
