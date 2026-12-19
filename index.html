@@ -3746,7 +3746,7 @@ function shFmt(t){ t=Math.max(0,t||0); const m=Math.floor(t/60), s=t-m*60; retur
 function shMsg(h,cls){ const e=$("#shStat"); if(!e) return; e.className="status "+(cls||""); e.innerHTML=h||""; e.classList.toggle("hidden",!h); }
 function shApi(){ return new Promise(res=>{ if(window.YT&&YT.Player) return res(); if(!sh.apiLoading){ sh.apiLoading=true; const t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; t.onerror=()=>res(); document.head.appendChild(t); }
   const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ if(prev) prev(); res(); }; setTimeout(()=>res(),12000); }); }
-function shStop(){ clearInterval(sh.tick); sh.tick=null; try{ if(sh.p&&sh.p.pauseVideo) sh.p.pauseVideo(); }catch(e){} if(sh.rec&&sh.rec.state==="recording"){ try{ sh.rec.stop(); }catch(e){} } if(sh.recAud) sh.recAud.pause(); sh.mode="loop"; }
+function shStop(){ try{ if(sh.p&&sh.p.pauseVideo) sh.p.pauseVideo(); }catch(e){} if(sh.rec&&sh.rec.state==="recording"){ try{ sh.rec.stop(); }catch(e){} } if(sh.recAud) sh.recAud.pause(); sh.mode="loop"; }
 async function shLoad(){
   const id=shId($("#shUrl").value); if(!id){ shMsg("❌ YouTube havolasi noto'g'ri. Masalan: https://www.youtube.com/watch?v=...","err"); return; }
   shMsg("⏳ Video yuklanmoqda…"); await shApi();
@@ -3783,13 +3783,21 @@ function shKey(){ return `shL|${sh.id}|${Math.round(sh.start*10)}|${Math.round(s
 async function shSubs(){
   if(!sh.id) return shMsg("Avval videoni yuklang.","err");
   const c=LS.get(shKey(),null); if(c){ sh.lines=c; shLines(); return shMsg("✅ Saqlangan subtitr ochildi.","ok"); }
-  const st=$("#shStat"); shMsg("⏳ Gemini shu 15 soniyani eshitib yozyapti…");
+  const st=$("#shStat"); shMsg("⏳ Gemini shu qismni eshitib yozyapti…");
   const prompt=`Listen to the spoken Korean in this YouTube video segment (only the part between the given offsets). Transcribe exactly what is said, in order, split into short natural sentences. For each give: ko (Korean in Hangul), roman (Revised Romanization as actually pronounced), uz (natural Uzbek in Latin script), en (natural English). Do not invent anything: if there is no speech, return an empty list. Return JSON only: {"lines":[{"ko":"","roman":"","uz":"","en":""}]}`;
-  try{
-    const r=await patient(()=>gemini([{fileData:{fileUri:"https://www.youtube.com/watch?v="+sh.id},videoMetadata:{startOffset:Math.floor(sh.start)+"s",endOffset:Math.ceil(sh.end)+"s"}},{text:prompt}]),st,"subtitr");
-    sh.lines=(r.lines||[]).filter(l=>l&&l.ko); LS.set(shKey(),sh.lines); shLines();
-    shMsg(sh.lines.length?"✅ Tayyor. Eslatma: bu YouTube'ning o'z subtitri emas — Gemini eshitib yozgan, xatosi bo'lishi mumkin.":"Bu qismda gap topilmadi.","ok");
-  }catch(e){ shMsg(e&&e.code==="nokey"?"Avval ⚙️ Sozlamalarda Gemini kalitini kiriting.":"❌ Subtitr olinmadi: "+esc((e&&e.message)||"xato")+". Video ochiq (public) bo'lishi kerak. Pastdagi «qo'lda joylash» yo'lini ham sinab ko'ring.","err"); }
+  const yt="https://www.youtube.com/watch?v="+sh.id, A=Math.floor(sh.start), B=Math.ceil(sh.end), mm=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+  const tries=[
+    [{fileData:{fileUri:yt},videoMetadata:{startOffset:A+"s",endOffset:B+"s"}},{text:prompt}],
+    [{fileData:{fileUri:yt}},{text:prompt+` Only the part from ${mm(A)} to ${mm(B)} of the video.`}] ];
+  let last=null;
+  for(const parts of tries){
+    try{
+      const r=await patient(()=>gemini(parts),st,"subtitr");
+      sh.lines=(r.lines||[]).filter(l=>l&&l.ko); LS.set(shKey(),sh.lines); shLines();
+      return shMsg(sh.lines.length?"✅ Tayyor. Eslatma: bu YouTube'ning o'z subtitri emas — Gemini eshitib yozgan, xatosi bo'lishi mumkin.":"Bu qismda gap topilmadi (musiqa yoki sukunat bo'lishi mumkin). Boshini gap boshlanadigan joyga suring.","ok");
+    }catch(e){ last=e; if(e&&e.code==="nokey") break; }
+  }
+  shMsg(last&&last.code==="nokey"?"Avval ⚙️ Sozlamalarda Gemini kalitini kiriting.":"❌ Subtitr olinmadi"+(last&&last.status?" (HTTP "+last.status+")":"")+": "+esc((last&&last.message)||"xato")+"<br><small>Shu matnni menga yuboring. Hozircha pastdagi «qo'lda joylash» ishlaydi.</small>","err");
 }
 async function shManual(){
   const t=$("#shMan").value.trim(); if(!t) return; const st=$("#shStat"); shMsg("⏳ Tarjima qilinmoqda…");
@@ -3823,7 +3831,7 @@ function renderShadow(){
     <div class="sh-t"><span>Boshi</span><input id="shS" class="field" value="0:00.0"><button class="btn sm" id="shSNow" title="Pleyerdagi hozirgi joy">📍 hozir</button><span>Oxiri</span><input id="shE" class="field" value="0:15.0"><button class="btn sm" id="shENow">📍 hozir</button></div>
     <div class="sh-t"><button class="btn sm" data-sh="-1">◀ 1s</button><button class="btn sm" data-sh="1">1s ▶</button><span style="width:8px"></span><button class="btn sm" data-she="-5">oxiri −5s</button><button class="btn sm" data-she="5">oxiri +5s</button><span id="shLen" class="muted" style="font-size:12px"></span><span class="muted" style="font-size:12px">butun qismni siljitish</span></div>
     <div class="seg seg3 sh-sp" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><button data-shr="0.5">🐢 Sekin</button><button data-shr="0.75">🚶 O'rta</button><button data-shr="1" class="on">🏃 Tez</button></div>
-    <div class="row" style="margin-top:6px"><button class="btn blue" id="shPlay" style="flex:1">▶ Eshitish</button><button class="btn" id="shLoopB">🔁 Takror: yoq</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn blue" id="shPlay" style="flex:1">▶ Eshitish</button><button class="btn" id="shStopB">⏹ To'xtatish</button><button class="btn" id="shLoopB">🔁 Takror: yoq</button></div>
     <div class="sec-t" style="margin-top:12px">🎙 Mening ovozim</div>
     <div class="row"><button class="btn" id="shRecB">🎙 Yozish</button><button class="btn dark" id="shRecV">🎬 Video bilan yozish</button></div>
     <div class="row" style="margin-top:6px"><button class="btn" id="shMine" disabled>▶ Men</button><button class="btn green" id="shCmp" disabled>⚖️ Taqqoslash (asl → men)</button></div>
@@ -3847,6 +3855,7 @@ function renderShadow(){
   el.querySelectorAll("[data-she]").forEach(b=>b.onclick=()=>{ sh.end=Math.max(sh.start+1,sh.end+(+b.dataset.she)); shSetTimes(); });
   el.querySelectorAll("[data-shr]").forEach(b=>b.onclick=()=>{ sh.rate=+b.dataset.shr; el.querySelectorAll("[data-shr]").forEach(x=>x.classList.toggle("on",x===b)); try{ sh.p&&sh.p.setPlaybackRate(sh.rate); }catch(e){} });
   $("#shPlay").onclick=()=>{ rd(); shGo("loop"); };
+  $("#shStopB").onclick=()=>{ shStop(); shMsg(""); };
   $("#shLoopB").onclick=()=>{ sh.loop=!sh.loop; $("#shLoopB").textContent="🔁 Takror: "+(sh.loop?"yoq":"o'chiq"); };
   $("#shRecB").onclick=()=>{ if(sh.rec&&sh.rec.state==="recording"){ sh.rec.stop(); if(sh.p&&sh.p.pauseVideo) sh.p.pauseVideo(); sh.mode="loop"; } else shRecStart(false); };
   $("#shRecV").onclick=()=>{ rd(); if(!sh.id) return shMsg("Avval videoni yuklang.","err"); if(sh.rec&&sh.rec.state==="recording") return; shRecStart(true); };
