@@ -585,6 +585,24 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 .ap-c{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font:inherit;cursor:pointer}
 .ap-c span{color:var(--accent);font-weight:700;min-width:38px}
 .ap-topic:not(:empty){margin-top:14px}
+
+/* ===== shadowing (YouTube) ===== */
+#tab-shadow .shbox{margin-bottom:12px}
+#shPlayerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#shPlayerWrap iframe,#shPlayerWrap #shPlayer{position:absolute;inset:0;width:100%;height:100%}
+.sh-t{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.sh-t input{width:78px;text-align:center;padding:9px 6px}
+.sh-sp button,.sh-opt button{flex:1}
+.sh-line{padding:9px 0;border-bottom:1px solid var(--line)}
+.sh-line:last-child{border:0}
+.sh-line .k{font-size:19px;font-weight:700}
+.sh-line .r{color:#7a8094;font-size:13px}
+.sh-line .u{color:#1d4ed8;margin-top:3px}
+.sh-line .e{color:#4b5163;font-size:14px}
+.sh-clip{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sh-clip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-opt button:not(.on){opacity:.45}
+.sh-sp button:not(.on){opacity:.7}
 </style>
 </head>
 <body>
@@ -614,6 +632,7 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
     <button data-tab="library"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></i><span class="tl">Lug'at</span></button>
     <button data-tab="grammar"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><span class="tl">Grammatika</span><em class="badge hidden" id="gBadge"></em></button>
     <button data-tab="numbers"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></i><span class="tl">Sonlar</span></button>
+<button data-tab="shadow"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span class="tl">Shadow</span></button>
   </nav>
 
   <div class="folders" id="folders"></div>
@@ -662,6 +681,7 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
   <section id="tab-practice" class="hidden"></section>
   <section id="tab-grammar" class="hidden"></section>
   <section id="tab-numbers" class="hidden"></section>
+  <section id="tab-shadow" class="hidden"></section>
   <section id="tab-library" class="hidden">
     <input id="search" class="field" placeholder="Qidirish: koreyscha, o'zbekcha yoki inglizcha…">
     <div id="enFill"></div>
@@ -3711,18 +3731,126 @@ new MutationObserver(()=>{ document.querySelectorAll(".ap-topic:not([data-done])
     box.innerHTML=`<div class="sec-t">🎧 Dars audiosi</div><div class="row" style="gap:6px">${c?`<button class="btn primary" data-ap="${a.id}|${c.t}">▶ ${esc(box.dataset.apt)} qismini tinglash (${fmtT(c.t)})</button>`:""}<button class="btn" data-ap="${a.id}|0">⏮ ${a.lesson}-darsni boshidan</button></div>`; }); }); })
   .observe(document.body,{childList:true,subtree:true});
 
+
+/* ===== shadowing: YouTube + 15 soniya + subtitr + o'z ovozim ===== */
+const sh={ id:null, p:null, ready:false, start:0, end:15, rate:1, loop:true, mode:"loop", tick:null, rec:null, recBlob:null, recAud:null, lines:[], show:{ko:true,roman:false,uz:true,en:true}, built:false, apiLoading:false };
+function shId(u){ u=String(u||"").trim(); const m=u.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null); }
+function shParse(v){ v=String(v||"").trim().replace(",","."); if(!v) return NaN; const a=v.split(":").map(Number); if(a.some(isNaN)) return NaN; return a.reduce((t,x)=>t*60+x,0); }
+function shFmt(t){ t=Math.max(0,t||0); const m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(1); }
+function shMsg(h,cls){ const e=$("#shStat"); if(!e) return; e.className="status "+(cls||""); e.innerHTML=h||""; e.classList.toggle("hidden",!h); }
+function shApi(){ return new Promise(res=>{ if(window.YT&&YT.Player) return res(); if(!sh.apiLoading){ sh.apiLoading=true; const t=document.createElement("script"); t.src="https://www.youtube.com/iframe_api"; t.onerror=()=>res(); document.head.appendChild(t); }
+  const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ if(prev) prev(); res(); }; setTimeout(()=>res(),12000); }); }
+function shStop(){ clearInterval(sh.tick); sh.tick=null; try{ if(sh.p&&sh.p.pauseVideo) sh.p.pauseVideo(); }catch(e){} if(sh.rec&&sh.rec.state==="recording"){ try{ sh.rec.stop(); }catch(e){} } if(sh.recAud) sh.recAud.pause(); sh.mode="loop"; }
+async function shLoad(){
+  const id=shId($("#shUrl").value); if(!id){ shMsg("❌ YouTube havolasi noto'g'ri. Masalan: https://www.youtube.com/watch?v=...","err"); return; }
+  shMsg("⏳ Video yuklanmoqda…"); await shApi();
+  if(!(window.YT&&YT.Player)){ shMsg("❌ YouTube pleyeri yuklanmadi (internet kerak).","err"); return; }
+  sh.id=id; LS.set("shUrl",$("#shUrl").value.trim()); sh.lines=[]; shLines();
+  if(sh.p&&sh.p.loadVideoById){ sh.p.cueVideoById({videoId:id,startSeconds:sh.start}); shMsg(""); return; }
+  sh.p=new YT.Player("shPlayer",{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1,cc_load_policy:0,start:Math.floor(sh.start)},
+    events:{ onReady:()=>{ sh.ready=true; shMsg(""); sh.tick=setInterval(shTick,100); },
+      onError:e=>shMsg("❌ Bu videoni bu yerda ko'rsatib bo'lmaydi (muallif tashqarida ko'rsatishni taqiqlagan, kod "+(e&&e.data)+"). Boshqa videoni sinang.","err") } });
+}
+function shGo(mode){ if(!sh.p||!sh.p.seekTo) return; sh.mode=mode||"loop"; sh.p.setPlaybackRate(sh.rate); sh.p.seekTo(sh.start,true); sh.p.playVideo(); }
+function shTick(){ if(!sh.p||!sh.p.getCurrentTime||sh.p.getPlayerState()!==1) return; const t=sh.p.getCurrentTime(); if(t<sh.end-0.05) return;
+  if(sh.mode==="loop"&&sh.loop){ sh.p.seekTo(sh.start,true); return; }
+  sh.p.pauseVideo();
+  if(sh.mode==="rec"){ if(sh.rec&&sh.rec.state==="recording") sh.rec.stop(); }
+  else if(sh.mode==="cmp"){ shPlayMine(); }
+  sh.mode="loop"; }
+function shSetTimes(){ $("#shS").value=shFmt(sh.start); $("#shE").value=shFmt(sh.end); }
+function shPlayMine(){ if(!sh.recBlob) return shMsg("Avval o'z ovozingizni yozing.","err"); if(sh.recAud) sh.recAud.pause(); sh.recAud=new Audio(URL.createObjectURL(sh.recBlob)); sh.recAud.play(); }
+async function shRecStart(withVideo){
+  if(!navigator.mediaDevices||!window.MediaRecorder) return shMsg("❌ Bu brauzerda ovoz yozish ishlamaydi. Chrome'da oching.","err");
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }catch(e){ return shMsg("❌ Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.","err"); }
+  const chunks=[]; const r=new MediaRecorder(st); sh.rec=r;
+  r.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  r.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); sh.recBlob=new Blob(chunks,{type:r.mimeType||"audio/webm"}); $("#shRecB").textContent="🎙 Yozish"; $("#shRecB").classList.remove("primary"); shMsg("✅ Yozildi. «Men» tugmasi bilan eshiting yoki «Taqqoslash» ni bosing.","ok"); $("#shMine").disabled=false; $("#shCmp").disabled=false; };
+  r.start(); $("#shRecB").textContent="⏹ To'xtatish"; $("#shRecB").classList.add("primary");
+  if(withVideo){ shGo("rec"); shMsg("🎙 Yozilyapti… video bilan birga gapiring (quloqchin bilan yaxshiroq)."); } else shMsg("🎙 Yozilyapti…");
+}
+function shLines(){ const el=$("#shLines"); if(!el) return; const o=sh.show;
+  if(!sh.lines.length){ el.innerHTML='<div class="muted" style="font-size:13px;padding:6px 0">Subtitr hali yo\'q. «Subtitr olish» ni bosing.</div>'; return; }
+  el.innerHTML=sh.lines.map(l=>`<div class="sh-line">${o.ko?`<div class="k ko">${esc(l.ko)}</div>`:""}${o.roman&&l.roman?`<div class="r">${esc(l.roman)}</div>`:""}${o.uz&&l.uz?`<div class="u">🇺🇿 ${esc(l.uz)}</div>`:""}${o.en&&l.en?`<div class="e">🇬🇧 ${esc(l.en)}</div>`:""}</div>`).join(""); }
+function shKey(){ return `shL|${sh.id}|${Math.round(sh.start*10)}|${Math.round(sh.end*10)}`; }
+async function shSubs(){
+  if(!sh.id) return shMsg("Avval videoni yuklang.","err");
+  const c=LS.get(shKey(),null); if(c){ sh.lines=c; shLines(); return shMsg("✅ Saqlangan subtitr ochildi.","ok"); }
+  const st=$("#shStat"); shMsg("⏳ Gemini shu 15 soniyani eshitib yozyapti…");
+  const prompt=`Listen to the spoken Korean in this YouTube video segment (only the part between the given offsets). Transcribe exactly what is said, in order, split into short natural sentences. For each give: ko (Korean in Hangul), roman (Revised Romanization as actually pronounced), uz (natural Uzbek in Latin script), en (natural English). Do not invent anything: if there is no speech, return an empty list. Return JSON only: {"lines":[{"ko":"","roman":"","uz":"","en":""}]}`;
+  try{
+    const r=await patient(()=>gemini([{fileData:{fileUri:"https://www.youtube.com/watch?v="+sh.id},videoMetadata:{startOffset:Math.floor(sh.start)+"s",endOffset:Math.ceil(sh.end)+"s"}},{text:prompt}]),st,"subtitr");
+    sh.lines=(r.lines||[]).filter(l=>l&&l.ko); LS.set(shKey(),sh.lines); shLines();
+    shMsg(sh.lines.length?"✅ Tayyor. Eslatma: bu YouTube'ning o'z subtitri emas — Gemini eshitib yozgan, xatosi bo'lishi mumkin.":"Bu qismda gap topilmadi.","ok");
+  }catch(e){ shMsg(e&&e.code==="nokey"?"Avval ⚙️ Sozlamalarda Gemini kalitini kiriting.":"❌ Subtitr olinmadi: "+esc((e&&e.message)||"xato")+". Video ochiq (public) bo'lishi kerak. Pastdagi «qo'lda joylash» yo'lini ham sinab ko'ring.","err"); }
+}
+async function shManual(){
+  const t=$("#shMan").value.trim(); if(!t) return; const st=$("#shStat"); shMsg("⏳ Tarjima qilinmoqda…");
+  const prompt=`Split this Korean text into short sentences. For each give ko, roman (Revised Romanization), uz (natural Uzbek, Latin script), en. Return JSON only: {"lines":[{"ko":"","roman":"","uz":"","en":""}]}\n\n`+t;
+  try{ const r=await patient(()=>gemini([{text:prompt}]),st,"tarjima"); sh.lines=(r.lines||[]).filter(l=>l&&l.ko); if(sh.id) LS.set(shKey(),sh.lines); shLines(); shMsg("✅ Tayyor.","ok"); }
+  catch(e){ shMsg(e&&e.code==="nokey"?"Avval ⚙️ Sozlamalarda Gemini kalitini kiriting.":"❌ "+esc((e&&e.message)||"xato"),"err"); }
+}
+function shClips(){ const el=$("#shClips"); if(!el) return; const L=LS.get("shClips",[]);
+  el.innerHTML=L.length?L.map((c,i)=>`<div class="sh-clip"><b>${esc(c.n)}</b><span class="muted" style="font-size:12px">${shFmt(c.s)}–${shFmt(c.e)}</span><button class="btn sm" data-shopen="${i}">Ochish</button><button class="btn sm" data-shdel="${i}">✕</button></div>`).join(""):'<div class="muted" style="font-size:12px">Hali saqlanmagan.</div>';
+  el.querySelectorAll("[data-shopen]").forEach(b=>b.onclick=async()=>{ const c=L[+b.dataset.shopen]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=c.s; sh.end=c.e; shSetTimes(); await shLoad(); sh.lines=LS.get(shKey(),[]); shLines(); });
+  el.querySelectorAll("[data-shdel]").forEach(b=>b.onclick=()=>{ L.splice(+b.dataset.shdel,1); LS.set("shClips",L); shClips(); }); }
+function renderShadow(){
+  if(sh.built) return; sh.built=true; const el=$("#tab-shadow");
+  el.innerHTML=`<div class="panel shbox">
+    <div class="row"><input id="shUrl" class="field" style="flex:1" placeholder="YouTube havolasi (https://youtu.be/…)"><button class="btn primary" id="shLoad">Yuklash</button></div>
+    <div id="shStat" class="status hidden" style="margin-top:8px"></div>
+    <div id="shPlayerWrap" style="margin-top:10px"><div id="shPlayer"></div></div>
+    <div class="sec-t" style="margin-top:12px">✂️ Qism (15 soniya atrofida)</div>
+    <div class="sh-t"><span>Boshi</span><input id="shS" class="field" value="0:00.0"><button class="btn sm" id="shSNow" title="Pleyerdagi hozirgi joy">📍 hozir</button><span>Oxiri</span><input id="shE" class="field" value="0:15.0"><button class="btn sm" id="shENow">📍 hozir</button></div>
+    <div class="sh-t"><button class="btn sm" data-sh="-1">◀ 1s</button><button class="btn sm" data-sh="1">1s ▶</button><span class="muted" style="font-size:12px">boshini siljitish (oxiri 15 s ga ko'chadi)</span></div>
+    <div class="seg seg3 sh-sp" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><button data-shr="0.5">🐢 Sekin</button><button data-shr="0.75">🚶 O'rta</button><button data-shr="1" class="on">🏃 Tez</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn blue" id="shPlay" style="flex:1">▶ Eshitish</button><button class="btn" id="shLoopB">🔁 Takror: yoq</button></div>
+    <div class="sec-t" style="margin-top:12px">🎙 Mening ovozim</div>
+    <div class="row"><button class="btn" id="shRecB">🎙 Yozish</button><button class="btn dark" id="shRecV">🎬 Video bilan yozish</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="shMine" disabled>▶ Men</button><button class="btn green" id="shCmp" disabled>⚖️ Taqqoslash (asl → men)</button></div>
+    <div class="muted" style="font-size:12px" style="margin-top:6px">Taqqoslash: avval asl ovoz, keyin sizniki ketma-ket eshitiladi. Yozayotganda quloqchin taqing.</div>
+  </div>
+  <div class="panel shbox">
+    <div class="row" style="justify-content:space-between"><div class="sec-t" style="margin:0">💬 Subtitr</div><button class="btn sm" id="shSubB">✨ Subtitr olish</button></div>
+    <div class="seg sh-opt" style="grid-template-columns:repeat(4,1fr);margin-top:8px"><button data-sho="ko" class="on">한 Ko</button><button data-sho="roman">Abc</button><button data-sho="uz" class="on">🇺🇿</button><button data-sho="en" class="on">🇬🇧</button></div>
+    <div id="shLines"></div>
+    <details style="margin-top:8px"><summary class="muted" style="font-size:13px">Subtitrni qo'lda joylash (koreyscha matn)</summary><textarea id="shMan" class="field" rows="3" placeholder="Koreyscha matnni shu yerga qo'ying"></textarea><button class="btn sm" id="shManB" style="margin-top:6px">Tarjima qilish</button></details>
+  </div>
+  <div class="panel shbox"><div class="row" style="justify-content:space-between"><div class="sec-t" style="margin:0">⭐ Saqlangan qismlar</div><button class="btn sm" id="shSave">+ Saqlash</button></div><div id="shClips"></div></div>`;
+  $("#shUrl").value=LS.get("shUrl","");
+  const rd=()=>{ const a=shParse($("#shS").value), b=shParse($("#shE").value); if(!isNaN(a)) sh.start=a; if(!isNaN(b)&&b>sh.start) sh.end=b; else sh.end=sh.start+15; shSetTimes(); };
+  $("#shS").onchange=rd; $("#shE").onchange=rd;
+  $("#shLoad").onclick=shLoad;
+  $("#shSNow").onclick=()=>{ if(!sh.p||!sh.p.getCurrentTime) return; sh.start=sh.p.getCurrentTime(); sh.end=sh.start+15; shSetTimes(); };
+  $("#shENow").onclick=()=>{ if(!sh.p||!sh.p.getCurrentTime) return; const t=sh.p.getCurrentTime(); if(t>sh.start+1){ sh.end=t; shSetTimes(); } };
+  el.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ const d=+b.dataset.sh; sh.start=Math.max(0,sh.start+d); sh.end=sh.start+15; shSetTimes(); });
+  el.querySelectorAll("[data-shr]").forEach(b=>b.onclick=()=>{ sh.rate=+b.dataset.shr; el.querySelectorAll("[data-shr]").forEach(x=>x.classList.toggle("on",x===b)); try{ sh.p&&sh.p.setPlaybackRate(sh.rate); }catch(e){} });
+  $("#shPlay").onclick=()=>{ rd(); shGo("loop"); };
+  $("#shLoopB").onclick=()=>{ sh.loop=!sh.loop; $("#shLoopB").textContent="🔁 Takror: "+(sh.loop?"yoq":"o'chiq"); };
+  $("#shRecB").onclick=()=>{ if(sh.rec&&sh.rec.state==="recording"){ sh.rec.stop(); if(sh.p&&sh.p.pauseVideo) sh.p.pauseVideo(); sh.mode="loop"; } else shRecStart(false); };
+  $("#shRecV").onclick=()=>{ rd(); if(!sh.id) return shMsg("Avval videoni yuklang.","err"); if(sh.rec&&sh.rec.state==="recording") return; shRecStart(true); };
+  $("#shMine").onclick=shPlayMine;
+  $("#shCmp").onclick=()=>{ rd(); if(!sh.recBlob||!sh.id) return; shGo("cmp"); };
+  $("#shSubB").onclick=()=>{ rd(); shSubs(); };
+  $("#shManB").onclick=shManual;
+  el.querySelectorAll("[data-sho]").forEach(b=>{ b.classList.toggle("on",!!sh.show[b.dataset.sho]); b.onclick=()=>{ sh.show[b.dataset.sho]=!sh.show[b.dataset.sho]; b.classList.toggle("on",sh.show[b.dataset.sho]); shLines(); }; });
+  $("#shSave").onclick=()=>{ rd(); if(!sh.id) return shMsg("Avval videoni yuklang.","err"); const L=LS.get("shClips",[]); L.unshift({id:sh.id,s:sh.start,e:sh.end,n:(sh.lines[0]&&sh.lines[0].ko)||("Video "+sh.id)}); LS.set("shClips",L.slice(0,40)); shClips(); };
+  shLines(); shClips(); if(shId($("#shUrl").value)) shMsg("Havola saqlangan. «Yuklash» ni bosing.");
+}
+
 /* ================= tabs & init ================= */
 const tabScroll={};
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   tabScroll[tab]=window.scrollY; const same=tab===b.dataset.tab;
   tab=b.dataset.tab;
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["add","review","practice","library","grammar","numbers"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
-  $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
+  ["add","review","practice","library","grammar","numbers","shadow"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+  $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="shadow" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
   foldersOpen=false; renderFolders(); renderRecBar();
   if(tab!=="grammar"){ gSession=null; gPr=null; gOpen=null; gReturn=null; gStack=[]; }
   if(tab!=="numbers"){ nl=null; numView="home"; }
   if(tab!=="practice") pr=null;
+  if(tab!=="shadow") shStop();
   renderAll();
   if(!same){ const y=tabScroll[tab]||0; requestAnimationFrame(()=>window.scrollTo(0,y)); }
 });
@@ -3733,6 +3861,7 @@ function renderAll(){
   if(tab==="library") renderLibrary();
   if(tab==="add" && addKind==="gram" && !document.activeElement.closest?.("#addGramBox")) renderGramAdd();
   if(tab==="numbers" && !nl) renderNumbers();
+  if(tab==="shadow") renderShadow();
   if(tab==="grammar" && !gSession && !gPr && !gOpen && !document.activeElement.closest?.("#tab-grammar")) renderGrammar();
   updGBadge(); renderRecBar();
 }
