@@ -3805,8 +3805,11 @@ async function shManual(){
   try{ const r=await patient(()=>gemini([{text:prompt}]),st,"tarjima"); sh.lines=(r.lines||[]).filter(l=>l&&l.ko); if(sh.id) LS.set(shKey(),sh.lines); shLines(); shMsg("✅ Tayyor.","ok"); }
   catch(e){ shMsg(e&&e.code==="nokey"?"Avval ⚙️ Sozlamalarda Gemini kalitini kiriting.":"❌ "+esc((e&&e.message)||"xato"),"err"); }
 }
+const SH_DRAMA=[
+ {id:"s9UEvNBEOZg",lv:"🎬",t:"Ninano: «친절해» — drama suhbati, 4 qism (subtitrsiz → Kor → Kor+Eng → shadowing)"},
+ {id:"vLAExdS5F_Q",lv:"🎬",t:"Ninano: «헐, 대박!» — drama suhbati, Kor+Eng subtitr bilan"}];
+const SH_SRCH=[["Playlist Global (Kor+Eng subtitrli web-dramalar)","Playlist Global Korean subtitles episode"],["Ninano Korean Shadowing (boshqa drama qismlari)","Ninano Korean Shadowing Kor Eng Sub"],["Drama sahnasi + koreyscha subtitr","K-drama scene Korean subtitles daily conversation"]];
 const SH_REC=[
- {id:"s9UEvNBEOZg",lv:"A1",t:"Ninano Korean — qisqa gaplar, Kor/Eng subtitr"},
  {id:"paToZla2CK8",lv:"A1",t:"Daily Korean with Jaerim — supermarketda (sekin)"},
  {id:"q8yzb6xh3UM",lv:"A1–A2",t:"Everyday Korean — 30 kundalik suhbat"},
  {id:"GnwIG51ah7k",lv:"A2",t:"ChoiSusu Podcast 01 — hobbilar"},
@@ -3814,9 +3817,9 @@ const SH_REC=[
  {id:"2NDS0F3bTwk",lv:"A2",t:"Storytime in Korean — kafelar haqida"},
  {id:"QuXAucajPBU",lv:"B1",t:"KJin — Koreyada fasllar (podcast)"},
  {id:"iN1N8o3Miv4",lv:"B1",t:"Immersion in Korean — ertalabki suhbat"}];
-function shRecs(){ const el=$("#shRec"); if(!el) return;
-  el.innerHTML=SH_REC.map((c,i)=>`<div class="sh-clip"><span class="tag">${c.lv}</span><b>${esc(c.t)}</b><button class="btn sm" data-shrec="${i}">Ochish</button></div>`).join("");
-  el.querySelectorAll("[data-shrec]").forEach(b=>b.onclick=async()=>{ const c=SH_REC[+b.dataset.shrec]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=0; sh.end=15; shSetTimes(); await shLoad(); window.scrollTo(0,0); shSubs(); }); }
+function shRecs(){ const el=$("#shRec"); if(!el) return; const ALL=[...SH_DRAMA,...SH_REC], row=(c,i)=>`<div class="sh-clip"><span class="tag">${c.lv}</span><b style="white-space:normal">${esc(c.t)}</b><button class="btn sm" data-shrec="${i}">Ochish</button></div>`;
+  el.innerHTML=SH_DRAMA.map((c,i)=>row(c,i)).join("")+`<div class="muted" style="font-size:12px;margin:8px 0 4px">Ko'proq drama qirqimlari (YouTube'da ochiladi — havolasini nusxalab, tepaga qo'ying):</div>`+SH_SRCH.map(x=>`<div class="sh-clip"><b style="white-space:normal">${esc(x[0])}</b><a class="btn sm" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[1])}">Qidirish</a></div>`).join("")+`<details style="margin-top:8px"><summary class="muted" style="font-size:13px">Drama emas: sekin podcast va darsliklar (${SH_REC.length})</summary>${SH_REC.map((c,i)=>row(c,i+SH_DRAMA.length)).join("")}</details>`;
+  el.querySelectorAll("[data-shrec]").forEach(b=>b.onclick=async()=>{ const c=ALL[+b.dataset.shrec]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=0; sh.end=15; shSetTimes(); await shLoad(); window.scrollTo(0,0); shSubs(); }); }
 function shClips(){ const el=$("#shClips"); if(!el) return; const L=LS.get("shClips",[]);
   el.innerHTML=L.length?L.map((c,i)=>`<div class="sh-clip"><b>${esc(c.n)}</b><span class="muted" style="font-size:12px">${shFmt(c.s)}–${shFmt(c.e)}</span><button class="btn sm" data-shopen="${i}">Ochish</button><button class="btn sm" data-shdel="${i}">✕</button></div>`).join(""):'<div class="muted" style="font-size:12px">Hali saqlanmagan.</div>';
   el.querySelectorAll("[data-shopen]").forEach(b=>b.onclick=async()=>{ const c=L[+b.dataset.shopen]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=c.s; sh.end=c.e; shSetTimes(); await shLoad(); sh.lines=LS.get(shKey(),[]); shLines(); });
@@ -3843,7 +3846,7 @@ function renderShadow(){
     <div id="shLines"></div>
     <details style="margin-top:8px"><summary class="muted" style="font-size:13px">Subtitrni qo'lda joylash (koreyscha matn)</summary><textarea id="shMan" class="field" rows="3" placeholder="Koreyscha matnni shu yerga qo'ying"></textarea><button class="btn sm" id="shManB" style="margin-top:6px">Tarjima qilish</button></details>
   </div>
-  <div class="panel shbox"><div class="sec-t">🎯 Tavsiya etilgan videolar (darslik darajasi: A1–A2)</div><div id="shRec"></div><div class="muted" style="font-size:12px;margin-top:6px">A2 dan boshlang. «Ochish» videoni yuklab, 0:00–0:15 uchun subtitrni o'zi oladi (Gemini kaliti kerak, natija saqlanadi). Boshi va oxirini istalgancha o'zgartiring. Ba'zi video ilova ichida ochilmasa, boshqasini tanlang.</div></div>
+  <div class="panel shbox"><div class="sec-t">🎬 Drama qirqimlari bilan shadowing</div><div id="shRec"></div><div class="muted" style="font-size:12px;margin-top:6px">Videodagi yozma subtitr o'z ichida bor; tepadagi «Subtitr» bo'limi esa o'zbekcha tarjimani ham beradi (Gemini kaliti kerak, natija saqlanadi). Boshi va oxirini istalgancha o'zgartiring. Ba'zi video ilova ichida ochilmasa, boshqasini tanlang.</div></div>
   <div class="panel shbox"><div class="row" style="justify-content:space-between"><div class="sec-t" style="margin:0">⭐ Saqlangan qismlar</div><button class="btn sm" id="shSave">+ Saqlash</button></div><div id="shClips"></div></div>`;
   $("#shUrl").value=LS.get("shUrl","");
   const rd=()=>{ const a=shParse($("#shS").value), b=shParse($("#shE").value); if(!isNaN(a)) sh.start=a; if(!isNaN(b)&&b>sh.start) sh.end=b; else sh.end=sh.start+15; shSetTimes(); };
