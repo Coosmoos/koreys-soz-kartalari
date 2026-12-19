@@ -3764,7 +3764,8 @@ function shTick(){ if(!sh.p||!sh.p.getCurrentTime||sh.p.getPlayerState()!==1) re
   if(sh.mode==="rec"){ if(sh.rec&&sh.rec.state==="recording") sh.rec.stop(); }
   else if(sh.mode==="cmp"){ shPlayMine(); }
   sh.mode="loop"; }
-function shSetTimes(){ $("#shS").value=shFmt(sh.start); $("#shE").value=shFmt(sh.end); }
+function shSetTimes(){ $("#shS").value=shFmt(sh.start); $("#shE").value=shFmt(sh.end); const l=$("#shLen"); if(l) l.textContent="Uzunligi: "+Math.round(sh.end-sh.start)+" soniya";
+  const k=shKey(); if(k!==sh.lk){ sh.lk=k; sh.lines=LS.get(k,[]); shLines(); } }
 function shPlayMine(){ if(!sh.recBlob) return shMsg("Avval o'z ovozingizni yozing.","err"); if(sh.recAud) sh.recAud.pause(); sh.recAud=new Audio(URL.createObjectURL(sh.recBlob)); sh.recAud.play(); }
 async function shRecStart(withVideo){
   if(!navigator.mediaDevices||!window.MediaRecorder) return shMsg("❌ Bu brauzerda ovoz yozish ishlamaydi. Chrome'da oching.","err");
@@ -3807,7 +3808,7 @@ const SH_REC=[
  {id:"iN1N8o3Miv4",lv:"B1",t:"Immersion in Korean — ertalabki suhbat"}];
 function shRecs(){ const el=$("#shRec"); if(!el) return;
   el.innerHTML=SH_REC.map((c,i)=>`<div class="sh-clip"><span class="tag">${c.lv}</span><b>${esc(c.t)}</b><button class="btn sm" data-shrec="${i}">Ochish</button></div>`).join("");
-  el.querySelectorAll("[data-shrec]").forEach(b=>b.onclick=async()=>{ const c=SH_REC[+b.dataset.shrec]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=0; sh.end=15; shSetTimes(); await shLoad(); sh.lines=LS.get(shKey(),[]); shLines(); window.scrollTo(0,0); }); }
+  el.querySelectorAll("[data-shrec]").forEach(b=>b.onclick=async()=>{ const c=SH_REC[+b.dataset.shrec]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=0; sh.end=15; shSetTimes(); await shLoad(); window.scrollTo(0,0); shSubs(); }); }
 function shClips(){ const el=$("#shClips"); if(!el) return; const L=LS.get("shClips",[]);
   el.innerHTML=L.length?L.map((c,i)=>`<div class="sh-clip"><b>${esc(c.n)}</b><span class="muted" style="font-size:12px">${shFmt(c.s)}–${shFmt(c.e)}</span><button class="btn sm" data-shopen="${i}">Ochish</button><button class="btn sm" data-shdel="${i}">✕</button></div>`).join(""):'<div class="muted" style="font-size:12px">Hali saqlanmagan.</div>';
   el.querySelectorAll("[data-shopen]").forEach(b=>b.onclick=async()=>{ const c=L[+b.dataset.shopen]; $("#shUrl").value="https://www.youtube.com/watch?v="+c.id; sh.start=c.s; sh.end=c.e; shSetTimes(); await shLoad(); sh.lines=LS.get(shKey(),[]); shLines(); });
@@ -3818,9 +3819,9 @@ function renderShadow(){
     <div class="row"><input id="shUrl" class="field" style="flex:1" placeholder="YouTube havolasi (https://youtu.be/…)"><button class="btn primary" id="shLoad">Yuklash</button></div>
     <div id="shStat" class="status hidden" style="margin-top:8px"></div>
     <div id="shPlayerWrap" style="margin-top:10px"><div id="shPlayer"></div></div>
-    <div class="sec-t" style="margin-top:12px">✂️ Qism (15 soniya atrofida)</div>
+    <div class="sec-t" style="margin-top:12px">✂️ Qism (istalgan uzunlikda)</div>
     <div class="sh-t"><span>Boshi</span><input id="shS" class="field" value="0:00.0"><button class="btn sm" id="shSNow" title="Pleyerdagi hozirgi joy">📍 hozir</button><span>Oxiri</span><input id="shE" class="field" value="0:15.0"><button class="btn sm" id="shENow">📍 hozir</button></div>
-    <div class="sh-t"><button class="btn sm" data-sh="-1">◀ 1s</button><button class="btn sm" data-sh="1">1s ▶</button><span class="muted" style="font-size:12px">boshini siljitish (oxiri 15 s ga ko'chadi)</span></div>
+    <div class="sh-t"><button class="btn sm" data-sh="-1">◀ 1s</button><button class="btn sm" data-sh="1">1s ▶</button><span style="width:8px"></span><button class="btn sm" data-she="-5">oxiri −5s</button><button class="btn sm" data-she="5">oxiri +5s</button><span id="shLen" class="muted" style="font-size:12px"></span><span class="muted" style="font-size:12px">butun qismni siljitish</span></div>
     <div class="seg seg3 sh-sp" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><button data-shr="0.5">🐢 Sekin</button><button data-shr="0.75">🚶 O'rta</button><button data-shr="1" class="on">🏃 Tez</button></div>
     <div class="row" style="margin-top:6px"><button class="btn blue" id="shPlay" style="flex:1">▶ Eshitish</button><button class="btn" id="shLoopB">🔁 Takror: yoq</button></div>
     <div class="sec-t" style="margin-top:12px">🎙 Mening ovozim</div>
@@ -3834,15 +3835,16 @@ function renderShadow(){
     <div id="shLines"></div>
     <details style="margin-top:8px"><summary class="muted" style="font-size:13px">Subtitrni qo'lda joylash (koreyscha matn)</summary><textarea id="shMan" class="field" rows="3" placeholder="Koreyscha matnni shu yerga qo'ying"></textarea><button class="btn sm" id="shManB" style="margin-top:6px">Tarjima qilish</button></details>
   </div>
-  <div class="panel shbox"><div class="sec-t">🎯 Tavsiya etilgan videolar (darslik darajasi: A1–A2)</div><div id="shRec"></div><div class="muted" style="font-size:12px;margin-top:6px">A2 dan boshlang. «Ochish» 0:00–0:15 ni oladi; boshqa joyni o'zingiz belgilang. Ba'zi video ilova ichida ochilmasa, boshqasini tanlang.</div></div>
+  <div class="panel shbox"><div class="sec-t">🎯 Tavsiya etilgan videolar (darslik darajasi: A1–A2)</div><div id="shRec"></div><div class="muted" style="font-size:12px;margin-top:6px">A2 dan boshlang. «Ochish» videoni yuklab, 0:00–0:15 uchun subtitrni o'zi oladi (Gemini kaliti kerak, natija saqlanadi). Boshi va oxirini istalgancha o'zgartiring. Ba'zi video ilova ichida ochilmasa, boshqasini tanlang.</div></div>
   <div class="panel shbox"><div class="row" style="justify-content:space-between"><div class="sec-t" style="margin:0">⭐ Saqlangan qismlar</div><button class="btn sm" id="shSave">+ Saqlash</button></div><div id="shClips"></div></div>`;
   $("#shUrl").value=LS.get("shUrl","");
   const rd=()=>{ const a=shParse($("#shS").value), b=shParse($("#shE").value); if(!isNaN(a)) sh.start=a; if(!isNaN(b)&&b>sh.start) sh.end=b; else sh.end=sh.start+15; shSetTimes(); };
   $("#shS").onchange=rd; $("#shE").onchange=rd;
   $("#shLoad").onclick=shLoad;
-  $("#shSNow").onclick=()=>{ if(!sh.p||!sh.p.getCurrentTime) return; sh.start=sh.p.getCurrentTime(); sh.end=sh.start+15; shSetTimes(); };
+  $("#shSNow").onclick=()=>{ if(!sh.p||!sh.p.getCurrentTime) return; const L=Math.max(1,sh.end-sh.start); sh.start=sh.p.getCurrentTime(); sh.end=sh.start+L; shSetTimes(); };
   $("#shENow").onclick=()=>{ if(!sh.p||!sh.p.getCurrentTime) return; const t=sh.p.getCurrentTime(); if(t>sh.start+1){ sh.end=t; shSetTimes(); } };
-  el.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ const d=+b.dataset.sh; sh.start=Math.max(0,sh.start+d); sh.end=sh.start+15; shSetTimes(); });
+  el.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ const d=Math.max(-sh.start,+b.dataset.sh); sh.start+=d; sh.end+=d; shSetTimes(); });
+  el.querySelectorAll("[data-she]").forEach(b=>b.onclick=()=>{ sh.end=Math.max(sh.start+1,sh.end+(+b.dataset.she)); shSetTimes(); });
   el.querySelectorAll("[data-shr]").forEach(b=>b.onclick=()=>{ sh.rate=+b.dataset.shr; el.querySelectorAll("[data-shr]").forEach(x=>x.classList.toggle("on",x===b)); try{ sh.p&&sh.p.setPlaybackRate(sh.rate); }catch(e){} });
   $("#shPlay").onclick=()=>{ rd(); shGo("loop"); };
   $("#shLoopB").onclick=()=>{ sh.loop=!sh.loop; $("#shLoopB").textContent="🔁 Takror: "+(sh.loop?"yoq":"o'chiq"); };
