@@ -1701,7 +1701,7 @@ async function renderSP(){
         ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi. Ko'k raqamni (masalan, 21) bossangiz, o'sha grammatika ochiladi.</p>
-      <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div><div id="stSp"></div></div>`;
+      <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div>${(()=>{ const N=+S.lesson, n=N?cards.filter(c=>+c.lesson===N).length:0; return n?`<div class="g-go-grid" style="margin-top:14px"><button class="gob" id="stRev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${n} ta so'z (kartochka)</small></button>${n>=4?`<button class="gob" id="stWp"><span>🎯</span><b>${N}-dars lug'ati: mashq</b><small>ma'nosini topish, 10 ta</small></button>`:""}</div>`:""; })()}<div id="stSp"></div></div>`;
     wireRate();
     el.querySelectorAll("[data-stgo]").forEach(b=>b.onclick=()=>{ if(!b.dataset.stgo) return; if(sp.play) sp.play.stop(); if(curAudio) curAudio.pause(); sp={mode:"story",view:"story",sid:b.dataset.stgo}; renderSP(); window.scrollTo(0,0); });
     $("#stBack").onclick=()=>{ if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
@@ -1712,6 +1712,9 @@ async function renderSP(){
     el.querySelectorAll(".st-line").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k; o[k]=!o[k]; renderSP(); });
     $("#stAll").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); sp.cur=null; renderSP(); return; }
       sp.auto=true; sp.play=speakSeq(S.lines.map(l=>l.ko), k=>{ if(!sp||sp.view!=="story") return; sp.cur=k; renderSP(); document.querySelector(".st-line.cur")?.scrollIntoView({block:"center",behavior:"smooth"}); }, ()=>{ if(sp){ sp.auto=false; sp.cur=null; renderSP(); } }, LS.get("stRepeat",false), true); };
+    { const N=+S.lesson, ws=N?cards.filter(c=>+c.lesson===N):[], tt=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
+      if($("#stRev")) $("#stRev").onclick=()=>{ if(sp&&sp.play) sp.play.stop(); tt("review"); const q=[...ws].sort(()=>Math.random()-.5).map(c=>c.id); session={queue:q,done:0,total:q.length,cur:null,flipped:false}; next(); };
+      if($("#stWp")) $("#stWp").onclick=()=>{ if(sp&&sp.play) sp.play.stop(); sp=null; tt("practice"); const list=[...ws].sort((a,b)=>((b.lapses||0)+(b.miss||0))-((a.lapses||0)+(a.miss||0))||Math.random()-.5).slice(0,LS.get("wN",10)).sort(()=>Math.random()-.5); pr={mode:"mc-ko",list,i:0,score:0,answered:false}; renderPractice(); }; }
     storyAudioUI(S);
     return;
   }
