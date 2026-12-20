@@ -616,6 +616,7 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 #shPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:20;background:#111;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #shPill.hidden{display:none}
 #shSheet .seg button{padding:8px 2px;font-size:12.5px}
+.st-line.lp{background:#eef3ff;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1553,13 +1554,37 @@ function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
 /* ===== hikoya: Gemini ovozi bir marta yuklanadi va saqlanadi ===== */
 const storyKey=S=>"story|"+(LS.get("aiVoice","Kore"))+"|"+S.id+"|"+S.lines.length;
+let stSegs=null, stLp=null, stTm=null, stS=null, stA=null;
+async function stDetect(b,n){ try{ const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(await b.arrayBuffer()); if(ac.close) ac.close();
+  const d=buf.getChannelData(0), W=Math.round(buf.sampleRate*0.02), m=Math.floor(d.length/W), r=new Float32Array(m); let mx=0;
+  for(let i=0;i<m;i++){ let q=0; for(let j=0;j<W;j++){ const v=d[i*W+j]; q+=v*v; } r[i]=Math.sqrt(q/W); if(r[i]>mx) mx=r[i]; }
+  const th=mx*0.03; let i=0; while(i<m&&r[i]<th) i++; const first=i; let last=m-1; while(last>0&&r[last]<th) last--;
+  if(n<2) return [[first*.02,(last+1)*.02]]; const gaps=[];
+  while(i<=last){ if(r[i]<th){ let j=i; while(j<=last&&r[j]<th) j++; if(j-i>=8) gaps.push({s:i,e:j,len:j-i}); i=j; } else i++; }
+  if(gaps.length<n-1) return null;
+  const cut=gaps.sort((x,y)=>y.len-x.len).slice(0,n-1).sort((x,y)=>x.s-y.s), out=[]; let st=first;
+  cut.forEach(g=>{ out.push([st*.02,g.s*.02+.05]); st=g.e; }); out.push([st*.02,(last+1)*.02]); return out; }catch(e){ return null; } }
+function stProp(S,dur){ const L=S.lines.map(l=>l.ko.length+3), T=L.reduce((x,y)=>x+y,0); let t=0; return L.map(x=>{ const a=t; t+=x/T*dur; return [a,t]; }); }
+function stMark(k){ document.querySelectorAll(".st-line").forEach(d=>d.classList.toggle("lp",+d.dataset.k===k)); document.querySelectorAll("[data-lp]").forEach(b=>b.textContent=(+b.dataset.lp===k)?"⏹":"🔁"); const ab=$("#stABi"); if(ab) ab.textContent=(stLp&&stLp.k===-1)?"🔁 "+stLp.a.toFixed(1)+"–"+stLp.b.toFixed(1)+" s":""; }
+function stStopLoop(){ stLp=null; clearInterval(stTm); stMark(-2); }
+function stStartLoop(a0,b0,k){ const a=$("#stAudio"); if(!a) return; stLp={a:a0,b:Math.min(b0,(a.duration||b0)-0.05),k}; a.currentTime=a0; a.play().catch(()=>{}); stMark(k);
+  clearInterval(stTm); stTm=setInterval(()=>{ const e=$("#stAudio"); if(!e||!stLp){ clearInterval(stTm); return; } if(!e.paused&&e.currentTime>=stLp.b-0.03) e.currentTime=stLp.a; },60); }
+function stLoopLine(k){ const a=$("#stAudio"); if(!a||!stS){ notice("Avval ✨ Gemini ovozini yuklang (yuqoridagi yashil tugma)."); return; }
+  if(stLp&&stLp.k===k){ stStopLoop(); return; }
+  const seg=(stSegs&&stSegs.length===stS.lines.length?stSegs:stProp(stS,a.duration||1))[k]; stStartLoop(seg[0],seg[1],k); }
 async function storyAudioUI(S){
+  stS=S; stSegs=null; stLp=null; clearInterval(stTm); stA=null;
   const box=$("#stAud"), btn=$("#stAi"), lab=$("#stAiL"); if(!box||!btn) return;
   const show=b=>{ const u=URL.createObjectURL(b); box.innerHTML=`<audio id="stAudio" controls src="${u}" style="width:100%;margin-top:8px"></audio>
       <div class="row" style="gap:6px;margin-top:6px"><label class="switch"><input type="checkbox" id="stLoop" ${LS.get("stLoop",false)?"checked":""}><i></i>Qayta-qayta</label>
       <a class="btn sm" download="${S.id}-hikoya.wav" href="${u}">⬇ Telefonga yuklab olish</a><button class="btn sm" id="stDel">🗑 Ovozni o'chirish</button></div>
-      <p class="muted" style="font-size:12px;margin:4px 0 0">Saqlangan — internet va limitsiz qayta eshitiladi. ⏸ bilan to'xtatib, orqasidan takrorlang.</p>`;
-    const a=$("#stAudio"); a.playbackRate=ttsRate()/.9; a.preservesPitch=true; a.loop=LS.get("stLoop",false);
+      <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="stAbA">📍 A</button><button class="btn sm" id="stAbB">📍 B</button><button class="btn sm" id="stAbX">✕</button><span id="stABi" class="muted" style="font-size:12px"></span></div>
+      <p class="muted" style="font-size:12px;margin:4px 0 0">Saqlangan — internet va limitsiz qayta eshitiladi. Gap yonidagi 🔁 — shu gapni qayta-qayta eshittiradi. So'z uchun: o'sha joyda 📍A, keyin 📍B ni bosing (A–B oralig'i takrorlanadi).</p>`;
+    stDetect(b,S.lines.length).then(r=>{ stSegs=r; });
+    const a=$("#stAudio"); $("#stAbA").onclick=()=>{ stA=a.currentTime; $("#stABi").textContent="A = "+stA.toFixed(1)+" s"; };
+    $("#stAbB").onclick=()=>{ const t=a.currentTime; if(stA==null||t<=stA+0.2){ $("#stABi").textContent="Avval A ni, keyin undan keyingi joyda B ni bosing"; return; } stStartLoop(stA,t,-1); };
+    $("#stAbX").onclick=()=>{ stA=null; stStopLoop(); };
+    a.playbackRate=ttsRate()/.9; a.preservesPitch=true; a.loop=LS.get("stLoop",false);
     $("#stLoop").onchange=e=>{ LS.set("stLoop",e.target.checked); a.loop=e.target.checked; };
     $("#stDel").onclick=async()=>{ await audDel(storyKey(S)); box.innerHTML=""; lab.textContent="✨ Gemini ovozida o'qish"; };
     lab.textContent="✨ Gemini ovozini tinglash (saqlangan)"; return a; };
@@ -1660,7 +1685,7 @@ async function renderSP(){
       <label class="switch" style="margin:8px 0"><input type="checkbox" id="stRep" ${LS.get("stRepeat",false)?"checked":""}><i></i>Telefon ovozida: har gapdan keyin takrorlash uchun pauza</label>
       ${rateBar()}
       <label class="switch" style="margin:6px 0 10px"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label>
-      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button></div>
+      <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button><button class="iconbtn" data-lp="${k}" title="Shu gapni takrorlash">🔁</button></div>
         ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi. Ko'k raqamni (masalan, 21) bossangiz, o'sha grammatika ochiladi.</p>
@@ -1670,6 +1695,7 @@ async function renderSP(){
     $("#stBack").onclick=()=>{ if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
     $("#stHide").onchange=e=>{ LS.set("spHideUz",e.target.checked); renderSP(); };
     $("#stRep").onchange=e=>LS.set("stRepeat",e.target.checked);
+    el.querySelectorAll("[data-lp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); stLoopLine(+b.dataset.lp); });
     el.querySelectorAll("[data-sl]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); speak(S.lines[+b.dataset.sl].ko, ttsRate()); });
     el.querySelectorAll(".st-line").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k; o[k]=!o[k]; renderSP(); });
     $("#stAll").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); sp.cur=null; renderSP(); return; }
