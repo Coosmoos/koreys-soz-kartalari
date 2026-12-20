@@ -617,6 +617,9 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 #shPill.hidden{display:none}
 #shSheet .seg button{padding:8px 2px;font-size:12.5px}
 .st-line.lp{background:#eef3ff;border-radius:12px}
+html,body{overflow-x:clip}
+#stAud{display:contents}
+.st-fl{position:sticky;top:6px;z-index:15;background:var(--paper,#fff);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:8px 10px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -1575,10 +1578,10 @@ function stLoopLine(k){ const a=$("#stAudio"); if(!a||!stS){ notice("Avval ✨ G
 async function storyAudioUI(S){
   stS=S; stSegs=null; stLp=null; clearInterval(stTm); stA=null;
   const box=$("#stAud"), btn=$("#stAi"), lab=$("#stAiL"); if(!box||!btn) return;
-  const show=b=>{ const u=URL.createObjectURL(b); box.innerHTML=`<audio id="stAudio" controls src="${u}" style="width:100%;margin-top:8px"></audio>
+  const show=b=>{ const u=URL.createObjectURL(b); box.innerHTML=`<div class="st-fl"><audio id="stAudio" controls src="${u}" style="width:100%"></audio>
+      <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" id="stAbA">📍 A</button><button class="btn sm" id="stAbB">📍 B</button><button class="btn sm" id="stAbX">✕</button><span id="stABi" class="muted" style="font-size:12px"></span></div></div>
       <div class="row" style="gap:6px;margin-top:6px"><label class="switch"><input type="checkbox" id="stLoop" ${LS.get("stLoop",false)?"checked":""}><i></i>Qayta-qayta</label>
       <a class="btn sm" download="${S.id}-hikoya.wav" href="${u}">⬇ Telefonga yuklab olish</a><button class="btn sm" id="stDel">🗑 Ovozni o'chirish</button></div>
-      <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="stAbA">📍 A</button><button class="btn sm" id="stAbB">📍 B</button><button class="btn sm" id="stAbX">✕</button><span id="stABi" class="muted" style="font-size:12px"></span></div>
       <p class="muted" style="font-size:12px;margin:4px 0 0">Saqlangan — internet va limitsiz qayta eshitiladi. Gap yonidagi 🔁 — shu gapni qayta-qayta eshittiradi. So'z uchun: o'sha joyda 📍A, keyin 📍B ni bosing (A–B oralig'i takrorlanadi).</p>`;
     stDetect(b,S.lines.length).then(r=>{ stSegs=r; });
     const a=$("#stAudio"); $("#stAbA").onclick=()=>{ stA=a.currentTime; $("#stABi").textContent="A = "+stA.toFixed(1)+" s"; };
