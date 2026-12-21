@@ -447,6 +447,7 @@ body.nav-l nav.tabs svg{width:26px;height:26px} body.nav-l nav.tabs i{height:36p
 .ratebar{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;background:#f5f6fa;border-radius:12px}
 .ratebar input{flex:1;accent-color:var(--accent)} .ratebar b{min-width:38px;text-align:right;font-size:13px;color:var(--accent)}
 .sp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
+.sp-num{white-space:nowrap}.sp-num input{width:58px;text-align:center;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.4);border-radius:8px;padding:4px 2px}
 .sp-ko{font-size:24px;line-height:1.5;margin:14px 0 10px;font-weight:600}
 .sp-ko mark{background:color-mix(in srgb,var(--accent) 16%,#fff);color:inherit;border-radius:6px;padding:0 3px}
 .sp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1637,19 +1638,23 @@ async function renderSP(){
       <div class="lbl">Qaysi mavzular</div><select id="spSel" class="field">${opts}</select>
       ${sp.mode==="test"?`<div class="lbl">Savollar soni</div><div class="seg" style="grid-template-columns:repeat(5,1fr)">${[10,20,30,40,50].map(n=>`<button data-n="${n}" class="${(sp.n||10)===n?"on":""}">${n}</button>`).join("")}</div>`:""}
       <div class="lbl">Ovoz tezligi</div>${rateBar()}
-      <button class="btn primary" id="spGo" style="width:100%;margin-top:14px">Boshlash</button></div>`;
-    wireBack(); wireRate(); $("#spSel").onchange=e=>sp.sel=e.target.value;
+      <button class="btn primary" id="spGo" style="width:100%;margin-top:14px">Boshlash</button>${sp.mode==="listen"?`<button class="btn" id="spZero" style="width:100%;margin-top:8px;display:none">↺ Boshidan boshlash</button>`:""}</div>`;
+    wireBack(); wireRate();
+    const mark=()=>{ if(sp.mode!=="listen") return; const at=LS.get("spPos",{})[sp.sel]||0; $("#spGo").textContent=at?`Davom etish — ${at+1}-gapdan`:"Boshlash"; $("#spZero").style.display=at?"":"none"; };
+    mark(); $("#spSel").onchange=e=>{ sp.sel=e.target.value; mark(); };
+    if(sp.mode==="listen") $("#spZero").onclick=()=>{ const m=LS.get("spPos",{}); delete m[sp.sel]; LS.set("spPos",m); $("#spGo").click(); };
     el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ sp.n=+b.dataset.n; LS.set("spN",sp.n); el.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("on",x===b)); });
     $("#spGo").onclick=()=>{ LS.set("spSel",sp.sel); const pool=spPool(sp.sel); if(!pool.length) return;
-      if(sp.mode==="listen"){ sp={...sp, view:"listen", list:pool, i:0, open:{}}; }
+      if(sp.mode==="listen"){ sp={...sp, view:"listen", list:pool, i:Math.min(LS.get("spPos",{})[sp.sel]||0, pool.length-1), open:{}}; }
       else { sp={...sp, view:"q", list:makeSPQ(pool, sp.n||10), i:0, ok:0}; }
       renderSP(); };
     return;
   }
   if(sp.view==="listen"){
     const x=sp.list[sp.i], o=sp.open, t=SPD.topics[x.t]||"";
+    { const m=LS.get("spPos",{}); m[sp.sel]=sp.i; LS.set("spPos",m); }
     el.innerHTML=`${back}<div class="panel sp-card" style="margin-top:10px">
-      <div class="sp-top"><button class="tag gtag" data-gt="${esc(x.t)}" title="Grammatika tushuntirishini ochish">${esc(x.t)} · ${esc(t)} 📖</button><span class="muted">${sp.i+1} / ${sp.list.length}</span></div>
+      <div class="sp-top"><button class="tag gtag" data-gt="${esc(x.t)}" title="Grammatika tushuntirishini ochish">${esc(x.t)} · ${esc(t)} 📖</button><span class="muted sp-num"><input type="number" id="spJump" inputmode="numeric" enterkeyhint="go" min="1" max="${sp.list.length}" value="${sp.i+1}" aria-label="Gap raqami"> / ${sp.list.length}</span></div>
       <div class="sp-ko ko">${hiKo(x)}</div>
       <div class="sp-btns"><button class="btn primary" id="spPlay">🔊 Eshitish</button><button class="btn" id="spSlow">🐢 Sekin</button><button class="btn" data-ai="${esc(x.ko)}" title="Gemini tabiiy ovozi">✨ Tabiiy</button><button class="btn" id="spAuto">${sp.auto?"⏸ To'xtatish":"▶ Ketma-ket"}</button></div>
       ${rateBar()}
@@ -1662,6 +1667,8 @@ async function renderSP(){
       <div class="nav-r"><button class="btn" id="spAll">${Object.keys(o).length?"Yopish":"Hammasini ochish"}</button><span class="sp"></span><button class="btn" id="spPrev" ${sp.i?"":"disabled"}>←</button><button class="btn primary" id="spNext">Keyingi →</button></div></div>`;
     wireBack(); wireRate();
     const go=d=>{ sp.i=Math.max(0,Math.min(sp.list.length-1,sp.i+d)); sp.open={}; renderSP(); if(LS.get("spAutoSpeak",true)) speak(sp.list[sp.i].ko, ttsRate()); };
+    const jn=$("#spJump"); jn.onfocus=()=>jn.select(); jn.onkeydown=e=>{ if(e.key==="Enter") jn.blur(); };
+    jn.onchange=()=>{ const n=parseInt(jn.value); if(!n){ jn.value=sp.i+1; return; } if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); } go(Math.max(1,Math.min(sp.list.length,n))-1-sp.i); };
     $("#spPlay").onclick=()=>speak(x.ko, ttsRate()); $("#spSlow").onclick=()=>speak(x.ko, Math.max(.4, ttsRate()*.6));
     $("#spPrev").onclick=()=>go(-1); $("#spNext").onclick=()=>{ if(sp.i<sp.list.length-1) go(1); };
     document.querySelectorAll("[data-gt]").forEach(b=>b.onclick=()=>{ const g=grams.find(z=>z.num===b.dataset.gt); if(g){ gReturn="sp"; openGram(g.id); } else notice("Bu mavzu grammatikada topilmadi"); });
@@ -3630,7 +3637,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="19-62-v17";
+const SEED_ID="19-62-v18";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
