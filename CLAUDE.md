@@ -45,3 +45,4 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Test variantlari: `farGrams` (o'xshash mavzular chalg'ituvchi bo'lmaydi), so'z mashqida `uzSet` bo'yicha ma'nosi ustma-ust tushganlar chiqarib tashlanadi. Mashq turlari: mc-ko, mc-uz, mc-ls (eshitib), hard, type.
 - Tezkor tugmalar (`quickHTML/quickWire`: Hikoyalar, So'zlar mavzu/dars) Takror va Mashq tepasida; `spFrom` — hikoyalardan qaytish joyi.
 - So'z yasovchi qo'shimchalar (-장, -원, -하다, 불- …): `AFX` konstantasi (index.html) → papka id `S:<id>`, so'zlar ko bo'yicha yig'iladi (mavjud kartalar ham); yangi so'zlar seed'da papka `t-yasama`, qo'shimcha kartasi id `w-sfx-<id>`. Lug'at guruhi LS libGroup="affix".
+- Hikoyalar: har darsga ikkita — `L<n>` (oddiy) va `L<n>b` (`lvl:2`, murakkabroq, 9 gap); `stories[]` da yonma-yon turadi.

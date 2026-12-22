@@ -502,6 +502,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer;min-width:0}
 .quick button:active{transform:scale(.97)}
 .quick i{font-style:normal;font-size:22px;line-height:1.2}.quick b{font-size:13.5px}.quick small{font-size:11.5px;color:var(--muted)}
+.lvl2{font-style:normal;font-weight:700;color:#b45309}
 /* bugungi reja */
 .plan{padding:16px}
 .plan h3{margin:0;font-size:17px}
@@ -1804,8 +1805,8 @@ async function renderSP(){
   }
   if(sp.view==="stories"){
     const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}];
-    el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📖 Hikoyalar</h3><p class="muted" style="margin:0 0 10px">Har dars uchun o'sha darsning grammatikasi va so'zlari bilan yozilgan hikoya. ✨ belgisi — Gemini ovozi saqlangan.</p>
-      <div class="st-pick">${list.map(S=>`<button class="st-it" data-st="${S.id}"><span class="st-n">${S.lesson?S.lesson:"★"}</span><span><b class="ko">${esc(S.title)}</b><small>${esc(S.uz)} · ${S.lines.length} gap</small></span><i data-saved="${S.id}"></i></button>`).join("")}</div></div>`;
+    el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📖 Hikoyalar</h3><p class="muted" style="margin:0 0 10px">Har darsga ikkitadan hikoya: biri oddiy, ikkinchisi biroz murakkabroq. ✨ belgisi — Gemini ovozi saqlangan.</p>
+      <div class="st-pick">${list.map(S=>`<button class="st-it" data-st="${S.id}"><span class="st-n">${S.lesson?S.lesson:"★"}</span><span><b class="ko">${esc(S.title)}</b><small>${esc(S.uz)} · ${S.lines.length} gap${S.lvl===2?` · <em class="lvl2">murakkabroq</em>`:""}</small></span><i data-saved="${S.id}"></i></button>`).join("")}</div></div>`;
     wireBack();
     el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ sp={mode:"story",view:"story",sid:b.dataset.st}; renderSP(); window.scrollTo(0,0); });
     list.forEach(S=>audGet(storyKey(S)).then(a=>{ const t=el.querySelector(`[data-saved="${S.id}"]`); if(a&&t) t.textContent="✨"; }));
