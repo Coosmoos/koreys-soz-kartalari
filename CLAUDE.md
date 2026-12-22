@@ -43,3 +43,4 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - 18.1–18.8 "Asoslar" (은/는·이/가, fe'l+는/ㄴ/ㄹ+ot, 못, -지만/-는데, -(으)면서, 보다, 만/밖에/도/마다, -(으)세요). Har mavzuda (39, 40 dan tashqari) 🎬 Hayotiy vaziyat, ➕ izoh va mistakes bor.
 - Bosh sahifa — Takror: "Bugungi reja" (`planItems/planHTML/planWire`), kunlik yangi so'z me'yori LS newN/newDay (`newLeft`), yangi so'z tanishuvi (`introDone`), `twins` (bir xil so'z birga), undo, erkin ko'rishda oraliq uzaymaydi. Orqaga → Takror, u yerda chiqish so'raladi.
 - Test variantlari: `farGrams` (o'xshash mavzular chalg'ituvchi bo'lmaydi), so'z mashqida `uzSet` bo'yicha ma'nosi ustma-ust tushganlar chiqarib tashlanadi. Mashq turlari: mc-ko, mc-uz, mc-ls (eshitib), hard, type.
+- Tezkor tugmalar (`quickHTML/quickWire`: Hikoyalar, So'zlar mavzu/dars) Takror va Mashq tepasida; `spFrom` — hikoyalardan qaytish joyi.

@@ -497,6 +497,10 @@ html,body{overflow-x:hidden;max-width:100%}
 }
 .notice{position:relative;padding-right:40px}
 .notice .n-x{position:absolute;top:3px;right:4px;width:34px;height:34px;border:0;background:none;color:inherit;font-size:14px;cursor:pointer}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer;min-width:0}
+.quick button:active{transform:scale(.97)}
+.quick i{font-style:normal;font-size:22px;line-height:1.2}.quick b{font-size:13.5px}.quick small{font-size:11.5px;color:var(--muted)}
 /* bugungi reja */
 .plan{padding:16px}
 .plan h3{margin:0;font-size:17px}
@@ -1520,6 +1524,13 @@ function introDone(c, known){
   if(known){ rate(c,3); return; }
   session.queue.splice(Math.min(4,session.queue.length),0,c.id); next(); renderFolders();
 }
+/* ---- bir bosishda: hikoyalar, so'zlar (mavzu / dars) ---- */
+let spFrom=null;
+function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzu bo'yicha</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>dars bo'yicha</small></button></div>`; }
+function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab;
+  if(k==="story"){ if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); spFrom=from==="practice"?null:from; sp={mode:"story",view:"stories"}; renderSP(); }
+  else { LS.set("libGroup",k); libFolder=null; $("#search").value=""; if(tab!=="library") $(`nav.tabs button[data-tab=library]`).click(); }
+  requestAnimationFrame(()=>window.scrollTo(0,0)); }); }
 /* ---- bugungi reja ---- */
 function planGram(){
   const L=[...grams].filter(g=>!/^(39|40)\./.test(g.num||"")).sort((a,b)=>gNumKey(a)-gNumKey(b)); if(!L.length) return null;
@@ -1576,8 +1587,8 @@ function renderReview(){
   if(!session){
     const due=dueCards(), it=planItems()[0], nw=due.filter(isNew).length;
     const up=cards.filter(inFolder).filter(c=>(c.due||0)>Date.now()).sort((a,b)=>a.due-b.due)[0];
-    el.innerHTML = planHTML() + (it.done?`<div class="panel" style="margin-top:12px;text-align:center"><p class="muted" style="margin:0 0 10px">${up?`Keyingi takror: «${esc(up.ko)}», ${fmtIn(up.due-Date.now())}dan keyin.`:"Hozircha takror yo'q."}</p><div class="row" style="justify-content:center">${nw?`<button class="btn sm primary" id="moreBtn">Yana 10 ta yangi so'z</button>`:""}<button class="btn sm" id="cramBtn">Hammasini erkin ko'rib chiqish</button></div></div>`:"");
-    planWire(el);
+    el.innerHTML = quickHTML() + planHTML() + (it.done?`<div class="panel" style="margin-top:12px;text-align:center"><p class="muted" style="margin:0 0 10px">${up?`Keyingi takror: «${esc(up.ko)}», ${fmtIn(up.due-Date.now())}dan keyin.`:"Hozircha takror yo'q."}</p><div class="row" style="justify-content:center">${nw?`<button class="btn sm primary" id="moreBtn">Yana 10 ta yangi so'z</button>`:""}<button class="btn sm" id="cramBtn">Hammasini erkin ko'rib chiqish</button></div></div>`:"");
+    quickWire(el); planWire(el);
     const mb=$("#moreBtn"); if(mb) mb.onclick=()=>startSession(false,10);
     const cb=$("#cramBtn"); if(cb) cb.onclick=()=>startSession(true);
     wStatsMount(el, renderReview);
@@ -1732,8 +1743,8 @@ function hiKo(x){ let h=esc(x.ko); for(const b of x.b||[]) h=h.replace(esc(b), `
 async function renderSP(){
   const el=$("#tab-practice"); $("#folders").classList.add("hidden");
   if(!SPD){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Gaplar yuklanmoqda…</div>`; try{ await loadSP(); }catch(e){ el.innerHTML=`<div class="panel">Gaplarni yuklab bo'lmadi. Internetni tekshiring.</div>`; return; } }
-  const back=`<button class="btn sm" id="spBack">← Mashqlar</button>`;
-  const wireBack=()=>{ const b=$("#spBack"); if(b) b.onclick=()=>{ if(sp.play) sp.play.stop(); sp=null; $("#folders").classList.remove("hidden"); renderPractice(); }; };
+  const back=`<button class="btn sm" id="spBack">← ${spFrom?"Bosh sahifa":"Mashqlar"}</button>`;
+  const wireBack=()=>{ const b=$("#spBack"); if(b) b.onclick=()=>{ if(sp.play) sp.play.stop(); sp=null; const f=spFrom; if(f){ $(`nav.tabs button[data-tab=${f}]`).click(); window.scrollTo(0,0); return; } $("#folders").classList.remove("hidden"); renderPractice(); }; };
   if(sp.view==="setup"){
     const opts=spGroups().map(([v,l])=>`<option value="${v}" ${sp.sel===v?"selected":""}>${l}</option>`).join("")+`<optgroup label="Bitta mavzu">${Object.entries(SPD.topics).map(([k,t])=>`<option value="${k}" ${sp.sel===k?"selected":""}>${esc(k)} ${esc(t)}</option>`).join("")}</optgroup>`;
     el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">${sp.mode==="listen"?"🎧 Tinglab o'qish":"🧩 Gap testi"}</h3>
@@ -1885,7 +1896,7 @@ function renderPractice(){
   if(sp){ renderSP(); return; }
   if(!pr){
     const hard=pool.length>=4?uniqKo(pool.filter(c=>(c.lapses||0)+(c.miss||0)>=2)):[];
-    el.innerHTML=`<div class="panel">
+    el.innerHTML=quickHTML()+`<div class="panel">
       <h3 style="margin:0 0 4px">Mashqlar</h3><p class="muted" style="margin:0 0 10px">Xato javob berilgan so'zlar darhol takrorlashga qo'shiladi.</p><div class="lbl">Savollar soni</div>${nChips("wN","wN",10)}<div style="height:12px"></div>
       ${pool.length<4?`<div class="notice">Mashq uchun papkada kamida 4 ta so'z kerak (hozir ${pool.length} ta).</div>`:""}
       <div class="mode-pick">
@@ -1908,7 +1919,7 @@ function renderPractice(){
       const list=shuffle(uniqKo([...(m==="hard"?hard:pool)].sort((a,b)=>w.get(b.id)-w.get(a.id))).slice(0,LS.get("wN",10)));
       pr={mode:m==="hard"?"mc-uz":m,list,i:0,score:0,answered:false,bad:[]}; renderPractice(); if(pr.mode==="mc-ls") speak(pr.list[0].ko);
     });
-    nWire(el,"wN","wN");
+    quickWire(el); nWire(el,"wN","wN");
     wStatsMount(el, renderPractice);
     return;
   }
@@ -4102,7 +4113,7 @@ function renderShadow(){
 const tabScroll={};
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   tabScroll[tab]=window.scrollY; const same=tab===b.dataset.tab;
-  tab=b.dataset.tab;
+  tab=b.dataset.tab; if(!same) spFrom=null;
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
   ["add","review","practice","library","grammar","numbers","shadow"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="shadow" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
