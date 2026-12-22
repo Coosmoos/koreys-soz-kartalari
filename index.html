@@ -497,7 +497,8 @@ html,body{overflow-x:hidden;max-width:100%}
 }
 .notice{position:relative;padding-right:40px}
 .notice .n-x{position:absolute;top:3px;right:4px;width:34px;height:34px;border:0;background:none;color:inherit;font-size:14px;cursor:pointer}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.afx{display:flex;align-items:center;gap:12px;background:#eaedfd;border-radius:14px;padding:11px 14px;margin-top:10px;font-size:13.5px;line-height:1.45}.afx b{flex:none;font-size:21px;color:var(--accent)}.afx small{font-size:13px;color:var(--muted);font-weight:500}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer;min-width:0}
 .quick button:active{transform:scale(.97)}
 .quick i{font-style:normal;font-size:22px;line-height:1.2}.quick b{font-size:13.5px}.quick small{font-size:11.5px;color:var(--muted)}
@@ -823,10 +824,16 @@ function fmtIn(ms){
 function isNew(c){ return !c.reps && !c.last; }
 function dueLabel(c){ const diff=(c.due||0)-Date.now(); if(isNew(c)) return "yangi"; if(diff<=0) return "takrorlash vaqti"; return fmtIn(diff)+"dan keyin"; }
 function folderName(id){ return (folders.find(f=>f.id===id)||{}).name || "—"; }
-function fMatch(c,id){ return id==="all" || (String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
+/* so'z yasovchi qo'shimchalar: "S:<id>" papkasi so'zlarni ko bo'yicha yig'adi (mavjud kartalar ham kiradi) */
+const AFX=[{"id":"jang","s":"-장","uz":"joy, maydon","h":"場","e":"🏟️","n":"Biror ish qilinadigan keng joy.","w":["주차장","시장","운동장","광장","버스 정류장","수영장","공장","경기장","결혼식장","스키장"]},{"id":"won1","s":"-원","uz":"muassasa","h":"院","e":"🏥","n":"Davolash, o'qitish kabi xizmat ko'rsatadigan muassasa.","w":["병원","학원","대학원","한의원"]},{"id":"sil","s":"-실","uz":"xona","h":"室","e":"🚪","n":"Bino ichidagi maxsus xona.","w":["교실","경비실","미용실","화장실","사무실","휴게실","회의실","연구실","세탁실"]},{"id":"gwan","s":"-관","uz":"maxsus bino","h":"館","e":"🏛️","n":"Odamlar uchun ochiq, maxsus vazifali bino.","w":["도서관","영화관","박물관","미술관","체육관","대사관"]},{"id":"jeom","s":"-점","uz":"do'kon, savdo nuqtasi","h":"店","e":"🏬","n":"Savdo yoki xizmat nuqtasi.","w":["서점","백화점","편의점","음식점","할인점","전문점"]},{"id":"jip","s":"-집","uz":"uy, oshxona yoki do'kon","h":"","e":"🏠","n":"Asl koreyscha so'z: «uy», ovqat nomidan keyin esa «...xona».","w":["신혼집","빵집","꽃집","고깃집","술집","맛집"]},{"id":"won2","s":"-원","uz":"xodim, a'zo","h":"員","e":"🧑‍💼","n":"Biror tashkilotda ishlaydigan yoki unga a'zo odam.","w":["회사원","은행원","공무원","승무원","영업사원","직원","회원","연구원","종업원"]},{"id":"sa","s":"-사","uz":"kasb egasi (malakali)","h":"師·士","e":"👩‍⚕️","n":"Maxsus bilim yoki guvohnoma talab qiladigan kasb.","w":["의사","간호사","약사","변호사","요리사","미용사","이발사","통역사","재단사","교사","회계사","사진사"]},{"id":"ga","s":"-가","uz":"soha ustasi, ijodkor","h":"家","e":"🎨","n":"Biror soha bilan mustaqil shug'ullanadigan usta.","w":["작가","화가","건축가","번역가","음악가","사업가","전문가","정치가"]},{"id":"ja","s":"-자","uz":"...uvchi, shaxs","h":"者","e":"👤","n":"Shu ishni qiladigan yoki shu holatdagi odam.","w":["기술자","담당자","배우자","기자","소비자","참가자","합격자","노동자","운전자"]},{"id":"saeng","s":"-생","uz":"o'quvchi, talaba","h":"生","e":"🎒","n":"O'qiydigan odam; yil bilan esa «tug'ilgan».","w":["학생","고등학생","대학생","유학생","대학원생","신입생","졸업생"]},{"id":"in","s":"-인","uz":"odam, millat","h":"人","e":"🧍","n":"Davlat nomidan keyin millat; boshqa so'zlarda «...li odam».","w":["군인","시인","상인","본인","한국인","외국인","노인","직장인","연예인"]},{"id":"jang2","s":"-장","uz":"boshliq, rahbar","h":"長","e":"👨‍💼","n":"Guruh yoki tashkilotni boshqaradigan odam. Murojaatda 님 qo'shiladi: 사장님.","w":["사장","부장","과장","팀장","교장","반장"]},{"id":"nim","s":"-님","uz":"hurmat qo'shimchasi","h":"","e":"🙏","n":"Lavozim yoki qarindoshlik so'zini hurmat shakliga o'tkazadi.","w":["선생님","교수님","손님","부모님","고객님"]},{"id":"bi","s":"-비","uz":"xarajat, to'lov","h":"費","e":"💸","n":"Biror ish uchun ketadigan pul.","w":["차비","참가비","교통비","생활비","학비","식비","배송비"]},{"id":"ryo","s":"-료","uz":"xizmat haqi","h":"料","e":"🧾","n":"Foydalanganlik uchun to'lanadigan haq. Ba'zi so'zlarda «modda»: 재료, 음료.","w":["입장료","수수료","통화료","무료"]},{"id":"geum","s":"-금","uz":"pul (summa)","h":"金","e":"💰","n":"Ma'lum maqsaddagi pul summasi.","w":["상금","장학금","현금","세금","등록금","보증금"]},{"id":"pum","s":"-품","uz":"buyum, mahsulot","h":"品","e":"📦","n":"Tovar yoki buyum turi.","w":["상품","화장품","식품","기념품","작품","일회용품"]},{"id":"yong","s":"-용","uz":"...uchun mo'ljallangan","h":"用","e":"🏷️","n":"Kim yoki nima uchun ekanini bildiradi.","w":["여성용","남성용","어린이용","일회용"]},{"id":"gi","s":"-기","uz":"mashina, qurilma","h":"機","e":"⚙️","n":"Elektr yoki mexanik qurilma. Fe'ldan ot yasaydigan -기 (56.1) boshqa.","w":["비행기","세탁기","청소기","선풍기","자판기","복사기"]},{"id":"jeung","s":"-증","uz":"guvohnoma","h":"證","e":"🪪","n":"Kimligi yoki huquqni tasdiqlaydigan hujjat.","w":["외국인등록증","학생증","신분증","운전면허증","영수증"]},{"id":"gwon","s":"-권","uz":"chipta, qog'oz (huquq)","h":"券","e":"🎫","n":"Foydalanish huquqini beradigan qog'oz. 여권 (pasport) dagi 권 ham shu.","w":["탑승권","입장권","상품권","승차권"]},{"id":"eo","s":"-어","uz":"til","h":"語","e":"🗣️","n":"Davlat nomidan keyin til nomini yasaydi.","w":["독일어","스페인어","아랍어","한국어","영어","중국어","일본어","러시아어","외국어"]},{"id":"hak","s":"-학","uz":"fan, ilm","h":"學","e":"📚","n":"Ilmiy soha nomini yasaydi.","w":["철학","수학","과학","경제학","공학","문학","사회학"]},{"id":"jeok","s":"-적","uz":"...iy, ...viy (sifat)","h":"的","e":"🧩","n":"Otdan sifat yasaydi: ot oldidan -적인, fe'l oldidan -적으로.","w":["개인적","사회적","경제적","적극적","전통적","세계적"]},{"id":"seong","s":"-성","uz":"...lik (xususiyat)","h":"性","e":"🔎","n":"Biror narsaning xususiyatini bildiradi.","w":["가능성","중요성","안전성","필요성"]},{"id":"hwa","s":"-화","uz":"...lashish, ...lashtirish","h":"化","e":"🔄","n":"O'zgarish jarayoni. Ko'pincha -화하다 / -화되다 bilan keladi.","w":["변화","도시화","자동화","세계화","정보화"]},{"id":"ryeok","s":"-력","uz":"kuch, qobiliyat","h":"力","e":"💪","n":"Kuch yoki qobiliyatni bildiradi.","w":["능력","노력","기억력","체력","매력"]},{"id":"i","s":"-이","uz":"sifatdan ot: ...lik","h":"","e":"📏","n":"Asl koreyscha qo'shimcha: sifat yoki fe'l negizidan ot yasaydi.","w":["높이","길이","넓이","깊이","놀이","먹이"]},{"id":"gae","s":"-개 / -게","uz":"asbob, buyum","h":"","e":"🔧","n":"Asl koreyscha: fe'ldan shu ishni bajaradigan buyum nomini yasaydi.","w":["지우개","베개","덮개","집게"]},{"id":"hada","s":"-하다","uz":"...qilmoq","h":"","e":"⚡","n":"Eng ko'p so'z yasaydigan qo'shimcha: otga qo'shilib fe'l yoki sifat yasaydi.","w":["제공하다","청혼하다","고백하다","준비하다","설명하다","연습하다","시작하다","결정하다","예약하다"]},{"id":"doeda","s":"-되다","uz":"...bo'lmoq, ...ilmoq","h":"","e":"🔁","n":"-하다 ning o'zi bajariladigan (majhul) jufti: 시작하다 → 시작되다.","w":["시작되다","걱정되다","취소되다","포함되다","사용되다"]},{"id":"bul","s":"불- / 부-","uz":"no-, -siz (inkor)","h":"不","e":"🚫","n":"So'z boshiga qo'shilib teskari ma'no beradi. ㄷ, ㅈ oldida 부-.","w":["불편하다","불가능하다","불안하다","불만","부족하다"]},{"id":"mu","s":"무-","uz":"...siz (yo'qlik)","h":"無","e":"0️⃣","n":"So'z boshida «yo'q» ma'nosini beradi.","w":["무료","무관심","무책임하다","무사히","무조건"]},{"id":"sin","s":"신-","uz":"yangi","h":"新","e":"🆕","n":"So'z boshida «yangi» ma'nosini beradi.","w":["신입생","신제품","신도시","신인","신입 사원"]}];
+const AFXM=new Map(AFX.map(a=>["S:"+a.id,{...a, set:new Set(a.w.map(k=>k.replace(/\s/g,"")))}]));
+const affixFolders=()=>AFX.map(a=>({id:"S:"+a.id, name:a.s+" · "+a.uz, emoji:a.e}));
+const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["affix","🧩 Qo'shimcha"]];
+function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
+  return id==="all" || (String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
 function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=62))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
-function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : null); }
+function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
 function inFolder(c){ return fMatch(c,curFolder); }
 function dueCards(){ const now=Date.now(); return cards.filter(c=>inFolder(c)&&(c.due||0)<=now); }
 function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -1434,7 +1441,8 @@ function renderFolders(){
   const cd=dueN(curFolder);
   let h = `<button class="fpick" id="fPick" ${fcol(curFolder)?`style="--fc:${fcol(curFolder)}"`:""}><span class="fe">${curFolder==="all"?"🗂":fEmoji(curF)}</span><span class="ft"><small>Papka</small><b>${esc(curF.name)}</b></span><span class="fm">${cnt(curFolder)} so'z${cd?` · <em>${cd} takror</em>`:""}</span><span class="fa">${foldersOpen?"▴":"▾"}</span></button>`;
   if(foldersOpen){ h += `<div class="flist">` + fc("all","🗂","Hammasi");
-    if(LS.get("libGroup","theme")==="lesson") for(const f of lessonFolders()) h += fc(f.id, f.emoji, f.name);
+    if(LS.get("libGroup","theme")==="affix") for(const f of affixFolders()) h += fc(f.id, f.emoji, f.name);
+    else if(LS.get("libGroup","theme")==="lesson") for(const f of lessonFolders()) h += fc(f.id, f.emoji, f.name);
     else for(const f of folders) if(cnt(f.id) || !String(f.id).startsWith("t-")) h += fc(f.id, fEmoji(f), f.name);
     h += `<div class="flist-act">`; }
   h += addingFolder ? `<span class="chip add"><input id="newFolder" placeholder="Papka nomi" maxlength="40"><button class="btn sm" id="okFolder">OK</button></span>`
@@ -1505,7 +1513,7 @@ function startSession(cram, extra){
   else {
     const due = dueCards().sort((a,b)=>(a.due||0)-(b.due||0));
     // yangi so'zlar: avval o'zingiz qo'shganlar, keyin darslar tartibida, keyin TOPIK ro'yxati
-    const rank=c=>c.topik?1000+c.topik:(c.lesson?+c.lesson:0);
+    const rank=c=>c.folder==="t-yasama"?900:c.topik?1000+c.topik:(c.lesson?+c.lesson:0);
     const old=uniqKo(due.filter(c=>!isNew(c))), ok=new Set(old.map(koKey));
     const nw=uniqKo(due.filter(isNew).sort((a,b)=>rank(a)-rank(b))).filter(c=>!ok.has(koKey(c)));
     q = [...old, ...nw.slice(0, newLeft()+(extra||0))].map(c=>c.id);
@@ -1526,7 +1534,7 @@ function introDone(c, known){
 }
 /* ---- bir bosishda: hikoyalar, so'zlar (mavzu / dars) ---- */
 let spFrom=null;
-function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzu bo'yicha</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>dars bo'yicha</small></button></div>`; }
+function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzular</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>darslar</small></button><button data-qk="affix"><i>🧩</i><b>So'zlar</b><small>qo'shimchalar</small></button></div>`; }
 function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab;
   if(k==="story"){ if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); spFrom=from==="practice"?null:from; sp={mode:"story",view:"stories"}; renderSP(); }
   else { LS.set("libGroup",k); libFolder=null; $("#search").value=""; if(tab!=="library") $(`nav.tabs button[data-tab=library]`).click(); }
@@ -2014,11 +2022,11 @@ function renderLibrary(){
     // papkalar ko'rinishi
     const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-"));
     const lg=LS.get("libGroup","theme");
-    head.innerHTML = `<div class="lv-seg"><button data-lg="theme" class="${lg==="theme"?"on":""}">🗂 Mavzular bo'yicha</button><button data-lg="lesson" class="${lg==="lesson"?"on":""}">📘 Darslar (19–62)</button></div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
+    head.innerHTML = `<div class="lv-seg">${LGS.map(([v,l])=>`<button data-lg="${v}" class="${lg===v?"on":""}">${l}</button>`).join("")}</div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
     head.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ LS.set("libGroup",b.dataset.lg); renderLibrary(); renderFolders(); });
     const sb=$("#sortBtn"); if(sb) sb.onclick=sortByTheme;
     grid.className="fgrid";
-    const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...(lg==="lesson" ? lessonFolders() : used.filter(f=>folderStats(f.id).n))];
+    const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...(lg==="affix" ? affixFolders() : lg==="lesson" ? lessonFolders() : used.filter(f=>folderStats(f.id).n))];
     grid.innerHTML=tiles.map(f=>{ const s=folderStats(f.id), pct=s.n?Math.round(s.mature/s.n*100):0;
       return `<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
       || `<div class="muted" style="padding:20px">Hali so'z yo'q.</div>`;
@@ -2028,11 +2036,13 @@ function renderLibrary(){
   grid.className="grid";
   const f = libFolder==="all" ? {name:"Hamma so'zlar",emoji:"📚"} : fObj(libFolder);
   const list=cards.filter(c=>q ? [c.ko,c.uz,c.en,c.roman].join(" ").toLowerCase().includes(q) : fMatch(c,libFolder))
-    .sort((a,b)=>((a.lesson||99)-(b.lesson||99)) || ((b.created||0)-(a.created||0)));
+    .sort((a,b)=>((String(b.id).startsWith("w-sfx-")-String(a.id).startsWith("w-sfx-"))*AFXM.has(libFolder)) || ((a.lesson||99)-(b.lesson||99)) || ((b.created||0)-(a.created||0)));
   const s = libFolder && !q ? folderStats(libFolder) : null;
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
     <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z · ${s.mature} tasi o'zlashtirilgan</div></div></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary" id="libRev">🔁 Takrorlash${s.due+Math.min(s.nw,newLeft())?` (${s.due+Math.min(s.nw,newLeft())})`:""}</button><button class="btn sm" id="libPr">🎯 Mashq</button></div>`;
+  const af=!q&&AFXM.get(libFolder);
+  if(af) head.insertAdjacentHTML("beforeend",`<div class="afx"><b class="ko">${esc(af.s)}${af.h?` <small>${esc(af.h)}</small>`:""}</b><span>${esc(af.n)}</span></div>`);
   const lv=LS.get("libView","all");
   head.insertAdjacentHTML("beforeend",`<div class="lv-seg">${[["all","Hammasi"],["ko","한국어"],["uz","O'zbek"],["en","English"]].map(([v,l])=>`<button data-lv="${v}" class="${lv===v?"on":""}">${l}</button>`).join("")}</div>`);
   head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
@@ -2047,9 +2057,9 @@ function renderLibrary(){
     return `<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${dueLabel(c)}</div></button>`;
   }).join("");
   grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCard(b.dataset.c));
-  if(!q && String(libFolder).startsWith("L:")){
-    const L=lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
-    const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi dars</small><b>📘 ${pv.name}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi dars →</small><b>📘 ${nx.name}</b></button>`:"<span></span>"}</div>`;
+  if(!q && (af || String(libFolder).startsWith("L:"))){
+    const L=af?affixFolders():lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
+    const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi${af?"":" dars"}</small><b>${pv.emoji} ${esc(pv.name)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi${af?"":" dars"} →</small><b>${nx.emoji} ${esc(nx.name)}</b></button>`:"<span></span>"}</div>`;
     head.insertAdjacentHTML("beforeend",nav("top")); grid.insertAdjacentHTML("beforeend",nav("bot"));
     document.querySelectorAll("[data-lnav]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lnav; renderLibrary(); window.scrollTo(0,0); });
   }
@@ -3767,7 +3777,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-62-v20";
+const SEED_ID="18-62-v21";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
