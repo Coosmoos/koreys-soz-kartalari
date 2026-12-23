@@ -1780,7 +1780,7 @@ document.addEventListener("keydown", e=>{
   const inp=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName), vis=q=>[...document.querySelectorAll(q)].find(x=>x.offsetParent!==null&&!x.disabled);
   if(e.key==="Escape"){ if(inp){ document.activeElement.blur(); return; } if(cfmOpen||$("#modal").classList.contains("on")||foldersOpen||tab!=="review"||session){ e.preventDefault(); appBack(); } return; }
   if(inp) return;
-  if(e.key==="/"){ e.preventDefault(); if(tab!=="grammar"||gOpen||gPr||gSession){ if(tab!=="library") $("nav.tabs button[data-tab=library]").click(); $("#search").focus(); } else $("#gSearchIn")?.focus(); return; }
+  if(e.key==="/"){ e.preventDefault(); if(tab!=="grammar"||gOpen||gPr||gSession){ if(tab!=="library") $("nav.tabs button[data-tab=library]").click(); $("#search").focus(); } else { if(!$("#gSearchIn")){ LS.set("gPart","ib"); renderGrammar(); } $("#gSearchIn")?.focus(); } return; }
   if($("#modal").classList.contains("on")||cfmOpen) return;
   if(/^[1-6]$/.test(e.key)){ const o=[...document.querySelectorAll("section:not(.hidden) .optsq button")].filter(x=>x.offsetParent!==null), b=o[+e.key-1]; if(b&&!b.disabled) b.click(); return; }
   if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement.offsetParent||document.activeElement.closest(".optsq,.flip,[data-plan]"))){ const b=vis("#spN,#inOk,#nextQ,#spNext"); if(b){ e.preventDefault(); b.click(); } }
