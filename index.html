@@ -756,6 +756,12 @@ html,body{overflow-x:clip}
 .set-g>summary::after{content:"›";color:var(--muted);font-size:22px;line-height:1;transition:transform .15s}.set-g[open]>summary::after{transform:rotate(90deg)}
 .set-b{padding:2px 14px 16px}.set-b>.lbl:first-child{margin-top:4px}.set-b h5{margin:16px 0 8px;font-size:13.5px;padding-top:14px;border-top:1px solid var(--line)}
 @media (min-width:1024px){.gp-tab{flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:12px;padding:14px 18px}.gp-tab i{margin:0;font-size:26px;grid-row:span 2}.gp-tab span{flex:1}.gp-tab b{font-size:16px}.gp-tab em{position:static}.gp-lv{max-width:560px}}
+.tk-r{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.tk-r>i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--accent) 13%,var(--paper));color:var(--accent)}.tk-r.ok>i{background:var(--green);color:var(--paper)}
+.tk-r span{flex:1;min-width:0}.tk-r span b{display:block;font-size:14.5px}.tk-r small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}.tk-r u{display:block;height:5px;margin-top:6px;border-radius:5px;background:var(--line);overflow:hidden}.tk-r u em{display:block;height:100%;border-radius:5px;background:var(--accent)}.tk-r.ok u em{background:var(--green)}
+.tk-r strong{flex:none;font-size:13.5px;min-width:44px;text-align:right}
+.tk-seg{margin:10px 0 4px}.tk-seg button{font-size:13px;padding:10px 4px}
+.g-row.rd .g-num::after{content:" ✓";color:var(--green)}
 /* ===== tungi rejim ===== */
 html[data-theme=dark]{color-scheme:dark;--bg:#11131a;--paper:#1d202c;--ink:#e9ebf4;--muted:#9aa1b6;--line:#2f3445;--inkbg:#3a4056;--red:#ff6f73;--red-soft:#40242b;--green:#3fc98d;--green-soft:#1c3a31;--amber:#f0ad4a;--amber-soft:#3d3222;--shadow:0 1px 2px rgba(0,0,0,.35),0 6px 22px rgba(0,0,0,.28);--b-4c6ef5:#2c3559;--b-c4c9d5:#2c3959;--b-d4d8e2:#373d53;--b-dff6e8:#234631;--b-e3ecff:#202a40;--b-e3f6ee:#224536;--b-e6e8ef:#2c3041;--b-e6e9f2:#2a2f40;--b-e7e9f0:#2b2f40;--b-e9ebf3:#292d3d;--b-eaedfd:#1f243e;--b-eceef4:#272b3b;--b-edf0f5:#272a3a;--b-eef0f5:#262a39;--b-eef0f6:#262a39;--b-eef0fe:#1d213c;--b-eef3ff:#1d263b;--b-f0f2f7:#252837;--b-f0f2f8:#242836;--b-f1f3f9:#242735;--b-f2f4f9:#232735;--b-f3f4f9:#232634;--b-f5f6fa:#222532;--b-f5f6fb:#212532;--b-f5f6ff:#202330;--b-f6f7fb:#212431;--b-f7f8fb:#212431;--b-fafbfd:#1f222e;--b-fafbff:#1e212d;--b-fbd5d5:#492424;--b-ffe1e1:#412020;--b-fff2d6:#463b23;--g-86:rgba(29,32,44,.86);--g-95:rgba(29,32,44,.95);--g-96:rgba(29,32,44,.96);--g-97:rgba(29,32,44,.97);--t-11724b:#8feec8;--t-14894a:#89eeb8;--t-1c2233:#ced1da;--t-1c4fd8:#7696eb;--t-1d2230:#cfd1db;--t-1d4ed8:#7695eb;--t-26308f:#9097e1;--t-2a2e3b:#c8cbd6;--t-2f5bd8:#7794e6;--t-2f9e44:#8edd9d;--t-3b5bdb:#738ae5;--t-4357e8:#6a79ea;--t-474c5c:#b6bac8;--t-4b5061:#b4b8c6;--t-4b5163:#b3b7c6;--t-4f5b7a:#a6afc6;--t-555b6c:#aeb2c2;--t-5a6070:#abafc0;--t-5a6072:#abafbf;--t-5a6478:#a9adbe;--t-5b6b8a:#a3aec2;--t-5f6b7a:#a7abbd;--t-666677:#a6aabc;--t-6b4a12:#edcb92;--t-6b7184:#a1a5b8;--t-777788:#9ca1b4;--t-7a5414:#edc98e;--t-7a5ea8:#a996c6;--t-7a8094:#989db1;--t-888888:#979cb1;--t-b07800:#eecc85;--t-b3262b:#e58387;--t-b45309:#edb082;--t-c43a3a:#db8484;--t-e03131:#ea7171;--t-e8590c:#eb9f76;}
 html[data-theme=dark] :is(.pic img,.photo-chip img,video){filter:brightness(.92)}
@@ -1802,13 +1808,27 @@ function gPartHTML(){ const p=gPart(), l=LS.get("gTkL",1);
   return `<div class="gp-tabs">${tb("rv","🔔","Takrorlang",n?"bugun tayyor":"hozircha yo'q",n)}${tb("ib","📘","Ibrat",`${grams.filter(g=>!isTk(g.num)).length} ta mavzu`)}${tb("tk","🎓","TOPIK 1–6",`${grams.filter(g=>isTk(g.num)).length} ta mavzu`)}</div>${p==="tk"?`<div class="lv-seg gp-lv">${[1,2,3,4,5,6].map(n=>`<button data-gl="${n}" class="${l===n?"on":""}">${n}급</button>`).join("")}</div>`:""}`; }
 function gPartWire(el){ el.querySelectorAll("[data-gp]").forEach(b=>b.onclick=()=>{ LS.set("gPart",b.dataset.gp); gSearch=""; renderGrammar(); });
   el.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>{ LS.set("gTkL",+b.dataset.gl); renderGrammar(); });
+  el.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{ const l=LS.get("gTkL",1); LS.set("gTkS",{...LS.get("gTkS",{}),[l]:b.dataset.gs}); const y=window.scrollY; renderGrammar(); window.scrollTo(0,y); });
   el.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>tkGo(b.dataset.gx,LS.get("gTkL",1))); }
-function tkHead(l){ const L=grams.filter(g=>isTk(g.num)&&tkL(g.num)===l), rd=L.filter(g=>g.seen||g.reps).length, w=cards.filter(c=>tlv(c)===l).length;
-  return `<div class="panel tk-h"><b>TOPIK ${l}급</b> <span class="muted">${["","A1","A2","B1","B2","C1","C2"][l]} · ${rd}/${L.length} mavzu o'qildi</span>
-    <button class="lv-open tx-gh" data-txopen="${l}">${txRing(txLast(l)?txLast(l).pct:null)}<span><b>O'zlashtirish testi</b><small>${txLast(l)?`Oxirgi natija ${txLast(l).pct}%. Yangilash uchun bosing`:`${l}급 ni necha foiz bilasiz?`}</small></span><em>›</em></button>
-    <div class="quick" style="margin:10px 0 0"><button data-gx="test"><i>✍️</i><b>Test</b><small>shu daraja</small></button><button data-gx="sent"><i>🧩</i><b>Gaplar</b><small>mashq</small></button><button data-gx="story"><i>📖</i><b>Hikoya</b><small>2 ta</small></button><button data-gx="words"><i>🧠</i><b>So'zlar</b><small>${w} ta</small></button></div></div>`; }
+const gRead=g=>!!(g.seen||g.reps||g.last);
+// daraja grammatikasi = Ibrat darslaridagi mavzular + ularda yo'q qo'shimcha mavzular
+function tkParts(l){ const L=grams.filter(g=>g.num&&!/^(39|40)\./.test(g.num)&&gLev(g)===l).sort((a,b)=>gNumKey(a)-gNumKey(b)); return {ib:L.filter(g=>!isTk(g.num)),tk:L.filter(g=>isTk(g.num))}; }
+function tkSec(l){ const P=tkParts(l), s=(LS.get("gTkS",{}))[l]; return !P.ib.length?"tk":s||(P.ib.some(g=>!gRead(g))?"ib":"tk"); }
+function tkHead(l){ const P=tkParts(l), rd=L=>L.filter(gRead).length, all=P.ib.length+P.tk.length, done=rd(P.ib)+rd(P.tk), W=uniqKo(cards.filter(c=>tlv(c)===l)), wd=W.filter(c=>!isNew(c)).length, tx=txLast(l), nx=[...P.ib,...P.tk].find(g=>!gRead(g)); let k=0;
+  const row=(gx,t,s,a,b,ok,v)=>`<button class="tk-r ${ok?"ok":""}" data-gx="${gx}"><i>${ok?"✓":++k&&k}</i><span><b>${t}</b><small>${s}</small><u><em style="width:${b?Math.min(100,a/b*100):0}%"></em></u></span><strong>${v||`${a}/${b}`}</strong></button>`;
+  const rows=[P.ib.length?["ib","Ibrat darslaridagi mavzular",`Shu darajaga kiradigan ${P.ib.length} ta mavzu`,rd(P.ib),P.ib.length]:0,["tk",P.ib.length?"Qo'shimcha mavzular":"Grammatika mavzulari",P.ib.length?`Ibrat darslarida yo'q, lekin ${l}급 uchun kerak`:`${l}급 uchun kerakli ${P.tk.length} ta mavzu`,rd(P.tk),P.tk.length],["words","So'zlar",`${l}급 so'zlarini yodlash`,wd,W.length]].filter(Boolean);
+  let n=0; const h=rows.map(r=>{ n++; const ok=r[4]>0&&r[3]>=r[4]; k=n-1; return row(r[0],r[1],r[2],r[3],r[4],ok); }).join(""); k=n;
+  return `<div class="panel tk-h"><b style="font-size:17px">TOPIK ${l}급 ni tugatish uchun</b><p class="muted" style="margin:3px 0 10px;font-size:13.5px">${P.ib.length?`Grammatika jami <b>${all} ta mavzu</b>: ${P.ib.length} tasi Ibrat darslarida, ${P.tk.length} tasi qo'shimcha. Ikkalasini ham o'qing.`:`Grammatika jami <b>${all} ta mavzu</b>. Ibrat darslarida bu darajadagi mavzu hali yo'q.`} O'qildi: ${done}/${all}.</p>
+    ${h}${row("exam","O'zlashtirish testi","80% va undan yuqori — daraja egallandi",tx?tx.pct:0,100,!!tx&&tx.pct>=80,tx?tx.pct+"%":"—")}
+    ${nx?`<button class="btn primary" data-gx="next" style="width:100%;margin-top:12px">${done?"Davom etish":"Boshlash"}: ${esc(gn(nx.num))} ${esc(cleanTitle(nx.title))} ›</button>`:`<p style="margin:12px 0 0;text-align:center">🎉 Barcha mavzular o'qilgan. Endi testda tekshirib ko'ring.</p>`}
+    <div class="quick" style="margin:12px 0 0;grid-template-columns:repeat(3,1fr)"><button data-gx="test"><i>✍️</i><b>Grammatika testi</b><small>${all} mavzudan</small></button><button data-gx="sent"><i>🧩</i><b>Gaplar</b><small>mashq</small></button><button data-gx="story"><i>📖</i><b>Hikoya</b><small>2 ta</small></button></div></div>`; }
+function tkSegHTML(l){ const P=tkParts(l), s=tkSec(l), f=L=>`${L.filter(gRead).length}/${L.length}`; if(!P.ib.length) return "";
+  return `<div class="lv-seg tk-seg" id="tkSeg"><button data-gs="ib" class="${s==="ib"?"on":""}">📘 Ibrat darslarida · ${f(P.ib)}</button><button data-gs="tk" class="${s==="tk"?"on":""}">➕ Qo'shimcha · ${f(P.tk)}</button></div>`; }
 async function tkGo(k,l){ const to=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
-  if(k==="test"){ startGTest(LS.get("gN",20),grams.filter(g=>isTk(g.num)&&tkL(g.num)===l)); window.scrollTo(0,0); return; }
+  if(k==="test"){ startGTest(LS.get("gN",20),txTopics(l)); window.scrollTo(0,0); return; }
+  if(k==="ib"||k==="tk"){ LS.set("gTkS",{...LS.get("gTkS",{}),[l]:k}); renderGrammar(); const s=$("#tkSeg")||$("#tab-grammar .g-list2"); if(s) window.scrollTo({top:s.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); return; }
+  if(k==="next"){ const P=tkParts(l), g=[...P.ib,...P.tk].find(g=>!gRead(g)); if(g){ gListY=0; openGram(g.id); } return; }
+  if(k==="exam"){ sp=null; pr=null; lv={view:"txs",l,from:"grammar"}; to("practice"); return; }
   if(k==="words"){ LS.set("libGroup","topik"); $("#search").value=""; to("library"); libFolder="K:"+l; renderLibrary(); return; }
   try{ await loadSP(); }catch(e){ notice("Internetni tekshiring"); return; } lv=null; pr=null;
   if(k==="story") sp={mode:"story",view:"story",sid:`L${l}01`}; else { const n=LS.get("spN",10), pool=spPool(l+"01"); sp={mode:"test",view:"q",sel:l+"01",n,list:makeSPQ(pool,n),i:0,ok:0}; }
@@ -3003,14 +3023,14 @@ function renderGrammar(){
   const hay=g=>[g.title,g.name_uz,g.meaning,g.topic,g.num].join(" ").toLowerCase()+" "+nq([g.title,g.name_uz,(g.explanation||"").split("\n").filter(l=>/^(##|- )/.test(l)&&!/Tezkor qidiruv|→ 40\.\d/.test(l)).join(" ")].join(" "));
   const jm=[...qq].filter(ch=>/[\u3131-\u318E]/.test(ch)), pairQ=jm.length===2&&jm.length===[...qq].length;
   const pairHit=g=>(g.explanation||"").split("\n").some(l=>/^(##|- )/.test(l)&&!/→ 40\.\d/.test(l)&&l.includes("+")&&(()=>{ const i=l.indexOf("+"), L=l.slice(0,i), R=l.slice(i+1).split("→")[0]; return L.includes(jm[0])&&R.includes(jm[1]); })());
-  const part=gPart(), tl=LS.get("gTkL",1);
-  const list = grams.filter(g=>q || (part==="tk" ? gLev(g)===tl&&g.num&&!/^40\./.test(g.num) : !isTk(g.num))).filter(g=>!q || hay(g).includes(q) || (qq && hay(g).includes(qq)) || (pairQ && pairHit(g))).sort((a,b)=>(!q&&part==="tk"?isTk(b.num)-isTk(a.num):0)||gNumKey(a)-gNumKey(b));
+  const part=gPart(), tl=LS.get("gTkL",1), tkS=new Set(part==="tk"?tkParts(tl)[tkSec(tl)].map(g=>g.id):[]);
+  const list = grams.filter(g=>q || (part==="tk" ? tkS.has(g.id) : !isTk(g.num))).filter(g=>!q || hay(g).includes(q) || (qq && hay(g).includes(qq)) || (pairQ && pairHit(g))).sort((a,b)=>gNumKey(a)-gNumKey(b));
   let last=null;
   const tiles = list.map(g=>{
-    const lesson = isTk(g.num) ? (q?`TOPIK ${tkL(g.num)}급`:"Yangi mavzular") : !q&&part==="tk" ? "Ibrat darslarida bor (shu daraja)" : g.num ? (String(g.num).startsWith("18.")?"Asoslar (eng muhim qo'shimchalar)":String(g.num).split(".")[0]+"-dars") : "Mening mavzularim";
+    const lesson = isTk(g.num) ? `TOPIK ${tkL(g.num)}급${q?"":" · qo'shimcha mavzular"}` : g.num ? (String(g.num).startsWith("18.")?"Asoslar (eng muhim qo'shimchalar)":String(g.num).split(".")[0]+"-dars") : "Mening mavzularim";
     const hd = lesson!==last ? `<div class="g-group">${esc(lesson)}</div>` : ""; last=lesson;
     const d=(g.due||0)<=Date.now(), cls=!g.reps&&!g.last?"":(d?"due":"ok");
-    return hd+`<button class="g-row" data-g="${esc(g.id)}">${g.num?`<span class="g-num">${esc(gn(g.num))}</span>`:`<span class="g-num my">✎</span>`}<span class="g-main"><span class="g-tt ko">${esc(cleanTitle(g.title))}</span><span class="g-tm">${esc(g.name_uz||g.meaning)}</span></span>${g.level?`<span class="tag h g-lv">${esc(g.level)}</span>`:""}<span class="dot ${cls}"></span></button>`;
+    return hd+`<button class="g-row ${part==="tk"&&gRead(g)?"rd":""}" data-g="${esc(g.id)}">${g.num?`<span class="g-num">${esc(gn(g.num))}</span>`:`<span class="g-num my">✎</span>`}<span class="g-main"><span class="g-tt ko">${esc(cleanTitle(g.title))}</span><span class="g-tm">${esc(g.name_uz||g.meaning)}</span></span>${g.level?`<span class="tag h g-lv">${esc(g.level)}</span>`:""}<span class="dot ${cls}"></span></button>`;
   }).join("");
   el.innerHTML = grams.length ? `
     ${gPartHTML()}${part==="rv"&&!q?`
@@ -3022,7 +3042,7 @@ function renderGrammar(){
     <div class="lbl">Test savollari soni</div>${nChips("gN","gN",20)}
     <div style="height:12px"></div>${gStatsHTML()}`:`${part==="tk"&&!q?tkHead(tl):""}
     <input id="gSearchIn" class="field" placeholder="Qidirish: raqam, nom, ma'no yoki harflar (masalan: ㅇ ㄹ)…" value="${esc(gSearch)}">
-    <div class="g-list2">${tiles||`<div class="muted" style="padding:14px">Hech narsa topilmadi.</div>`}</div>`}`
+    ${part==="tk"&&!q?tkSegHTML(tl):""}<div class="g-list2">${tiles||`<div class="muted" style="padding:14px">Hech narsa topilmadi.</div>`}</div>`}`
     : `<div class="panel empty"><div class="e">📝</div><h3>Hali grammatika yo'q</h3><p class="muted">«Qo'shish» → «📘 Grammatika qo'shish» orqali mavzu qo'shing.</p></div>`;
   gPartWire(el);
   const gr=$("#gRev"); if(gr) gr.onclick=()=>startGReview();
