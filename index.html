@@ -629,6 +629,11 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 .lv-res{text-align:center}.lv-big{font-size:52px;font-weight:800;line-height:1.2;color:var(--accent,#4357e8)}.lv-res p{margin:8px 0 0;font-size:14px}
 .lv-row{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;padding:6px 0;font-size:14px}.lv-row em{font-style:normal;text-align:right;font-size:13px}.lv-bar{height:8px;border-radius:8px;background:#e9ebf3;overflow:hidden}.lv-bar i{display:block;height:100%;background:var(--accent,#4357e8);border-radius:8px}
 .lv-g{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.lv-w{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}.lv-w .lv-t{font-size:15px;margin:6px 0}.lv-w small{color:var(--muted)}.lv-no{color:var(--red)}.lv-ok{color:var(--green);font-weight:600}.lv-e{font-size:14px;color:var(--muted)}
+.lv-g small{display:inline-block;width:100%;color:var(--muted);font-size:12.5px;font-weight:400;text-decoration:none}
+.an-p{margin:0 0 8px;font-size:15px;line-height:1.55}.an-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.an-i:last-child{border:0}.an-i>i{font-style:normal;font-size:22px}.an-i>div{flex:1;min-width:0}.an-i b{font-size:15.5px}.an-i small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.an-i p{margin:6px 0 8px;font-size:14.5px;line-height:1.5}
+.an-d{border-bottom:1px solid var(--line);padding:10px 0}.an-d summary{cursor:pointer}.an-d summary span{color:var(--muted);font-size:13.5px;margin-left:8px}.an-d p{margin:8px 0 0;font-size:14.5px;line-height:1.5}
+.an-w{display:flex;flex-wrap:wrap;gap:6px}.an-w span{background:#f3f4f9;border-radius:10px;padding:6px 10px;font-size:13.5px}.an-t{padding:6px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.an-day{padding:8px 10px;border-radius:12px}.an-day.on{background:#eef0fe}.an-day small{color:var(--muted);font-size:12.5px}.an-day div{display:flex;align-items:center;gap:10px}.an-day input{width:20px;height:20px;flex:none}.an-day button{border:0;background:none;font:inherit;font-size:14.5px;color:inherit;padding:8px 0;text-align:left;flex:1}
 /* ===== shadowing (YouTube) ===== */
 #tab-shadow .shbox{margin-bottom:12px}
 #shPlayerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
@@ -1676,7 +1681,7 @@ let pr=null;
 let lv=null, LVB=null;
 const LVN={1:["A1","TOPIK I","1급"],2:["A2","TOPIK I","2급"],3:["B1","TOPIK II","3급"],4:["B2","TOPIK II","4급"]}, LVS={g:"Grammatika",v:"So'z boyligi",r:"O'qish",l:"Tinglash"};
 const lvName=n=>n?`${LVN[n][0]} · ${LVN[n][2]}`:"A1 gacha";
-function lvBtn(){ const h=LS.get("lvHist",[])[0], run=LS.get("lvRun",null); return `<button class="lv-open" data-lvopen><i>🎯</i><span><b>Darajamni aniqlash</b><small>${run?"Boshlangan test bor — davom eting":h?`Oxirgi natija: ${lvName(h.lv)}`:"A1, A2, B1 yoki B2 · TOPIK 1–4급"}</small></span><em>›</em></button>`; }
+function lvBtn(){ const h=LS.get("lvHist",[])[0], run=LS.get("lvRun",null); return `<button class="lv-open" data-lvopen><i>🎯</i><span><b>Darajamni aniqlash</b><small>${run?"Boshlangan test bor — davom eting":h?`Oxirgi natija: ${lvName(h.lv)}`:"A1, A2, B1 yoki B2 · TOPIK 1–4급"}</small></span><em>›</em></button><button class="lv-open" data-anopen><i>🩺</i><span><b>Zaif tomonlarim va maslahat</b><small>Nima o'qish, nima yodlash, 7 kunlik reja</small></span><em>›</em></button>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvopen]"); if(!b) return; sp=null; pr=null; lv={view:"home",from:tab}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 const lvQ=id=>LVB.find(x=>x.id===id);
 function lvPick(L,plan,used,noL){ const seen=LS.get("lvSeen",{}), out=[];
@@ -1698,6 +1703,7 @@ async function renderLV(){
   if(!LVB){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Test yuklanmoqda…</div>`; try{ const r=await fetch("level.json",{cache:"no-cache"}); LVB=await r.json(); }catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return; } if(!lv||tab!=="practice") return; }
   if(lv.view==="q") return lvQView(el);
   if(lv.view==="res") return lvResView(el);
+  if(lv.view==="an") return renderAN(el);
   const run=LS.get("lvRun",null), h=LS.get("lvHist",[]), noL=LS.get("lvNoL",!canSpeak||muted());
   el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">🎯 Darajamni aniqlash</h3>
     <p class="muted" style="margin:0 0 12px;font-size:14px">Savollar A1 dan boshlanadi va siz o'tgan sari qiyinlashadi. Qiyin bo'lib qolganda test o'zi to'xtaydi va darajangizni aytadi. 10–60 savol, taxminan 5–25 daqiqa.</p>
@@ -1733,6 +1739,7 @@ function lvResView(el){
   const bar=(a,b)=>`<div class="lv-bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
   el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel lv-res" style="margin-top:10px"><small>Sizning darajangiz</small><div class="lv-big">${n?LVN[n][0]+(n===4?"+":""):"A1 gacha"}</div><b>${n?`${LVN[n][1]} · ${LVN[n][2]}${n===4?" yoki undan yuqori":""}`:"TOPIK 1급 ga hali tayyorlanish kerak"}</b>
       <p class="muted">${nx?`Keyingi maqsad: ${lvName(nx)}. ${nxs[1]?`Bu darajada ${nxs[1]} savoldan ${nxs[0]} tasini topdingiz.`:""}`:"Test B2 gacha tekshiradi. Undan yuqorisini bu test aniqlay olmaydi."}</p></div>
+    <button class="btn primary" data-anopen style="width:100%;margin-top:12px;padding:15px">🩺 Zaif tomonlarim va maslahat ›</button>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Darajalar bo'yicha</h3>${[1,2,3,4].map(L=>{ const [a,b]=lvScore(r,L); return `<div class="lv-row"><span>${lvName(L)}</span>${bar(a,b)}<em>${b?`${a}/${b} ${L<=n?"✅":""}`:"—"}</em></div>`; }).join("")}
       <h3 style="margin:16px 0 8px">Ko'nikmalar bo'yicha</h3>${sk.map(([s,a,b])=>`<div class="lv-row"><span>${LVS[s]}</span>${bar(a,b)}<em>${a}/${b}</em></div>`).join("")}
       ${weak&&weak[1]<weak[2]?`<p style="margin:12px 0 0;font-size:14px">💡 Eng ko'p e'tibor kerak: <b>${LVS[weak[0]]}</b></p>`:""}</div>
@@ -1742,6 +1749,102 @@ function lvResView(el){
     <button class="btn primary" id="lvAgain" style="width:100%">Qayta topshirish</button>`;
   $("#lvBack").onclick=lvExit; $("#lvAgain").onclick=()=>{ lv={view:"home",from:lv.from}; renderLV(); window.scrollTo(0,0); };
 }
+
+/* ===== TAHLIL VA MASLAHAT (zaif tomonlar, nima o'qish, nima yodlash, haftalik reja) ===== */
+let ANG=null;
+const ANC={p:"Zarralar (은/는, 에서, 만, 보다…)",z:"Zamon va holat shakllari",b:"Gaplarni bog'lash (-아/어서, -(으)면, -느라고…)",q:"Ma'no qo'shimchalari (-고 싶다, -아/어야 되다…)"};
+const anPct=(a,b)=>b?Math.round(a/b*100):0;
+function anRange(k,days){ const D=mergedDays(); let n=0,ok=0; for(let i=0;i<days;i++){ const a=(D[dayKey(Date.now()-i*DAY)]||{})[k]; if(a){ n+=a[0]; ok+=a[1]; } } return [ok,n]; }
+function anData(){
+  const last=LS.get("lvLast",null), h=LS.get("lvHist",[]), D=mergedDays(), u=uniqKo(cards);
+  const T=last?last.q.map(x=>({x:lvQ(x.id),ok:last.ans[x.id]===0,dk:last.ans[x.id]===-1})).filter(z=>z.x&&last.ans[z.x.id]!==undefined):[];
+  const lvl=last?last.lv||0:null, target=lvl==null?null:Math.min(4,lvl+1);
+  let act=0; for(let i=0;i<14;i++){ const d=D[dayKey(Date.now()-i*DAY)]; if(d&&(sumDay(d)[0]||d.new)) act++; }
+  const learned=u.filter(c=>!isNew(c)), strong=learned.filter(c=>(c.interval||0)>=21), hard=learned.filter(c=>(c.lapses||0)+(c.miss||0)>=2).sort((a,b)=>((b.lapses||0)+(b.miss||0))-((a.lapses||0)+(a.miss||0)));
+  const over=learned.filter(c=>(c.due||0)<Date.now()-DAY);
+  const e=LS.get("gErr",{}), per=gStatsRange(0,30).per, gw=[], add=(g,sc,why)=>{ if(!g) return; let o=gw.find(z=>z.g.id===g.id); if(!o) gw.push(o={g,sc:0,why:[]}); o.sc+=sc; if(!o.why.includes(why)) o.why.push(why); };
+  T.filter(z=>!z.ok&&z.x.g).forEach(z=>add(gFind(z.x.g), z.x.l<=lvl?4:2, z.x.l<=lvl?"daraja testida xato (asosiy mavzu)":"daraja testida topilmadi"));
+  for(const id in per){ const a=per[id]; if(a[0]>=3&&a[1]/a[0]<.7) add(grams.find(g=>g.id===id),3*(1-a[1]/a[0])+1,`mashqlarda ${anPct(a[1],a[0])}% to'g'ri`); }
+  for(const id in e) if(e[id]>=1.5) add(grams.find(g=>g.id===id),Math.min(3,e[id]),"mashqlarda ko'p xato");
+  gw.sort((a,b)=>b.sc-a.sc);
+  const seen=g=>g.seen||g.reps||g.last, unread=[...grams].filter(g=>!/^(39|40)\./.test(g.num||"")&&!seen(g)).sort((a,b)=>gNumKey(a)-gNumKey(b));
+  return {last,h,T,lvl,target,act,u,learned,strong,hard,over,gw,unread,rev:anRange("w",30),wp:anRange("wp",30),gp:anRange("gp",30),ls:anRange("~listen",30),od:anRange("~order",30)};
+}
+function anIssues(d){ // har kamchilik: dalil + nima qilish + tugma; sc — muhimligi
+  const out=[], put=(sc,i,t,ev,fix,go,b)=>out.push({sc,i,t,ev,fix,go,b});
+  const SK={l:["🎧","Tinglab tushunish sust","Har kuni 1 ta hikoyani avval matnga qaramay eshiting, keyin matn bilan, keyin yana matnsiz.","story","Hikoya tinglash"],
+    r:["📖","Matnni o'qib tushunish sust","Kuniga 1 ta hikoya o'qing. Avval umumiy ma'nosini toping, keyin notanish so'zlarni oching.","story","Hikoya o'qish"],
+    v:["🧠","So'z boyligi yetishmaydi","Kuniga 10–20 ta yangi so'z oling va takrorni bir kun ham qoldirmang.","words","So'z yodlash"],
+    g:["📘","Grammatika zaif","Pastdagi mavzularni birma-bir o'qing va har biridan keyin testini ishlang.","gram","Grammatika testi"]};
+  for(const s in SK){ const a=d.T.filter(z=>z.x.s===s), ok=a.filter(z=>z.ok).length; if(a.length>=2&&ok/a.length<.7){ const k=SK[s]; put(3+3*(1-ok/a.length),k[0],k[1],`Daraja testida ${a.length} savoldan ${ok} tasi to'g'ri (${anPct(ok,a.length)}%).${a.length<5?" Savol kam, shuning uchun bu taxminiy.":""}`,k[2],k[3],k[4]); } }
+  const gap=d.lvl?d.T.filter(z=>!z.ok&&z.x.l<=d.lvl):[];
+  if(gap.length>=2) put(5,"🧱","Poydevorda bo'shliqlar bor",`O'tgan darajalaringizning o'zida ${gap.length} ta savol topilmadi (${[...new Set(gap.map(z=>LVN[z.x.l][0]))].join(", ")}).`,"Yangi mavzuga o'tishdan oldin shu xatolarni yoping: test natijasidagi izohlarni o'qing.","res","Xatolarni ko'rish");
+  if(ANG) for(const c in ANC){ const a=d.T.filter(z=>z.x.s==="g"&&ANG.c[z.x.id]===c), w=a.filter(z=>!z.ok).length; if(w>=2&&w/a.length>=.4) put(3.5,"🔗",ANC[c],`Shu turdagi ${a.length} savoldan ${w} tasi xato.`,"Qoidani yodlash kam: har qo'shimcha bilan o'z hayotingizdan 3 ta gap tuzing.","gram","Grammatika testi"); }
+  if(d.ls[1]>=8&&d.ls[0]/d.ls[1]<.75) put(4,"👂","Gapni eshitganda adashasiz",`30 kunda eshitish mashqlari: ${d.ls[0]}/${d.ls[1]} (${anPct(...d.ls)}%).`,"Gapni eshitib, ovoz chiqarib takrorlang. Tezlikni avval sekinlatib, keyin oddiyga qaytaring.","sent","Gap mashqi");
+  if(d.od[1]>=8&&d.od[0]/d.od[1]<.75) put(3.8,"🧩","Gap tuzishda so'z tartibi buziladi",`30 kunda gap tuzish: ${d.od[0]}/${d.od[1]} (${anPct(...d.od)}%).`,"Koreyschada fe'l doim oxirida. Gapni oxiridan boshlab o'ylang: avval fe'l, keyin qolgani.","sent","Gap mashqi");
+  if(d.rev[1]>=20&&d.rev[0]/d.rev[1]<.8) put(4.2,"💧","So'zlar xotirada qolmayapti",`30 kunda takrorlarning ${anPct(...d.rev)}% ini esladingiz (yaxshi ko'rsatkich — 80–90%).`,"Kunlik yangi so'z sonini kamaytiring va so'zni misol gapi bilan yodlang.","words","Takrorlash");
+  if(d.over.length>=30) put(4.5,"⏰","Takrorlash to'planib qolgan",`${d.over.length} ta so'zning takror vaqti o'tib ketgan.`,"Bir necha kun yangi so'z olmang, avval eskilarini takrorlang.","words","Takrorlash");
+  if(d.hard.length>=5) put(3.6,"🔥","Doim xato qilinadigan so'zlar bor",`${d.hard.length} ta so'zda 2 marta va undan ko'p xato qilgansiz.`,"Ularni alohida ishlang: har biriga kulgili bog'lanish yoki o'z gapingizni o'ylab toping.","hard","Qiyin so'zlar");
+  if(d.act<8&&(d.act||d.learned.length||d.lvl!=null)) put(d.act<4?5.5:4,"📅","Muntazamlik yetishmaydi",`Oxirgi 14 kunda ${d.act} kun shug'ullangansiz.`,"Haftada bir marta 2 soatdan ko'ra har kuni 15–20 daqiqa ancha foydali.","plan","Bugungi reja");
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,6);
+}
+function anVerdict(d,iss){
+  const L=[];
+  if(d.lvl==null) L.push("Daraja testini hali topshirmagansiz, shuning uchun to'liq baho bera olmayman. Quyidagilar faqat ilovadagi mashqlaringizga asoslangan.");
+  else { const [a,b]=lvScore(d.last,d.target), top=d.lvl===4;
+    L.push(d.lvl?`Hozirgi darajangiz taxminan <b>${lvName(d.lvl)}</b>.`:"Hozircha A1 darajasi ham to'liq emas. Bu boshlanish nuqtasi: avval asosiy grammatika va eng kerakli so'zlar.");
+    if(!top&&b) L.push(a/b>=.5?`${lvName(d.target)} ga yaqin qoldingiz: ${b} savoldan ${a} tasi to'g'ri.`:a/b>=.3?`${lvName(d.target)} gacha hali ish bor: ${b} savoldan ${a} tasi to'g'ri.`:`${lvName(d.target)} hozircha uzoq: ${b} savoldan ${a} tasi to'g'ri. Shoshilmay, avval asosni mustahkamlang.`);
+    if(d.h.length>1){ const p=d.h[1].lv, q=d.h[0].lv; L.push(q>p?`O'tgan testdan beri o'sdingiz: ${lvName(p)} → ${lvName(q)}. 👏`:q<p?`O'tgan testda ${lvName(p)} chiqqan edi, bu safar pastroq. Takrorlash kamaygan yoki savollar boshqacha tushgan bo'lishi mumkin.`:"O'tgan testdan beri daraja o'zgarmadi."); } }
+  L.push(`Ilovadagi ${d.u.length} ta so'zdan ${d.learned.length} tasini boshlagansiz, ${d.strong.length} tasi mustahkam yodda (3 haftadan uzoq oraliq bilan).`);
+  if(d.lvl>=2&&d.strong.length<200) L.push("Test darajangizga nisbatan ilovadagi mustahkam so'zlar kam. Boshqa joyda yodlagan bo'lsangiz yaxshi, aks holda bu sizni to'xtatib turadi.");
+  if(iss[0]) L.push(`Eng katta to'siq: <b>${iss[0].t.toLowerCase()}</b>.`); else if(d.lvl!=null) L.push("Katta kamchilik ko'rinmadi. Endi maqsad — keyingi darajaning yangi mavzulari.");
+  return L;
+}
+function anWords(d){ // yodlash uchun yangi so'zlar: maqsad darajaga mos
+  const t=d.target||1, kn=new Set(cards.filter(c=>!isNew(c)).map(koKey)), nw=d.u.filter(c=>isNew(c)&&!kn.has(koKey(c))), les=c=>+c.lesson||0;
+  const f={1:c=>les(c)>=19&&les(c)<=34,2:c=>les(c)>=35||c.topik===1,3:c=>c.topik===3||les(c)>=50,4:c=>c.topik===5||c.topik===3}[t];
+  const a=nw.filter(f).sort((x,y)=>t<3?((les(x)||99)-(les(y)||99)):((y.topik||0)-(x.topik||0))); return (a.length>=5?a:nw).slice(0,15); }
+function anPlan(d,iss){ // 7 kunlik reja: zaif tomonga ko'proq vaqt
+  const old=LS.get("anPlan",null), key=d.last?d.last.at:0; if(old&&old.key===key&&Date.now()-old.at<7*DAY) return old;
+  const weak=[...new Set(iss.map(x=>x.go).filter(x=>["story","gram","sent","hard"].includes(x)))], rot=[...weak,...weak,"story","gram","sent"], NM={story:"1 ta hikoya: eshitish + o'qish",gram:"1 ta grammatika mavzusi + testi",sent:"10 ta gap mashqi",hard:"Qiyin so'zlar mashqi"};
+  const st=new Date(dayKey()+"T00:00").getTime(), days=[]; let i=0;
+  for(let k=0;k<7;k++){ if(k===6){ days.push([["words","So'z takrori"],["res","Hafta xatolarini qayta ko'rish"]]); break; } const t=[["words",d.over.length>=30&&k<3?"Faqat so'z takrori (yangi so'zsiz)":"So'z takrori + yangi so'zlar"]]; while(t.length<3){ const x=rot[i++%rot.length]; if(!t.some(z=>z[0]===x)) t.push([x,NM[x]]); } days.push(t); }
+  const p={key,at:st,days,ok:{}}; LS.set("anPlan",p); return p; }
+function anGo(k,d){ const tabTo=t=>$(`nav.tabs button[data-tab=${t}]`).click();
+  if(k==="res"){ if(d.last){ lv={...lv,view:"res",r:d.last}; renderLV(); } else { lv={...lv,view:"home"}; renderLV(); } window.scrollTo(0,0); return; }
+  if(k==="gram"){ lv=null; tabTo("grammar"); startGTest(10); window.scrollTo(0,0); return; }
+  if(k==="hard"){ const l=d.hard.slice(0,20); if(l.length&&d.u.length>=4){ lv=null; sp=null; pr={mode:"mc-uz",list:shuffle(l),i:0,score:0,answered:false,bad:[]}; renderPractice(); window.scrollTo(0,0); } return; }
+  if(k==="new"){ const q=anWords(d).map(c=>c.id); if(!q.length) return; lv=null; tabTo("review"); session={queue:q,done:0,total:q.length,cur:null,flipped:false,cram:false,intro:{},undo:null}; next(); window.scrollTo(0,0); return; }
+  lv=null; tabTo("review"); window.scrollTo(0,0); if(k==="plan") return;
+  const b=document.querySelector(`#tab-review [data-plan="${k}"]`); if(b) b.click(); }
+async function renderAN(el){
+  if(!ANG){ try{ ANG=await (await fetch("guide.json",{cache:"no-cache"})).json(); }catch(e){ ANG={g:[],c:{}}; } if(!lv||lv.view!=="an"||tab!=="practice") return; }
+  const d=anData(), iss=anIssues(d), plan=anPlan(d,iss), t=d.target||1, today=Math.min(6,Math.floor((Date.now()-plan.at)/DAY));
+  const good=Object.keys(LVS).map(s=>{ const a=d.T.filter(z=>z.x.s===s); return [s,a.filter(z=>z.ok).length,a.length]; }).filter(x=>x[2]>=2&&x[1]/x[2]>=.8);
+  const missG=d.T.filter(z=>!z.ok).map(z=>ANG.g.find(g=>g.id===z.x.id)).filter(Boolean), gl=t>=3?[...missG,...ANG.g.filter(g=>g.l===t&&!missG.includes(g)&&!d.T.some(z=>z.ok&&z.x.id===g.id))]:missG;
+  const read=[...d.gw.slice(0,6),...d.unread.filter(g=>!d.gw.some(z=>z.g.id===g.id)).slice(0,Math.max(2,5-d.gw.length)).map(g=>({g,why:["hali o'qilmagan"]}))];
+  const tw=d.T.filter(z=>!z.ok&&z.x.s==="v").map(z=>z.x), busy=d.over.length>=30, nw=busy?[]:anWords(d), age=d.last?Math.floor((Date.now()-d.last.at)/DAY):0;
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button>
+    <div class="panel" style="margin-top:10px"><h3 style="margin:0 0 8px">🩺 Haqiqiy baho</h3>${anVerdict(d,iss).map(x=>`<p class="an-p">${x}</p>`).join("")}
+      ${d.lvl==null?`<button class="btn primary" data-lvopen style="width:100%;margin-top:8px">🎯 Avval daraja testini topshirish</button>`:age>=28?`<button class="btn primary" data-lvopen style="width:100%;margin-top:8px">🎯 Test ${age} kun oldin edi — qayta topshirish</button>`:""}
+      ${good.length?`<p class="an-p">💪 Kuchli tomoningiz: ${good.map(x=>`<b>${LVS[x[0]]}</b> (${x[1]}/${x[2]})`).join(", ")}</p>`:""}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">⚠️ Kamchiliklarim</h3>${iss.length?`<p class="muted" style="margin:0 0 4px;font-size:13px">Muhimidan boshlab</p>`+iss.map((x,i)=>`<div class="an-i"><i>${x.i}</i><div><b>${i+1}. ${x.t}</b><small>${x.ev}</small><p>${x.fix}</p><button class="btn sm" data-an="${x.go}">${x.b} ›</button></div></div>`).join(""):`<p class="muted" style="margin:0">Hozircha aniq kamchilik topilmadi${d.lvl==null?" — ma'lumot kam":""}.</p>`}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📘 Nima o'qishim kerak</h3>
+      ${read.map(z=>`<div class="lv-g gref" data-gref="${esc(z.g.id)}">${esc(z.g.num||"")} · ${esc(cleanTitle(z.g.title))} ›<small>${z.why.join(" · ")}</small></div>`).join("")}
+      ${gl.length?`<div class="sec-t">${t>=3?`${LVN[t][0]} darajasi uchun yangi grammatika`:"Testda uchragan yuqori grammatika"}</div>${gl.map(g=>`<details class="an-d"><summary><b class="ko">${esc(g.t)}</b><span>${esc(g.uz)}</span></summary><p>🔧 ${esc(g.f)}</p>${g.ex.map(x=>`<p><b class="ko">${esc(x[0])}</b> ${spk(x[0])}<br><span class="muted">${esc(x[1])}</span></p>`).join("")}<p>💡 ${esc(g.n)}</p></details>`).join("")}`:""}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧠 Nima yodlashim kerak</h3>
+      ${busy?`<p class="an-p">Hozir yangi so'z emas: avval vaqti o'tgan ${d.over.length} ta so'zni takrorlang. Ular kamaygach, yangi so'zlar shu yerda chiqadi.</p><button class="btn primary" data-an="words" style="width:100%">🔁 Takrorlashni boshlash</button>`:""}
+      ${d.hard.length?`<div class="sec-t">Ko'p xato qilgan so'zlaringiz (${d.hard.length})</div><div class="an-w">${d.hard.slice(0,12).map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn" data-an="hard" style="width:100%;margin-top:8px">🔥 Shularni mashq qilish</button>`:""}
+      ${tw.length?`<div class="sec-t">Testda bilmagan so'zlaringiz</div>${tw.map(x=>`<div class="an-t ko">${esc(x.e)}</div>`).join("")}`:""}
+      ${nw.length?`<div class="sec-t">${d.lvl==null?"Boshlash uchun":lvName(t)+" uchun"} yangi so'zlar</div><div class="an-w">${nw.map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" data-an="new" style="width:100%;margin-top:8px">🧠 Shu ${nw.length} ta so'zni yodlash</button>`:""}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📅 7 kunlik rejam</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Kuniga 20–30 daqiqa. Zaif tomonlaringizga ko'proq vaqt ajratilgan. Bajarganingizni belgilang.</p>
+      ${plan.days.map((D,k)=>`<div class="an-day ${k===today?"on":""}"><small>${["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"][new Date(plan.at+k*DAY).getDay()]}${k===today?" · bugun":""}</small>${D.map((x,j)=>`<div><input type="checkbox" data-ck="${k}-${j}" aria-label="Bajarildi" ${plan.ok[k+"-"+j]?"checked":""}><button data-an="${x[0]}">${x[1]} ›</button></div>`).join("")}</div>`).join("")}</div>
+    <p class="muted" style="font-size:12.5px;margin:12px 4px">Tahlil ${d.T.length} ta test savoli va oxirgi 30 kundagi mashqlaringizga asoslangan. Qancha ko'p mashq qilsangiz, shuncha aniq bo'ladi. Gapirish va yozish hisobga olinmaydi.</p>`;
+  $("#lvBack").onclick=lvExit;
+  el.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>anGo(b.dataset.an,d));
+  el.querySelectorAll("[data-ck]").forEach(b=>b.onchange=()=>{ plan.ok[b.dataset.ck]=b.checked; LS.set("anPlan",plan); });
+}
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-anopen]"); if(!b) return; const from=lv?lv.from:tab; sp=null; pr=null; lv={view:"an",from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 
 /* ===== GAP MASHQI (darslik gaplari: tinglash, test, hikoya) ===== */
 let sp=null, SPD=null;
@@ -1949,7 +2052,7 @@ async function renderSP(){
   el.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>speak(x.ko, ttsRate()));
   el.querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>speak(x.ko, Math.max(.4, ttsRate()*.6)));
   if(q.k==="uz"||q.k==="listen") speak(x.ko, ttsRate());
-  const finish=(ok)=>{ if(sp.answered) return; sp.answered=true; beep(ok); if(ok) sp.ok++; logAnswer("sp", ok, x.ko);
+  const finish=(ok)=>{ if(sp.answered) return; sp.answered=true; beep(ok); if(ok) sp.ok++; logAnswer("sp", ok, x.ko); logSub(sp.list[sp.i].k, ok);
     $("#spFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
       <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${esc(x.en)}</div>`:""}<div class="fb-s">📘 ${wordsHTML(x)}</div>
       <button class="btn ${ok?"green":"primary"}" id="spN">Davom etish</button></div>`;
@@ -2910,9 +3013,9 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
-    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gStack.length?`← ${esc((grams.find(z=>z.id===gStack[gStack.length-1].id)||{}).num||"")} mavzuga qaytish`:gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":!sp&&lv?"↩ Test natijasiga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
+    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gStack.length?`← ${esc((grams.find(z=>z.id===gStack[gStack.length-1].id)||{}).num||"")} mavzuga qaytish`:gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":!sp&&lv?(lv.view==="an"?"↩ Tahlilga qaytish":"↩ Test natijasiga qaytish"):"↩ Gapga qaytish"):"← Orqaga"}</button>
     <div class="panel" style="margin-top:10px">${gramBody(g, true)}
-      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":!sp&&lv?"↩ Test natijasiga qaytish":"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
+      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":!sp&&lv?(lv.view==="an"?"↩ Tahlilga qaytish":"↩ Test natijasiga qaytish"):"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
       <div class="row" style="margin-top:14px">
         <button class="btn sm primary" id="gTest" ${gramQuestions(g.id).length||settings.key?"":"disabled"}>✍️ Shu mavzu bo'yicha test (${Math.max(gramQuestions(g.id).length, settings.key?7:0)}+)</button>
         <button class="btn sm" id="gMore">➕ Yana 8 ta savol</button>
@@ -3700,6 +3803,7 @@ function gStatsRange(from, to){ const days=mergedDays(), per={}; let n=0, ok=0;
   for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(!d) continue;
     for(const k in d) if(k.startsWith("g:")){ const id=k.slice(2), a=per[id]||(per[id]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; n+=d[k][0]; ok+=d[k][1]; } }
   return {n, ok, per}; }
+function logSub(kind, ok){ const k=dayKey(), d=statDays[k]||(statDays[k]={}), a=d["~"+kind]||(d["~"+kind]=[0,0]); a[0]++; if(ok) a[1]++; saveStatsSoon(); } // gap mashqi turi (tahlil uchun), umumiy hisobga kirmaydi
 function logNew(n){ const k=dayKey(), d=statDays[k]||(statDays[k]={}); d.new=(d.new||0)+n; saveStatsSoon(); }
 function mergedDays(){
   // barcha qurilmalar yig'indisi
@@ -3710,7 +3814,7 @@ function mergedDays(){
   }
   return out;
 }
-const sumDay = d => { let n=0,ok=0; for(const k in d) if(k!=="new" && !k.startsWith("g:")){ n+=d[k][0]; ok+=d[k][1]; } return [n,ok]; };
+const sumDay = d => { let n=0,ok=0; for(const k in d) if(k!=="new" && !/^(g:|~)/.test(k)){ n+=d[k][0]; ok+=d[k][1]; } return [n,ok]; };
 function rangeSum(days, from, to){ let n=0,ok=0,nw=0; for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d){ const [a,b]=sumDay(d); n+=a; ok+=b; nw+=d.new||0; } } return {n,ok,nw,acc:n?Math.round(ok/n*100):null}; }
 function streakDays(days){ let s=0; let i = days[dayKey()] ? 0 : 1; for(;;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d && sumDay(d)[0]) s++; else break; } return s; }
 function stageOf(c){ if(!c.reps && !c.last) return "new"; const iv=c.interval||0; if(iv<7) return "learn"; if(iv<21) return "young"; return "mature"; }
@@ -3721,7 +3825,7 @@ function openStats(){
   const st={new:0,learn:0,young:0,mature:0}; cards.forEach(c=>st[stageOf(c)]++);
   const gst={new:0,learn:0,young:0,mature:0}; grams.forEach(g=>gst[stageOf(g)]++);
   const hard=[...cards].filter(c=>(c.lapses||0)>0).sort((a,b)=>(b.lapses||0)-(a.lapses||0)).slice(0,6);
-  const byKind={}; for(let i=0;i<30;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k in d) if(k!=="new" && !k.startsWith("g:")){ const a=byKind[k]||(byKind[k]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; } }
+  const byKind={}; for(let i=0;i<30;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d) for(const k in d) if(k!=="new" && !/^(g:|~)/.test(k)){ const a=byKind[k]||(byKind[k]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; } }
   const trend = (w.acc!=null && pw.acc!=null) ? w.acc-pw.acc : null;
   // 14 kunlik diagramma
   const bars=[]; let mx=1; for(let i=13;i>=0;i--){ const d=days[dayKey(Date.now()-i*DAY)]||{}; const [n,ok]=sumDay(d); mx=Math.max(mx,n); bars.push({i,n,ok,lbl:new Date(Date.now()-i*DAY).getDate()}); }
