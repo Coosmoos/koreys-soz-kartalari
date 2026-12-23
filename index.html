@@ -1678,6 +1678,7 @@ function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()
 /* ---- bugungi reja ---- */
 function planGram(){
   const L=[...grams].filter(g=>!/^(39|40)\./.test(g.num||"")).sort((a,b)=>gNumKey(a)-gNumKey(b)); if(!L.length) return null;
+  const fg=fxState().tg[0]; if(fg) return {g:fg.g, why:"testda xato"};
   const rc=gRecs()[0]; if(rc) return {g:rc.g, why:rc.why[0]};
   const last=L.filter(g=>g.seen).sort((a,b)=>b.seen-a.seen)[0], i=last?L.indexOf(last):-1, tk=!!last&&isTk(last.num), P=[...L.slice(i+1),...L.slice(0,i+1)];
   const g=[...P.filter(g=>isTk(g.num)===tk),...P.filter(g=>isTk(g.num)!==tk)].find(g=>!g.seen&&!g.reps&&!g.last); return g?{g, why:"yangi mavzu"}:null;
@@ -1685,8 +1686,8 @@ function planGram(){
 function planItems(){
   const due=dueCards(), old=uniqKo(due.filter(c=>!isNew(c))).length, nw=Math.min(newLeft(), due.filter(isNew).length), today=dayKey();
   const day=mergedDays()[today]||{}, spN=(day.sp||[0])[0], pg=planGram(), gSeen=grams.filter(g=>g.seen&&dayKey(g.seen)===today).length;
-  const words=!old&&!nw;
-  return [
+  const words=!old&&!nw, fx=fxPlan();
+  return [...(fx?[fx]:[]),
     {k:"words", i:"🧠", t:"So'zlarni takrorlash", s:words?"Bugungi me'yor bajarildi":[old?`${old} ta takror`:"", nw?`${nw} ta yangi`:""].filter(Boolean).join(" · "), done:words},
     {k:"gram", i:"📝", t:"Bitta grammatika mavzusi", s:gSeen?`Bugun ${gSeen} ta mavzu o'qildi`:pg?`${gn(pg.g.num)} ${cleanTitle(pg.g.title)} · ${pg.why}`:"Mavzular tugadi", done:gSeen>0||!pg, pg},
     {k:"sent", i:"🎧", t:"10 ta gap mashqi", s:spN>=10?`Bugun ${spN} ta savol yechildi`:"Eshitish, bo'sh joy, gap tuzish", done:spN>=10},
@@ -1703,7 +1704,8 @@ function planWire(el){
   el.querySelectorAll("[data-nq]").forEach(b=>b.onclick=()=>{ LS.set("newN",+b.dataset.nq); renderFolders(); renderReview(); });
   const tabTo=t=>$(`nav.tabs button[data-tab=${t}]`).click();
   el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.plan;
-    if(k==="words"){ const it=planItems()[0]; if(!it.done) startSession(false); else moreWords(); return; }
+    if(k==="words"){ const it=planItems().find(x=>x.k==="words"); if(!it.done) startSession(false); else moreWords(); return; }
+    if(k==="fix"){ fxOpen(); return; }
     if(k==="gram"){ const pg=planGram(); if(pg) openGram(pg.g.id); else tabTo("grammar"); return; }
     if(k==="sent"){ try{ await loadSP(); }catch(e){} tabTo("practice"); const pool=SPD?spPool(LS.get("spSel","all")):[]; sp=pool.length?{mode:"test", view:"q", sel:LS.get("spSel","all"), n:10, list:makeSPQ(pool,10), i:0, ok:0}:{mode:"test",view:"setup",sel:"all",n:10}; renderSP(); window.scrollTo(0,0); return; }
     try{ await loadSP(); }catch(e){} tabTo("practice");
@@ -1869,7 +1871,8 @@ function lvNext(r){ // darajani o'tdimi: 10 tadan 7+; 5–6 bo'lsa yana 5 savol 
   if(n===10?ok>=7:ok>=10){ r.lv=r.L; if(r.L<6){ r.L++; lvRound(r,r.L); return false; } }
   return true; }
 function lvFinish(r){ const h=LS.get("lvHist",[]), seen=LS.get("lvSeen",{}); r.q.forEach(x=>seen[x.id]=(seen[x.id]||0)+1); LS.set("lvSeen",seen);
-  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4,5,6].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); scheduleSync(); }
+  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4,5,6].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null);
+  fxMark(r.q.map(q=>{ const x=lvQ(q.id), g=x.g&&gFind(x.g); return [g?"g:"+g.id:"b:"+x.id,r.ans[q.id]===0,x.l,x.s==="l"]; }).filter(z=>z[0][0]==="g"||lvQ(z[0].slice(2)).s!=="g")); scheduleSync(); }
 async function renderLV(){
   if(String(lv.view).startsWith("tx")) return renderTX();
   const el=$("#tab-practice"); $("#folders").classList.add("hidden");
@@ -1922,7 +1925,7 @@ function lvResView(el){
   const bar=(a,b)=>`<div class="lv-bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
   el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel lv-res" style="margin-top:10px"><small>Sizning darajangiz</small><div class="lv-big">${n?LVN[n][0]:"A1 gacha"}</div><b>${n?`${LVN[n][1]} · ${LVN[n][2]}`:"TOPIK 1급 ga hali tayyorlanish kerak"}</b>
       <p class="muted">${nx?`Keyingi maqsad: ${lvName(nx)}. ${nxs[1]?`Bu darajada ${nxs[1]} savoldan ${nxs[0]} tasini topdingiz.`:"Bu natija eski, 4급 gacha bo'lgan testdan. Yuqorisini bilish uchun qayta topshiring."}`:"Bu testdagi eng yuqori daraja."}</p></div>
-    <button class="btn primary" data-anopen style="width:100%;margin-top:12px;padding:15px">💡 Zaif tomonlarim va maslahat ›</button>
+    <button class="btn primary" data-anopen style="width:100%;margin-top:12px;padding:15px">💡 Zaif tomonlarim va maslahat ›</button>${bad.length?`<button class="btn" data-fxopen style="width:100%;margin-top:8px;padding:15px">🔧 Xatolarimni yopish rejasi ›</button>`:""}
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Darajalar bo'yicha</h3>${[1,2,3,4,5,6].map(L=>{ const [a,b]=lvScore(r,L); return `<div class="lv-row"><span>${lvName(L)}</span>${bar(a,b)}<em>${b?`${a}/${b} ${L<=n?"✅":""}`:"—"}</em></div>`; }).join("")}
       <h3 style="margin:16px 0 8px">Ko'nikmalar bo'yicha</h3>${sk.map(([s,a,b])=>`<div class="lv-row"><span>${LVS[s]}</span>${bar(a,b)}<em>${a}/${b}</em></div>`).join("")}
       ${weak&&weak[1]<weak[2]?`<p style="margin:12px 0 0;font-size:14px">💡 Eng ko'p e'tibor kerak: <b>${LVS[weak[0]]}</b></p>`:""}</div>
@@ -1935,7 +1938,7 @@ function lvResView(el){
 
 /* ===== DARAJA BO'YICHA O'ZLASHTIRISH TESTI (TOPIK 1–6급, foizda) ===== */
 let TXB=null;
-const TXS={...LVS,w:"Koreyscha → o'zbekcha",u:"O'zbekcha → koreyscha",h:"Eshitib topish"}, txL=x=>x.s==="l"||x.s==="h", txRK=m=>m?"txRunW":"txRun";
+const TXS={...LVS,w:"Koreyscha → o'zbekcha",u:"O'zbekcha → koreyscha",h:"Eshitib topish"}, txL=x=>x.s==="l"||x.s==="h", txRK=m=>m==="f"?"txRunF":m?"txRunW":"txRun";
 const txW1=c=>!/^-|-$|[·\/]/.test(c.ko); // qo'shimcha va juft yozuvlar test variantiga tushmaydi
 const TXM=()=>LS.get("txM",{}), txLast=l=>(LS.get("txHist",{})[l]||[])[0];
 const txTopics=l=>grams.filter(g=>g.num&&!/^(39|40)\./.test(g.num)&&gLev(g)===l&&(g.quiz||[]).length), txWords=l=>uniqKo(cards.filter(c=>tlv(c)===l&&!String(c.id).startsWith("w-sfx-")&&txW1(c)));
@@ -1947,10 +1950,11 @@ function txBtn(){ return `<button class="lv-open" data-txopen="0"><i>📊</i><sp
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txopen]"); if(!b) return; const from=lv?lv.from:tab, l=+b.dataset.txopen; sp=null; pr=null; lv={view:l?"txs":"tx",l,m:b.dataset.txm||"",from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 // avval hali tekshirilmagan, keyin xato qilingan, oxirida to'g'ri topilganlari
 function txOrder(list,key){ const m=TXM(), w=x=>{ const a=m[key(x)]; return !a?0:!a[0]?1:2+a[1]/1e13; }; return shuffle(list).sort((a,b)=>w(a)-w(b)); }
+function txQG(g){ const q=fixCloze(shuffle((g.quiz||[]).filter(q=>q.sentence&&q.answer&&(q.options||[]).length>=3))[0]||{}); return q.answer?{s:"g",k:"g:"+g.id,g:g.id,n:[g.num],q:q.sentence,h:q.uz||"",a:q.answer,o:shuffle([q.answer,...q.options.filter(x=>x!==q.answer)].slice(0,4)),e:`${cleanTitle(g.title)} — ${g.name_uz||g.meaning||""}`}:null; }
+const txQB=x=>({s:x.s,k:"b:"+x.id,n:x.n||[],t:x.t,q:x.q,a:x.o[0],o:shuffle(x.o),e:x.e});
 function txBuild(l,n,noL){
   const plan=noL?{g:.4,v:.3,r:.3,l:0}:{g:.35,v:.25,r:.2,l:.2}, N=s=>Math.round(n*plan[s]), out=[];
-  for(const g of txOrder(txTopics(l),g=>"g:"+g.id).slice(0,N("g"))){ const q=fixCloze(shuffle(g.quiz.filter(q=>q.sentence&&q.answer&&(q.options||[]).length>=3))[0]||{}); if(!q.answer) continue;
-    out.push({s:"g",k:"g:"+g.id,g:g.id,n:[g.num],q:q.sentence,h:q.uz||"",a:q.answer,o:shuffle([q.answer,...q.options.filter(x=>x!==q.answer)].slice(0,4)),e:`${cleanTitle(g.title)} — ${g.name_uz||g.meaning||""}`}); }
+  for(const g of txOrder(txTopics(l),g=>"g:"+g.id).slice(0,N("g"))){ const q=txQG(g); if(q) out.push(q); }
   const W=txWords(l), near=uniqKo(cards.filter(c=>Math.abs(tlv(c)-l)<=1&&tlv(c)&&txW1(c))), bank=s=>txOrder(TXB.filter(x=>x.l===l&&x.s===s),x=>"b:"+x.id);
   const vb=bank("v").slice(0,Math.floor(N("v")/2)).map(x=>({s:"v",k:"b:"+x.id,q:x.q,a:x.o[0],o:shuffle(x.o),e:x.e}));
   out.push(...vb);
@@ -1961,12 +1965,12 @@ function txBuild(l,n,noL){
     for(let i=b.length;i<m&&S.length>4;i++){ const x=S.shift(), d=shuffle(S).slice(0,3); out.push({s,k:"s:"+x.ko,n:[x.t],t:x.ko,q:s==="l"?"Eshitgan gapingizning tarjimasini tanlang.":"Gapning tarjimasini tanlang.",a:x.uz,o:shuffle([x.uz,...d.map(y=>y.uz)]),e:x.n||""}); } }
   return out; }
 // so'zlar testi: 3 xil savol navbat bilan
-function txBuildW(l,n,noL){ const near=uniqKo(cards.filter(c=>tlv(c)&&Math.abs(tlv(c)-l)<=1&&txW1(c))), out=[];
-  for(const c of txOrder(txWords(l),c=>"v:"+koKey(c))){ if(out.length>=n) break;
-    const cu=uzSet(c), d=shuffle(near.filter(x=>koKey(x)!==koKey(c)&&x.uz!==c.uz&&![...uzSet(x)].some(z=>cu.has(z))&&x.ko.endsWith("다")===c.ko.endsWith("다")&&x.ko.includes(" ")===c.ko.includes(" "))), p=[c], us=new Set([c.uz]);
-    for(const x of d){ if(p.length>3) break; if(!us.has(x.uz)){ us.add(x.uz); p.push(x); } } if(p.length<4) continue;
-    const s=["w","u","h"][out.length%(noL?2:3)], uk=s==="u";
-    out.push({s,k:"v:"+koKey(c),c:c.id,t:s==="h"?c.ko:"",q:uk?`«${c.uz}» koreyscha qaysi?`:s==="h"?"Eshitgan so'zingizning ma'nosi qaysi?":`${c.ko} — ma'nosi qaysi?`,a:uk?c.ko:c.uz,o:shuffle(p).map(x=>uk?x.ko:x.uz),e:`${c.ko} — ${c.uz}`}); }
+const txNear=l=>uniqKo(cards.filter(c=>tlv(c)&&Math.abs(tlv(c)-l)<=1&&txW1(c)));
+function txQV(c,s,near){ const cu=uzSet(c), d=shuffle(near.filter(x=>koKey(x)!==koKey(c)&&x.uz!==c.uz&&![...uzSet(x)].some(z=>cu.has(z))&&x.ko.endsWith("다")===c.ko.endsWith("다")&&x.ko.includes(" ")===c.ko.includes(" "))), p=[c], us=new Set([c.uz]);
+    for(const x of d){ if(p.length>3) break; if(!us.has(x.uz)){ us.add(x.uz); p.push(x); } } if(p.length<4) return null;
+    const uk=s==="u"; return {s,k:"v:"+koKey(c),c:c.id,t:s==="h"?c.ko:"",q:uk?`«${c.uz}» koreyscha qaysi?`:s==="h"?"Eshitgan so'zingizning ma'nosi qaysi?":`${c.ko} — ma'nosi qaysi?`,a:uk?c.ko:c.uz,o:shuffle(p).map(x=>uk?x.ko:x.uz),e:`${c.ko} — ${c.uz}`}; }
+function txBuildW(l,n,noL){ const near=txNear(l), out=[];
+  for(const c of txOrder(txWords(l),c=>"v:"+koKey(c))){ if(out.length>=n) break; const q=txQV(c,["w","u","h"][out.length%(noL?2:3)],near); if(q) out.push(q); }
   return out; }
 // savol matnidagi ilova so'zlari (shu daraja va undan yuqorilari oldin)
 const TXP=/^(들)?(은|는|이|가|을|를|의|에|에서|에게|께|께서|도|만|와|과|로|으로|하고|까지|부터|보다|마다|이나|나|이다|이에요|예요|입니다|이고|처럼)?$/;
@@ -1982,7 +1986,7 @@ async function txLoad(el){ if(TXB) return true; el.innerHTML=`<div class="panel"
 const txRing=(p,big)=>`<div class="tx-ring ${big?"big":""}" style="--p:${p==null?0:p};--c:${p==null?"var(--line)":txCol(p)}"><b>${p==null?"–":p+"%"}</b></div>`;
 async function renderTX(){
   const el=$("#tab-practice"); $("#folders").classList.add("hidden"); if(!await txLoad(el)||!lv||tab!=="practice"||!String(lv.view).startsWith("tx")) return;
-  if(lv.view==="txq") return txQView(el); if(lv.view==="txe") return txEnd(el); if(lv.view==="txr") return txResView(el); if(lv.view==="txs") return txLevel(el);
+  if(lv.view==="txq") return txQView(el); if(lv.view==="txx") return fxView(el); if(lv.view==="txe") return txEnd(el); if(lv.view==="txr") return txResView(el); if(lv.view==="txs") return txLevel(el);
   el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📊 TOPIK darajalarim</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Darajani tanlang va testini ishlang. Ichida ikkita test bor: umumiy (grammatika, so'z, o'qish, tinglash) va faqat so'zlar testi.</p>
     <div class="tx-list">${[1,2,3,4,5,6].map(l=>{ const a=txLast(l), run=(LS.get("txRun",null)||{}).l===l; return `<button data-txl="${l}">${txRing(a?a.pct:null)}<span><b>TOPIK ${l}급</b><small>${["","A1","A2","B1","B2","C1","C2"][l]} · ${run?"boshlangan test bor":a?`${new Date(a.at).toLocaleDateString("ru-RU")} · ${txBaho(a.pct)[1].split(":")[0]}`:"hali tekshirilmagan"}</small><small>🧠 So'zlar testi: ${txLast("w"+l)?`<b style="font-size:13px;color:${txCol(txLast("w"+l).pct)}">${txLast("w"+l).pct}%</b>`:"hali ishlanmagan"}</small></span><em>›</em></button>`; }).join("")}</div></div>`;
   $("#lvBack").onclick=lvExit; el.querySelectorAll("[data-txl]").forEach(b=>b.onclick=()=>{ lv={...lv,view:"txs",l:+b.dataset.txl,ls:1}; renderTX(); window.scrollTo(0,0); });
@@ -2014,7 +2018,7 @@ const txNums=(r,cur)=>r.q.map((_,i)=>`<button data-qi="${i}" class="${r.ans[i]!=
 const txLeft=r=>r.q.map((_,i)=>i).filter(i=>r.ans[i]==null);
 function txQView(el){
   const r=lv.r, x=r.q[r.i], N=r.q.length, L=txL(x), say=L?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.a), stop=()=>{ if(canSpeak) speechSynthesis.cancel(); };
-  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.l}급 · ${r.i+1}/${N}</span><div class="bar"><i id="txBar"></i></div><span>${TXS[x.s]}</span></div>
+  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.m==="f"?"🔧":r.l+"급"} · ${r.i+1}/${N}</span><div class="bar"><i id="txBar"></i></div><span>${TXS[x.s]}</span></div>
     <div class="tx-nav" id="txNav">${txNums(r,r.i)}</div><div class="tx-cnt"><span id="txCnt"></span><button id="txFin">Yakunlash</button></div>
     <div class="panel q-card" style="margin-top:8px">${L?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
     <div class="lv-q">${esc(x.q)}</div>${x.h?`<div class="muted" style="text-align:left;margin-top:4px">${esc(x.h)}</div>`:""}
@@ -2028,7 +2032,7 @@ function txQView(el){
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ r.ans[r.i]=x.o[+b.dataset.o]; LS.set(txRK(r.m),r); upd(); });
   nav.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>go(+b.dataset.qi));
   $("#txPrev").onclick=()=>go(r.i-1); $("#txNext").onclick=()=>go(r.i+1); $("#txFin").onclick=()=>go(N);
-  $("#lvQuit").onclick=()=>{ stop(); lv={...lv,view:"txs"}; renderTX(); window.scrollTo(0,0); };
+  $("#lvQuit").onclick=()=>{ stop(); lv={...lv,view:r.m==="f"?"txx":"txs"}; renderTX(); window.scrollTo(0,0); };
 }
 function txEnd(el){ const r=lv.r, N=r.q.length, left=txLeft(r), to=i=>{ r.i=i; lv={...lv,view:"txq"}; renderTX(); window.scrollTo(0,0); };
   el.innerHTML=`<button class="btn sm" id="lvBack">← Savollarga qaytish</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">${left.length?`${left.length} ta savol javobsiz`:"Hamma savolga javob berdingiz"}</h3><p class="muted" style="margin:0 0 10px;font-size:14px">${N} savoldan ${N-left.length} tasiga javob berildi. Raqamni bosib, istalgan savolga qaytish va javobni o'zgartirish mumkin.${left.length?" Javobsiz savol xato hisoblanadi.":""}</p>
@@ -2040,35 +2044,90 @@ function txEnd(el){ const r=lv.r, N=r.q.length, left=txLeft(r), to=i=>{ r.i=i; l
 function txFinish(r){ const m=TXM(), H=LS.get("txHist",{}), at=Date.now(), sk={}; let ok=0;
   r.q.forEach((x,i)=>{ const g=r.ans[i]===x.a; if(g) ok++; m[x.k]=[g?1:0,at]; const a=sk[x.s]||(sk[x.s]=[0,0]); a[1]++; if(g) a[0]++;
     if(x.g) logG(x.g,g); if(x.c){ const c=cards.find(z=>z.id===x.c); if(c&&!g&&!isNew(c)) markWrong(c); } });
+  fxMark(r.q.map((x,i)=>[x.k,r.ans[i]===x.a,x.l||r.l,x.s==="l"]));
   const pct=Math.round(ok/r.q.length*100); r.pct=pct; r.ok=ok; r.sk=sk; const hk=(r.m||"")+r.l; r.prev=(H[hk]||[])[0]||null;
-  H[hk]=[{at,pct,n:r.q.length,sk},...(H[hk]||[])].slice(0,10); LS.set("txM",m); LS.set("txHist",H); LS.set(txRK(r.m),null); scheduleSync(); }
+  if(r.m!=="f") H[hk]=[{at,pct,n:r.q.length,sk},...(H[hk]||[])].slice(0,10); LS.set("txM",m); LS.set("txHist",H); LS.set(txRK(r.m),null); scheduleSync(); }
 function txResView(el){
-  const r=lv.r, l=r.l, wm=r.m==="w", [em,bt]=(wm?txBahoW:txBaho)(r.pct), Z=r.q.map((x,i)=>({x,i,a:r.ans[i],ok:r.ans[i]===x.a})), bad=Z.filter(z=>!z.ok), d=r.prev?r.pct-r.prev.pct:0, f=lv.f||"all";
+  const r=lv.r, l=r.l, wm=r.m==="w", fm=r.m==="f", [em,bt]=fm?[r.pct===100?"🎉":"🔧",r.pct===100?"Hammasini topdingiz!":"To'g'ri topilganlari yopilishga yaqinlashdi, xatolari ertaga yana rejaga tushadi."]:(wm?txBahoW:txBaho)(r.pct), Z=r.q.map((x,i)=>({x,i,a:r.ans[i],ok:r.ans[i]===x.a})), bad=Z.filter(z=>!z.ok), d=r.prev?r.pct-r.prev.pct:0, f=lv.f||"all";
   const sk=Object.keys(TXS).filter(s=>r.sk[s]), pc=s=>r.sk[s][0]/r.sk[s][1], low=[...sk].sort((a,b)=>pc(a)-pc(b))[0], nm=L=>L.map(i=>i+1).join(", ");
   // xatolar qaysi darslarga tegishli: grammatika savoli — asosiy, matn/suhbatdagisi — yordamchi
   const GS=new Map(), WS=new Map(); for(const z of bad){ for(const n of z.x.n||[]){ const g=gFind(n); if(!g) continue; const e=GS.get(g.id)||{g,d:0,q:[]}; if(z.x.s==="g") e.d=1; e.q.push(z.i); GS.set(g.id,e); } z.kw=txKW(z.x,l); for(const c of z.kw){ const main=!!z.x.c||z.x.s==="v"; if(!main&&tlv(c)<l&&!isNew(c)) continue; const e=WS.get(c.id)||{c,m:0}; if(main) e.m=1; WS.set(c.id,e); } }
-  const gs=[...GS.values()].sort((a,b)=>b.d-a.d||b.q.length-a.q.length).slice(0,12), ws=[...WS.values()].sort((a,b)=>b.m-a.m).slice(0,wm?100:24).map(e=>e.c), rl=["r","l"].filter(s=>r.sk[s]&&pc(s)<.8), need=Math.ceil(r.q.length*.8)-r.ok; let k=0;
+  const gs=[...GS.values()].sort((a,b)=>b.d-a.d||b.q.length-a.q.length).slice(0,12), ws=[...WS.values()].sort((a,b)=>b.m-a.m).slice(0,wm?100:24).map(e=>e.c), rl=["r","l"].filter(s=>!fm&&r.sk[s]&&pc(s)<.8), need=Math.ceil(r.q.length*.8)-r.ok; let k=0;
   const step=(t,h)=>`<div class="tx-sp"><b><i>${++k}</i>${t}</b>${h}</div>`;
   const tags=z=>[...(z.x.n||[]).map(gFind).filter(Boolean).map(g=>`<span class="gref tx-tag" data-gref="${esc(g.id)}">📘 ${esc(txG(g))} · ${esc(cleanTitle(g.title))}</span>${ibTag(g)}`),...(z.ok&&!z.x.c?[]:z.kw||txKW(z.x,l)).map(c=>`<span class="tx-tag w" data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b>${z.x.c?"":" "+esc(c.uz)} · ${esc(txWL(c))}</span>`)].join("");
-  el.innerHTML=`<button class="btn sm" id="lvBack">← TOPIK ${l}급</button><div class="panel lv-res" style="margin-top:10px">${txRing(r.pct,1)}<b style="font-size:18px">${em} TOPIK ${l}급${wm?" so'zlari":""}: ${r.pct}%</b><p>${bt}</p><p class="muted">${r.q.length} savoldan ${r.ok} tasi to'g'ri${r.prev?` · o'tgan safar ${r.prev.pct}% ${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:"(o'zgarmadi)"}`:""}</p></div>
+  el.innerHTML=`<button class="btn sm" id="lvBack">← ${fm?"Xatolarimni yopish":`TOPIK ${l}급`}</button><div class="panel lv-res" style="margin-top:10px">${txRing(r.pct,1)}<b style="font-size:18px">${em} ${fm?"Xatolar testi":`TOPIK ${l}급${wm?" so'zlari":""}`}: ${r.pct}%</b><p>${bt}</p><p class="muted">${r.q.length} savoldan ${r.ok} tasi to'g'ri${r.prev?` · o'tgan safar ${r.prev.pct}% ${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:"(o'zgarmadi)"}`:""}</p></div>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">${wm?"Savol turi bo'yicha":"Ko'nikmalar bo'yicha"}</h3>${sk.map(s=>{ const [a,b]=r.sk[s], p=Math.round(a/b*100); return `<div class="lv-row"><span>${TXS[s]}</span><div class="lv-bar"><i style="width:${p}%;background:${txCol(p)}"></i></div><em>${p}% · ${a}/${b}</em></div>`; }).join("")}</div>
-    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧭 Endi nima qilish kerak</h3><p style="margin:0 0 4px;font-size:14.5px">${r.pct===100?"Bitta ham xato yo'q. Aniqroq bilish uchun ko'proq savolli testni ham ishlab ko'ring.":need>0?`80% ga yetish uchun ${need} ta to'g'ri javob yetmadi. Eng zaif joyingiz: <b>${TXS[low]}</b>.`:"80% dan o'tdingiz. Faqat quyidagi xatolarni yopib qo'ying."}</p>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧭 Endi nima qilish kerak</h3><p style="margin:0 0 4px;font-size:14.5px">${fm?(bad.length?"Quyidagilarni yana bir ko'rib chiqing.":"To'g'ri topilganlar 3 kundan keyin yana bir marta so'raladi, shundan keyin yopiladi."):r.pct===100?"Bitta ham xato yo'q. Aniqroq bilish uchun ko'proq savolli testni ham ishlab ko'ring.":need>0?`80% ga yetish uchun ${need} ta to'g'ri javob yetmadi. Eng zaif joyingiz: <b>${TXS[low]}</b>.`:"80% dan o'tdingiz. Faqat quyidagi xatolarni yopib qo'ying."}</p>
       ${gs.length?step("Shu darslarni qayta o'qing",gs.map(({g,d,q})=>`<div class="lv-g gref" data-gref="${esc(g.id)}">${esc(txG(g))} · ${esc(cleanTitle(g.title))} ${ibTag(g)} ›<small>${d?`${nm(q)}-savolda xato`:`${nm(q)}-savol matnida bor`}</small></div>`).join("")):""}
       ${ws.length?step(`Shu ${ws.length} ta so'zni yodlang`,`<div class="an-w" style="margin-top:8px">${ws.map(c=>`<span data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" id="txW" style="width:100%;margin-top:10px">So'zlarni yodlash</button>`):""}
       ${rl.map(s=>step(s==="r"?"O'qishni mashq qiling":"Tinglashni mashq qiling",`<p class="muted" style="margin:4px 0 8px;font-size:14px">${s==="r"?`${l}급 hikoyasini tarjimasiz o'qing, keyin tarjimasi bilan solishtiring.`:`${l}급 gaplarini matnga qaramay tinglang, keyin takrorlab ayting.`}</p><button class="btn" data-txgo="${s==="r"?"story":"sent"}" style="width:100%">${s==="r"?`📖 ${l}급 hikoyasi`:`🧩 ${l}급 gaplari mashqi`}</button>`)).join("")}
-      ${step(r.pct>=80?(l<6?`${l+1}급 ga o'ting`:"Natijani mustahkamlang"):"Testni qayta ishlang",`<p class="muted" style="margin:4px 0 0;font-size:14px">${r.pct>=80?(l<6?`Xatolarni yopgach, ${l+1}급 ${wm?"so'zlarini":"darslarini"} boshlang.`:"Haftada bir marta yangi savollar bilan qayta tekshiring."):"2–3 kun takrorlagandan keyin yangi savollar bilan qayta tekshiring."}</p>`)}</div>
+      ${bad.length||fm?`<button class="btn primary" data-fxopen style="width:100%;margin-top:12px">🔧 Xatolarimni yopish rejasi</button>${fm?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">${bad.length} ta xato kunlik rejaga qo'shildi: kuniga ${FXG} ta dars va ${FXW} ta so'zgacha.</p>`}`:""}
+      ${fm?"":step(r.pct>=80?(l<6?`${l+1}급 ga o'ting`:"Natijani mustahkamlang"):"Testni qayta ishlang",`<p class="muted" style="margin:4px 0 0;font-size:14px">${r.pct>=80?(l<6?`Xatolarni yopgach, ${l+1}급 ${wm?"so'zlarini":"darslarini"} boshlang.`:"Haftada bir marta yangi savollar bilan qayta tekshiring."):"2–3 kun takrorlagandan keyin yangi savollar bilan qayta tekshiring."}</p>`)}</div>
     <div class="panel" style="margin-top:12px" id="txAns"><h3 style="margin:0 0 8px">Barcha javoblar</h3><div class="tx-nav grid">${Z.map(z=>`<button data-rj="${z.i}" class="${z.ok?"ok":"no"}">${z.i+1}</button>`).join("")}</div>
       <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:10px">${[["all","Hammasi",Z.length],["no","Xato",bad.length],["ok","To'g'ri",r.ok]].map(([v,t,n])=>`<button data-rf="${v}" class="${f===v?"on":""}">${t} (${n})</button>`).join("")}</div>
       ${Z.map(z=>{ const {x,a,i,ok}=z; return `<div class="lv-w ${f!=="all"&&(f==="ok")!==ok?"hidden":""}" data-ri="${i}" data-rok="${ok?1:0}"><small><b class="tx-n ${ok?"ok":"no"}">${i+1}</b> ${TXS[x.s]}</small>${x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}<div>${esc(x.q)} ${txL(x)?spk(x.t.replace(/\n/g," ... ")):""}</div>${x.h?`<div class="muted">${esc(x.h)}</div>`:""}${ok?"":a!=null?`<div class="lv-no">✗ ${esc(a)}</div>`:`<div class="muted">— Javob berilmagan</div>`}<div class="lv-ok">✓ ${esc(x.a)}</div>${x.e&&!(x.c)?`<div class="lv-e">💡 ${esc(x.e)}</div>`:""}<div class="tx-tags">${tags(z)}</div></div>`; }).join("")}</div>
-    <p class="muted" style="font-size:12.5px;margin:12px 4px">Foiz — shu ilovadagi ${l}급 ${wm?"so'zlari":"materiali"} bo'yicha taxminiy baho, rasmiy TOPIK bali emas. ${r.q.length<40?"20 savolda bitta javob 5% ga teng, shuning uchun savol ko'p bo'lsa, natija aniqroq bo'ladi. ":""}${wm?"":"Yozish va gapirish tekshirilmaydi."}</p>
-    <button class="btn primary" id="lvAgain" style="width:100%">Yana test (yangi savollar)</button>`;
-  $("#lvBack").onclick=$("#lvAgain").onclick=()=>{ lv={...lv,view:"txs"}; renderTX(); window.scrollTo(0,0); };
+    <p class="muted ${fm?"hidden":""}" style="font-size:12.5px;margin:12px 4px">Foiz — shu ilovadagi ${l}급 ${wm?"so'zlari":"materiali"} bo'yicha taxminiy baho, rasmiy TOPIK bali emas. ${r.q.length<40?"20 savolda bitta javob 5% ga teng, shuning uchun savol ko'p bo'lsa, natija aniqroq bo'ladi. ":""}${wm?"":"Yozish va gapirish tekshirilmaydi."}</p>
+    <button class="btn primary" id="lvAgain" style="width:100%;margin-top:12px">${fm?"Rejaga qaytish":"Yana test (yangi savollar)"}</button>`;
+  $("#lvBack").onclick=$("#lvAgain").onclick=()=>{ lv={...lv,view:fm?"txx":"txs"}; renderTX(); window.scrollTo(0,0); };
   const w=$("#txW"); if(w) w.onclick=()=>txLearn(ws,1);
   const flt=v=>{ lv.f=v; el.querySelectorAll("[data-rf]").forEach(b=>b.classList.toggle("on",b.dataset.rf===v)); el.querySelectorAll("[data-ri]").forEach(e=>e.classList.toggle("hidden",v!=="all"&&(v==="ok")!==(e.dataset.rok==="1"))); };
   el.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>flt(b.dataset.rf));
   el.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{ const e=el.querySelector(`[data-ri="${b.dataset.rj}"]`); if(e.classList.contains("hidden")) flt("all"); window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); });
   el.querySelectorAll("[data-txc]").forEach(b=>b.onclick=()=>openCard(b.dataset.txc));
   el.querySelectorAll("[data-txgo]").forEach(b=>b.onclick=()=>tkGo(b.dataset.txgo,l));
+}
+/* ===== XATOLARIMNI YOPISH (test xatolari -> o'qish -> qisqa test) ===== */
+// LS fx: {"g:<id>"|"v:<so'z>"|"b:<savol>"|"s:<gap>": {l daraja, at xato vaqti, s 0 ochiq / 1 yarim / 2 yopilgan, d keyingi tekshiruv, m o'zgargan}}
+const FXG=2, FXW=10, FXT=20, dayStart=(t=Date.now())=>new Date(dayKey(t)+"T00:00").getTime(), fxDays=(n,t)=>{ const d=new Date(dayStart(t)); d.setDate(d.getDate()+n); return d.getTime(); };
+function fxAll(){ let F=LS.get("fx",null); if(F||!grams.length||!cards.length) return F||{};
+  F={}; const m=TXM(); for(const k in m) if(!m[k][0]){ const id=k.slice(2), g=k[0]==="g"&&grams.find(x=>x.id===id), c=k[0]==="v"&&cards.find(x=>koKey(x)===id), l=g?gLev(g):c?tlv(c):k[0]==="b"?+id.replace(/^x/,"")[0]:0; if(l) F[k]={l,at:m[k][1],s:0,d:0,m:m[k][1]}; } // eski test xatolari
+  LS.set("fx",F); return F; }
+function fxMark(list){ // [[kalit, to'g'rimi, daraja]] — har testdan keyin
+  const F=fxAll(), now=Date.now(); for(const [k,ok,l,h] of list){ const e=F[k];
+    if(!ok){ F[k]={l:e?e.l:l,at:now,s:0,d:0,m:now,...(h&&k[0]==="b"?{h:1}:{})}; continue; }
+    if(!e||e.s===2) continue; if(e.s===0){ e.s=1; e.d=fxDays(3); e.m=now; } else if(e.d<=now){ e.s=2; e.m=now; } }
+  LS.set("fx",F); }
+function fxState(){ const now=Date.now(), t0=dayStart(), L=[], F=fxAll(), last={}, noL=LS.get("lvNoL",!canSpeak||muted());
+  for(const c of cards){ const k=koKey(c); if((c.last||0)>(last[k]||0)) last[k]=c.last; }
+  for(const k in F){ const e=F[k], z={k,...e}, id=k.slice(2);
+    if(k[0]==="g"){ z.g=grams.find(g=>g.id===id); if(!z.g) continue; z.r=(z.g.seen||0)>e.at?z.g.seen:0; }
+    else if(k[0]==="v"){ z.c=cards.find(c=>koKey(c)===id); if(!z.c) continue; z.r=(last[id]||0)>e.at?last[id]:0; }
+    z.due=e.s===1?e.d:e.s===0?fxDays(1,z.r||e.at):0; L.push(z); }
+  const op=L.filter(z=>z.s<2), tst=op.filter(z=>(z.s===1||z.r||!(z.g||z.c))&&!(z.h&&noL)), srt=(a,b)=>a.l-b.l||a.at-b.at, st=f=>{ const A=op.filter(z=>z.s===0&&z[f]), done=A.filter(z=>z.r>=t0).length; return [A.filter(z=>!z.r).sort(srt),done]; };
+  const [G,gd]=st("g"), [W,wd]=st("c"), T=tst.filter(z=>z.due<=now).sort(srt);
+  return {L,op,G,W,T,tg:G.slice(0,Math.max(0,FXG-gd)),tw:W.slice(0,Math.max(0,FXW-wd)),closed:L.length-op.length,half:op.filter(z=>z.s===1).length,
+    next:tst.filter(z=>z.due>now).map(z=>z.due).sort((a,b)=>a-b)[0]||0}; }
+const fxSub=f=>[f.tg.length?`${f.tg.length} ta dars`:"",f.tw.length?`${f.tw.length} ta so'z`:"",f.T.length?`${Math.min(FXT,f.T.length)} savollik test`:""].filter(Boolean).join(" · ");
+function fxPlan(){ const f=fxState(); if(!f.op.length) return null; const s=fxSub(f); return {k:"fix",i:"🔧",t:"Xatolarimni yopish",s:(s||"Bugungi qismi bajarildi")+` · ${f.L.length} tadan ${f.closed} tasi yopildi`,done:!s}; }
+function fxOpen(){ const from=lv?lv.from:tab; sp=null; pr=null; lv={view:"txx",from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); }
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-fxopen]")) fxOpen(); });
+function fxQuiz(list){ const noL=LS.get("lvNoL",!canSpeak||muted()), out=[]; let i=0;
+  for(const z of list){ if(out.length>=FXT) break; const id=z.k.slice(2); let q=null;
+    if(z.g) q=txQG(z.g); else if(z.c) q=txQV(z.c,["w","u","h"][i++%(noL?2:3)],txNear(z.l));
+    else if(z.k[0]==="b"){ const x=TXB.find(x=>x.id===id); if(x) q=txQB(x); }
+    else { const A=((SPD&&SPD.s)||[]).filter(x=>isTk(x.t)&&tkL(x.t)===z.l), x=A.find(x=>x.ko===id); if(x) q={s:"r",k:z.k,n:[x.t],t:x.ko,q:"Gapning tarjimasini tanlang.",a:x.uz,o:shuffle([x.uz,...shuffle(A.filter(y=>y.uz!==x.uz)).slice(0,3).map(y=>y.uz)]),e:x.n||""}; }
+    if(q&&!(noL&&q.s==="l")) out.push({...q,l:z.l}); }
+  return out; }
+function fxView(el){
+  const f=fxState(), run=LS.get("txRunF",null), p=f.L.length?Math.round(f.closed/f.L.length*100):0, W=f.tw.map(z=>z.c), s0=f.op.filter(z=>z.s===0), fmt=t=>{ const n=Math.round((dayStart(t)-dayStart())/DAY); return n<=1?"ertaga":n+" kundan keyin"; }; let k=0;
+  const lvls=[1,2,3,4,5,6].map(l=>{ const A=f.L.filter(z=>z.l===l); return [l,A.filter(z=>z.s===2).length,A.filter(z=>z.s===1).length,A.length]; }).filter(x=>x[3]);
+  const step=(t,h,ok)=>`<div class="tx-sp"><b><i>${ok?"✓":++k}</i>${t}</b>${h}</div>`, gd=f.op.some(z=>z.g&&z.r>=dayStart()), wd=f.op.some(z=>z.c&&z.r>=dayStart());
+  const lv1=[...lvls].filter(x=>x[1]===x[3]).map(x=>x[0]);
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button>${!f.L.length?`<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">🔧 Xatolarimni yopish</h3><p class="muted" style="margin:0 0 12px">Hozircha xato yo'q. Test ishlasangiz, xatolaringiz shu yerga o'zi tushadi va kunlik rejaga bo'linadi.</p><button class="btn primary" data-txopen="0" style="width:100%">📊 TOPIK testini ishlash</button></div>`:`
+    <div class="panel tx-top" style="margin-top:10px">${txRing(p,1)}<div><h3 style="margin:0">🔧 Xatolarimni yopish</h3><p class="muted" style="margin:4px 0 0">${f.L.length} ta kamchilikdan <b>${f.closed} tasi yopildi</b>${f.half?`, ${f.half} tasi yarmida`:""}</p></div></div>
+    <div class="panel" style="margin-top:12px">${f.op.length?`<h3 style="margin:0 0 2px">Bugun</h3>${fxSub(f)?"":`<p style="margin:4px 0 0">✅ Bugungi qismi bajarildi.${f.next?` Keyingi test ${fmt(f.next)}.`:""}</p>`}
+      ${f.tg.length?step(`${f.tg.length} ta darsni o'qing`,f.tg.map(z=>`<div class="lv-g gref" data-gref="${esc(z.g.id)}">${esc(txG(z.g))} · ${esc(cleanTitle(z.g.title))} ${ibTag(z.g)} ›</div>`).join("")):gd?step("Bugungi darslar o'qildi","",1):""}
+      ${W.length?step(`${W.length} ta so'zni yodlang`,`<div class="an-w" style="margin-top:8px">${W.map(c=>`<span data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" id="fxW" style="width:100%;margin-top:10px">So'zlarni yodlash</button>`):wd?step("Bugungi so'zlar yodlandi","",1):""}
+      ${run?step("Boshlangan test bor",`<button class="btn primary" id="fxC" style="width:100%;margin-top:8px">Davom etish</button>`):f.T.length?step("Qisqa test",`<p class="muted" style="margin:4px 0 8px;font-size:14px">Avval xato qilgan ${Math.min(FXT,f.T.length)} ta savolingiz bo'yicha.</p><button class="btn primary" id="fxT" style="width:100%">Tekshirish — ${Math.min(FXT,f.T.length)} savol</button>`):f.next&&fxSub(f)?`<p class="muted" style="margin:12px 0 0;font-size:14px">Keyingi qisqa test ${fmt(f.next)}.</p>`:""}
+      ${!run&&s0.length&&!f.T.length?`<button class="btn" id="fxN" style="width:100%;margin-top:12px">Kutmasdan hozir tekshirish</button>`:""}`
+      :`<h3 style="margin:0 0 4px">🎉 Hamma xato yopildi</h3><p class="muted" style="margin:0 0 10px">Endi testni yangi savollar bilan qayta ishlang va foizingiz qanchaga ko'tarilganini ko'ring.</p>`}
+      ${lv1.length?lv1.map(l=>`<button class="btn ${f.op.length?"":"primary"}" data-txopen="${l}" style="width:100%;margin-top:10px">📊 ${l}급 xatolari yopildi — testni qayta ishlash</button>`).join(""):""}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 6px">Darajalar bo'yicha</h3>${lvls.map(([l,c,h,n])=>`<div class="lv-row"><span>${l}급</span><div class="lv-bar tx-b"><i style="width:${c/n*100}%"></i><u style="width:${h/n*100}%;background:var(--amber)"></u></div><em>${c}/${n}</em></div>`).join("")}
+      <p class="muted" style="margin:10px 0 0;font-size:13px">Xato ikki marta, orasida kamida 3 kun bilan to'g'ri topilganda yopiladi: bir marta topish tasodif bo'lishi mumkin. Sariq — bir marta topilgan. Yana xato bo'lsa, ro'yxatga qaytadi.</p></div>
+    ${f.op.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Yopilmaganlar (${f.op.length})</h3><div class="tx-tags">${f.op.filter(z=>z.g).map(z=>`<span class="gref tx-tag" data-gref="${esc(z.g.id)}">📘 ${esc(txG(z.g))} · ${esc(cleanTitle(z.g.title))}</span>`).join("")}${f.op.filter(z=>z.c).slice(0,60).map(z=>`<span class="tx-tag" data-txc="${esc(z.c.id)}"><b class="ko">${esc(z.c.ko)}</b> ${esc(z.c.uz)}</span>`).join("")}${(n=>n?`<span class="tx-tag" style="cursor:default">📖 ${n} ta o'qish, tinglash va boshqa savol</span>`:"")(f.op.filter(z=>!z.g&&!z.c).length)}</div></div>`:""}`}`;
+  const start=list=>{ const q=fxQuiz(list); if(!q.length){ notice("Bu savollar tinglash uchun: avval ovozni yoqing"); return; } const r={l:q[0].l,m:"f",q,i:0,ans:[]}; LS.set("txRunF",r); lv={...lv,view:"txq",r}; renderTX(); window.scrollTo(0,0); }, on=(s,fn)=>{ const b=$(s); if(b) b.onclick=fn; };
+  on("#lvBack",lvExit); on("#fxW",()=>txLearn(W)); on("#fxT",()=>start(f.T)); on("#fxN",()=>start(s0)); on("#fxC",()=>{ run.i=Math.min(run.i,run.q.length-1); lv={...lv,view:"txq",r:run}; renderTX(); window.scrollTo(0,0); });
+  el.querySelectorAll("[data-txc]").forEach(b=>b.onclick=()=>openCard(b.dataset.txc));
 }
 /* ===== TAHLIL VA MASLAHAT (zaif tomonlar, nima o'qish, nima yodlash, haftalik reja) ===== */
 let ANG=null;
@@ -2124,13 +2183,14 @@ function anWords(d){ // yodlash uchun yangi so'zlar: maqsad darajaga mos
   const t=d.target||1, kn=new Set(cards.filter(c=>!isNew(c)).map(koKey)), nw=d.u.filter(c=>isNew(c)&&!kn.has(koKey(c))), les=c=>+c.lesson||0;
   const a=nw.filter(c=>tlv(c)===t).sort((x,y)=>(les(x)||99)-(les(y)||99)); return (a.length>=5?a:nw).slice(0,15); }
 function anPlan(d,iss){ // 7 kunlik reja: zaif tomonga ko'proq vaqt
-  const old=LS.get("anPlan",null), key=d.last?d.last.at:0; if(old&&old.key===key&&Date.now()-old.at<7*DAY) return old;
+  const old=LS.get("anPlan",null), key=d.last?d.last.at:0; const fx=fxState().op.length, addF=p=>{ if(fx&&!p.days.some(D=>D.some(x=>x[0]==="fix"))){ const n=Math.max(0,Math.floor((Date.now()-p.at)/DAY)); p.days.forEach((D,k)=>{ if(k>=n&&k<6) D.push(["fix","Test xatolarini yopish"]); }); p.mod=Date.now(); LS.set("anPlan",p); } return p; }; if(old&&old.key===key&&Date.now()-old.at<7*DAY) return addF(old);
   const weak=[...new Set(iss.map(x=>x.go).filter(x=>["story","gram","sent","hard"].includes(x)))], rot=[...weak,...weak,"story","gram","sent"], NM={story:"1 ta hikoya: eshitish + o'qish",gram:"1 ta grammatika mavzusi + testi",sent:"10 ta gap mashqi",hard:"Qiyin so'zlar mashqi"};
   const st=new Date(dayKey()+"T00:00").getTime(), days=[]; let i=0;
   for(let k=0;k<7;k++){ if(k===6){ days.push([["words","So'z takrori"],["res","Hafta xatolarini qayta ko'rish"]]); break; } const t=[["words",d.over.length>=30&&k<3?"Faqat so'z takrori (yangi so'zsiz)":"So'z takrori + yangi so'zlar"]]; while(t.length<3){ const x=rot[i++%rot.length]; if(!t.some(z=>z[0]===x)) t.push([x,NM[x]]); } days.push(t); }
-  const p={key,at:st,days,ok:{}}; LS.set("anPlan",p); return p; }
+  const p={key,at:st,days,ok:{}}; LS.set("anPlan",p); return addF(p); }
 function anGo(k,d){ const tabTo=t=>$(`nav.tabs button[data-tab=${t}]`).click();
   if(k==="res"){ if(d.last){ lv={...lv,view:"res",r:d.last}; renderLV(); } else { lv={...lv,view:"home"}; renderLV(); } window.scrollTo(0,0); return; }
+  if(k==="fix") return fxOpen();
   if(k==="gram"){ lv=null; tabTo("grammar"); startGTest(10); window.scrollTo(0,0); return; }
   if(k==="hard"){ const l=d.hard.slice(0,20); if(l.length&&d.u.length>=4){ lv=null; sp=null; pr={mode:"mc-uz",list:shuffle(l),i:0,score:0,answered:false,bad:[]}; renderPractice(); window.scrollTo(0,0); } return; }
   if(k==="new"){ const q=anWords(d).map(c=>c.id); if(!q.length) return; lv=null; tabTo("review"); session={queue:q,done:0,total:q.length,cur:null,flipped:false,cram:false,intro:{},undo:null}; next(); window.scrollTo(0,0); return; }
@@ -4002,9 +4062,10 @@ function mergeProg(a,b){ a=a||{}; b=b||{}; const o={}, mx=(x,y)=>{ const r={...(
   const p=a.anPlan, q=b.anPlan; o.anPlan=!p||!q?p||q||null:p.key===q.key&&p.at===q.at?{...((p.mod||0)>=(q.mod||0)?p:q)}:(p.key||0)!==(q.key||0)?((p.key||0)>(q.key||0)?p:q):(p.at>=q.at?p:q);
   const m=a.newDay, n=b.newDay; o.newDay=!m||!n?m||n||null:m.d===n.d?{d:m.d,n:Math.max(m.n||0,n.n||0)}:(m.d>n.d?m:n);
   const M={...(b.txM||{})}; for(const k in a.txM||{}) if(!M[k]||a.txM[k][1]>=M[k][1]) M[k]=a.txM[k]; o.txM=Object.fromEntries(Object.entries(M).sort((p,q)=>p[0]<q[0]?-1:1));
+  if(a.fx||b.fx){ const X={...(b.fx||{})}; for(const k in a.fx||{}){ const p=a.fx[k], q=X[k]; if(!q||p.m>q.m||(p.m===q.m&&(p.s||0)>=(q.s||0))) X[k]=p; } o.fx=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
   o.txHist={}; for(const l of [1,2,3,4,5,6,"w1","w2","w3","w4","w5","w6"]){ const z=new Map(); for(const x of [...((b.txHist||{})[l]||[]),...((a.txHist||{})[l]||[])]) z.set(x.at,x); if(z.size) o.txHist[l]=[...z.values()].sort((x,y)=>y.at-x.at).slice(0,10); }
   return o; }
-const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist"];
+const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist","fx"];
 const progLocal=()=>Object.fromEntries(PROG.map(k=>[k,LS.get(k,null)]).filter(x=>x[1]!=null));
 async function syncNow(){
   if(!tokenOk()){ if(LS.get("gsign",false)) cloudState("need"); return; }
