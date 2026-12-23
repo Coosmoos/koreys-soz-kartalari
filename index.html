@@ -618,6 +618,17 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 .ap-c span{color:var(--accent);font-weight:700;min-width:38px}
 .ap-topic:not(:empty){margin-top:14px}
 
+/* ===== daraja testi ===== */
+.lv-open{display:flex;align-items:center;gap:12px;width:100%;margin:-2px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lv-open:active{transform:scale(.99)}.lv-open i{font-style:normal;font-size:24px}.lv-open span{flex:1;min-width:0}.lv-open b{display:block;font-size:15px}.lv-open small{color:var(--muted);font-size:12.5px}.lv-open em{font-style:normal;color:var(--muted);font-size:20px}
+.lv-map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lv-map div{background:#f3f4f9;border-radius:12px;padding:10px 4px;text-align:center}.lv-map b{display:block;font-size:18px}.lv-map span,.lv-map small{display:block;font-size:11.5px;color:var(--muted)}
+.lv-chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.lv-chk input{width:20px;height:20px}
+.lv-h{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.lv-t{white-space:pre-line;background:#f3f4f9;border-radius:12px;padding:12px 14px;font-size:16.5px;line-height:1.65;text-align:left}
+.lv-q{font-size:18px;font-weight:600;line-height:1.5;margin-top:14px;text-align:left}.optsq button.lv-on{border-color:var(--accent,#4357e8);background:#eef0fe}
+.lv-res{text-align:center}.lv-big{font-size:52px;font-weight:800;line-height:1.2;color:var(--accent,#4357e8)}.lv-res p{margin:8px 0 0;font-size:14px}
+.lv-row{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;padding:6px 0;font-size:14px}.lv-row em{font-style:normal;text-align:right;font-size:13px}.lv-bar{height:8px;border-radius:8px;background:#e9ebf3;overflow:hidden}.lv-bar i{display:block;height:100%;background:var(--accent,#4357e8);border-radius:8px}
+.lv-g{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.lv-w{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}.lv-w .lv-t{font-size:15px;margin:6px 0}.lv-w small{color:var(--muted)}.lv-no{color:var(--red)}.lv-ok{color:var(--green);font-weight:600}.lv-e{font-size:14px;color:var(--muted)}
 /* ===== shadowing (YouTube) ===== */
 #tab-shadow .shbox{margin-bottom:12px}
 #shPlayerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
@@ -1535,8 +1546,8 @@ function introDone(c, known){
 }
 /* ---- bir bosishda: hikoyalar, so'zlar (mavzu / dars) ---- */
 let spFrom=null;
-function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzular</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>darslar</small></button><button data-qk="affix"><i>🧩</i><b>So'zlar</b><small>qo'shimchalar</small></button></div>`; }
-function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab;
+function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzular</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>darslar</small></button><button data-qk="affix"><i>🧩</i><b>So'zlar</b><small>qo'shimchalar</small></button></div>`+lvBtn(); }
+function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab; lv=null;
   if(k==="story"){ if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); spFrom=from==="practice"?null:from; sp={mode:"story",view:"stories"}; renderSP(); }
   else { LS.set("libGroup",k); libFolder=null; $("#search").value=""; if(tab!=="library") $(`nav.tabs button[data-tab=library]`).click(); }
   requestAnimationFrame(()=>window.scrollTo(0,0)); }); }
@@ -1661,6 +1672,77 @@ document.addEventListener("keydown", e=>{
 
 /* ================= practice ================= */
 let pr=null;
+/* ===== DARAJA TESTI (A1–B2 · TOPIK 1–4급) ===== */
+let lv=null, LVB=null;
+const LVN={1:["A1","TOPIK I","1급"],2:["A2","TOPIK I","2급"],3:["B1","TOPIK II","3급"],4:["B2","TOPIK II","4급"]}, LVS={g:"Grammatika",v:"So'z boyligi",r:"O'qish",l:"Tinglash"};
+const lvName=n=>n?`${LVN[n][0]} · ${LVN[n][2]}`:"A1 gacha";
+function lvBtn(){ const h=LS.get("lvHist",[])[0], run=LS.get("lvRun",null); return `<button class="lv-open" data-lvopen><i>🎯</i><span><b>Darajamni aniqlash</b><small>${run?"Boshlangan test bor — davom eting":h?`Oxirgi natija: ${lvName(h.lv)}`:"A1, A2, B1 yoki B2 · TOPIK 1–4급"}</small></span><em>›</em></button>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvopen]"); if(!b) return; sp=null; pr=null; lv={view:"home",from:tab}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
+const lvQ=id=>LVB.find(x=>x.id===id);
+function lvPick(L,plan,used,noL){ const seen=LS.get("lvSeen",{}), out=[];
+  for(const [s,n] of Object.entries(plan)) out.push(...shuffle(LVB.filter(x=>x.l===L&&x.s===s&&!used.includes(x.id))).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0)).slice(0,n));
+  return out.map(x=>({id:x.id,o:shuffle([0,1,2,3])})); }
+function lvRound(r,L,ext){ const plan=ext?(r.noL?{g:2,v:1,r:2}:{g:2,v:1,r:1,l:1}):(r.noL?{g:4,v:3,r:3}:{g:4,v:2,r:2,l:2});
+  r.q.push(...lvPick(L,plan,r.q.map(x=>x.id),r.noL)); }
+function lvScore(r,L){ const a=r.q.filter(x=>lvQ(x.id).l===L&&r.ans[x.id]!==undefined); return [a.filter(x=>r.ans[x.id]===0).length,a.length]; }
+function lvNext(r){ // darajani o'tdimi: 10 tadan 7+; 5–6 bo'lsa yana 5 savol (15 tadan 10+)
+  r.i++; if(r.i<r.q.length) return false;
+  const [ok,n]=lvScore(r,r.L);
+  if(n===10&&(ok===5||ok===6)){ lvRound(r,r.L,true); return false; }
+  if(n===10?ok>=7:ok>=10){ r.lv=r.L; if(r.L<4){ r.L++; lvRound(r,r.L); return false; } }
+  return true; }
+function lvFinish(r){ const h=LS.get("lvHist",[]), seen=LS.get("lvSeen",{}); r.q.forEach(x=>seen[x.id]=(seen[x.id]||0)+1); LS.set("lvSeen",seen);
+  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); }
+async function renderLV(){
+  const el=$("#tab-practice"); $("#folders").classList.add("hidden");
+  if(!LVB){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Test yuklanmoqda…</div>`; try{ const r=await fetch("level.json",{cache:"no-cache"}); LVB=await r.json(); }catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return; } if(!lv||tab!=="practice") return; }
+  if(lv.view==="q") return lvQView(el);
+  if(lv.view==="res") return lvResView(el);
+  const run=LS.get("lvRun",null), h=LS.get("lvHist",[]), noL=LS.get("lvNoL",!canSpeak||muted());
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">🎯 Darajamni aniqlash</h3>
+    <p class="muted" style="margin:0 0 12px;font-size:14px">Savollar A1 dan boshlanadi va siz o'tgan sari qiyinlashadi. Qiyin bo'lib qolganda test o'zi to'xtaydi va darajangizni aytadi. 10–60 savol, taxminan 5–25 daqiqa.</p>
+    <div class="lv-map">${[1,2,3,4].map(n=>`<div><b>${LVN[n][0]}</b><span>${LVN[n][1]}</span><small>${LVN[n][2]}</small></div>`).join("")}</div>
+    <label class="lv-chk"><input type="checkbox" id="lvL" ${noL?"":"checked"}> 🎧 Tinglash savollari ham bo'lsin</label>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Bilmagan savolda taxmin qilmang, «Bilmayman» ni bosing — natija aniqroq chiqadi.</p>
+    ${run?`<button class="btn primary" id="lvCont" style="width:100%;margin-top:14px">Davom etish — ${run.i+1}-savol</button>`:""}<button class="btn ${run?"":"primary"}" id="lvGo" style="width:100%;margin-top:${run?8:14}px">${run?"↺ Boshidan boshlash":"Testni boshlash"}</button></div>
+    ${h.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Natijalarim</h3>${h.map(x=>`<div class="lv-h"><span>${new Date(x.at).toLocaleDateString("ru-RU")}</span><b>${lvName(x.lv)}</b></div>`).join("")}<button class="btn" id="lvLast" style="width:100%;margin-top:10px">Oxirgi natija va xatolar</button></div>`:""}`;
+  $("#lvBack").onclick=lvExit;
+  $("#lvL").onchange=e=>LS.set("lvNoL",!e.target.checked);
+  const c=$("#lvCont"); if(c) c.onclick=()=>{ lv={...lv,view:"q",r:run}; renderLV(); window.scrollTo(0,0); };
+  $("#lvGo").onclick=()=>{ const r={noL:!$("#lvL").checked,L:1,q:[],i:0,ans:{},lv:0}; lvRound(r,1); LS.set("lvRun",r); lv={...lv,view:"q",r}; renderLV(); window.scrollTo(0,0); };
+  const la=$("#lvLast"); if(la) la.onclick=()=>{ lv={...lv,view:"res",r:LS.get("lvLast",null)}; renderLV(); window.scrollTo(0,0); };
+}
+function lvExit(){ const f=lv&&lv.from; lv=null; if(canSpeak) speechSynthesis.cancel(); $("#folders").classList.remove("hidden"); if(f&&f!=="practice") $(`nav.tabs button[data-tab=${f}]`).click(); else renderPractice(); window.scrollTo(0,0); }
+function lvQView(el){
+  const r=lv.r, it=r.q[r.i], x=lvQ(it.id), say=x.s==="l"?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.o[0]);
+  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.i+1}-savol</span><div class="bar"><i style="width:${(x.l-1)*25+Math.min(24,lvScore(r,x.l)[1]*2.4)}%"></i></div><span>${LVS[x.s]}</span></div>
+    <div class="panel q-card" style="margin-top:10px">${x.s==="l"?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
+    <div class="lv-q ${/[가-힣]/.test(x.q)&&!/qaysi|qanday|nima/i.test(x.q)?"ko":""}">${esc(x.q)}</div>
+    <div class="optsq one">${it.o.map(k=>`<button class="${ko?"ko":""}" data-o="${k}">${esc(x.o[k])}</button>`).join("")}</div>
+    <button class="btn" id="lvDk" style="width:100%;margin-top:12px">Bilmayman</button></div>`;
+  if(say){ $("#lvPlay").onclick=()=>speak(say); speak(say); }
+  let done=false; const ans=k=>{ if(done) return; done=true; if(canSpeak) speechSynthesis.cancel(); r.ans[x.id]=k; if(lvNext(r)){ lvFinish(r); lv={...lv,view:"res"}; } else LS.set("lvRun",r); renderLV(); window.scrollTo(0,0); };
+  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ b.classList.add("lv-on"); setTimeout(()=>ans(+b.dataset.o),160); });
+  $("#lvDk").onclick=()=>ans(-1);
+  $("#lvQuit").onclick=()=>{ if(canSpeak) speechSynthesis.cancel(); lv={view:"home",from:lv.from}; renderLV(); window.scrollTo(0,0); };
+}
+function lvResView(el){
+  const r=lv.r, n=r.lv||0, bad=r.q.map(x=>lvQ(x.id)).filter(x=>x&&r.ans[x.id]!==0), nx=n<4?n+1:0;
+  const sk=Object.keys(LVS).map(s=>{ const a=r.q.filter(x=>lvQ(x.id).s===s); return [s,a.filter(x=>r.ans[x.id]===0).length,a.length]; }).filter(x=>x[2]);
+  const weak=[...sk].sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0], gs=[...new Set(bad.map(x=>x.g).filter(Boolean))].map(gFind).filter(Boolean), nxs=nx?lvScore(r,nx):null;
+  const bar=(a,b)=>`<div class="lv-bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel lv-res" style="margin-top:10px"><small>Sizning darajangiz</small><div class="lv-big">${n?LVN[n][0]+(n===4?"+":""):"A1 gacha"}</div><b>${n?`${LVN[n][1]} · ${LVN[n][2]}${n===4?" yoki undan yuqori":""}`:"TOPIK 1급 ga hali tayyorlanish kerak"}</b>
+      <p class="muted">${nx?`Keyingi maqsad: ${lvName(nx)}. ${nxs[1]?`Bu darajada ${nxs[1]} savoldan ${nxs[0]} tasini topdingiz.`:""}`:"Test B2 gacha tekshiradi. Undan yuqorisini bu test aniqlay olmaydi."}</p></div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Darajalar bo'yicha</h3>${[1,2,3,4].map(L=>{ const [a,b]=lvScore(r,L); return `<div class="lv-row"><span>${lvName(L)}</span>${bar(a,b)}<em>${b?`${a}/${b} ${L<=n?"✅":""}`:"—"}</em></div>`; }).join("")}
+      <h3 style="margin:16px 0 8px">Ko'nikmalar bo'yicha</h3>${sk.map(([s,a,b])=>`<div class="lv-row"><span>${LVS[s]}</span>${bar(a,b)}<em>${a}/${b}</em></div>`).join("")}
+      ${weak&&weak[1]<weak[2]?`<p style="margin:12px 0 0;font-size:14px">💡 Eng ko'p e'tibor kerak: <b>${LVS[weak[0]]}</b></p>`:""}</div>
+    ${gs.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">📘 Shu mavzularni takrorlang</h3>${gs.map(g=>`<div class="lv-g gref" data-gref="${esc(g.id)}">${esc(g.num)} · ${esc(g.title)} ›</div>`).join("")}</div>`:""}
+    ${bad.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">Topilmagan savollar (${bad.length})</h3>${bad.map(x=>{ const a=r.ans[x.id]; return `<div class="lv-w"><small>${LVN[x.l][0]} · ${LVS[x.s]}</small>${x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}<div>${esc(x.q)} ${x.s==="l"?spk(x.t.replace(/\n/g," ... ")):""}</div>${a>0?`<div class="lv-no">✗ ${esc(x.o[a])}</div>`:`<div class="muted">— Bilmayman</div>`}<div class="lv-ok">✓ ${esc(x.o[0])}</div><div class="lv-e">💡 ${esc(x.e)}</div></div>`; }).join("")}</div>`:""}
+    <p class="muted" style="font-size:12.5px;margin:12px 4px">Bu — taxminiy baho, rasmiy TOPIK natijasi emas. Savollar shu ilova uchun yozilgan; yozish va gapirish tekshirilmaydi. TOPIK va CEFR mosligi ham taxminiy.</p>
+    <button class="btn primary" id="lvAgain" style="width:100%">Qayta topshirish</button>`;
+  $("#lvBack").onclick=lvExit; $("#lvAgain").onclick=()=>{ lv={view:"home",from:lv.from}; renderLV(); window.scrollTo(0,0); };
+}
+
 /* ===== GAP MASHQI (darslik gaplari: tinglash, test, hikoya) ===== */
 let sp=null, SPD=null;
 const ttsRate = () => LS.get("ttsRate", .9);
@@ -1741,7 +1823,7 @@ function simHTML(g, compact){ const L=(g.similar||[]).map(z=>({...z,g:gFind(z.nu
 function gLinks(t){ return esc(t||"").replace(/\(([^()]*)\)/g,(m,inner)=>"("+inner.replace(/(^|[^\d.])((?:1[89]|[2-6]\d)(?:\.\d)?)(?![\d.%])/g,(x,pre,n)=>{ const g=gFind(n); return g?`${pre}<span class="gref" data-gref="${g.id}" title="${esc(g.title)}">${n}</span>`:x; })+")"); }
 document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-gref]"); if(!r) return; e.preventDefault(); e.stopPropagation();
   if(tab==="grammar" && gOpen){ if(r.dataset.gref===gOpen) return; gStack.push({id:gOpen,y:window.scrollY}); openGram(r.dataset.gref); return; }
-  if(sp) sp.y=window.scrollY; gReturn="sp"; gStack=[]; openGram(r.dataset.gref); }, true);
+  if(sp) sp.y=window.scrollY; else if(lv) lv.y=window.scrollY; gReturn="sp"; gStack=[]; openGram(r.dataset.gref); }, true);
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
@@ -1903,6 +1985,8 @@ function nWire(root,id,key,cb){ const b=root.querySelector("#"+id); if(!b) retur
 function renderPractice(){
   const el=$("#tab-practice"), pool=cards.filter(inFolder);
   if(sp){ renderSP(); return; }
+  if(lv&&pr) lv=null;
+  if(lv){ renderLV(); return; }
   if(!pr){
     const hard=pool.length>=4?uniqKo(pool.filter(c=>(c.lapses||0)+(c.miss||0)>=2)):[];
     el.innerHTML=quickHTML()+`<div class="panel">
@@ -2826,9 +2910,9 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
 function renderGDetail(){
   const g=grams.find(x=>x.id===gOpen); if(!g){ gOpen=null; renderGrammar(); return; }
   $("#tab-grammar").innerHTML = `
-    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gStack.length?`← ${esc((grams.find(z=>z.id===gStack[gStack.length-1].id)||{}).num||"")} mavzuga qaytish`:gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
+    <button class="btn sm ${gReturn?"primary":""}" id="gBack">${gStack.length?`← ${esc((grams.find(z=>z.id===gStack[gStack.length-1].id)||{}).num||"")} mavzuga qaytish`:gReturn?(sp&&sp.view==="story"?"↩ Hikoyaga qaytish":!sp&&lv?"↩ Test natijasiga qaytish":"↩ Gapga qaytish"):"← Orqaga"}</button>
     <div class="panel" style="margin-top:10px">${gramBody(g, true)}
-      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
+      ${gReturn?`<button class="btn primary" id="gRet" style="margin-top:14px;width:100%">${sp&&sp.view==="story"?"↩ O'qiyotgan hikoyamga qaytish":!sp&&lv?"↩ Test natijasiga qaytish":"↩ O'qiyotgan gapimga qaytish"}</button>`:""}
       <div class="row" style="margin-top:14px">
         <button class="btn sm primary" id="gTest" ${gramQuestions(g.id).length||settings.key?"":"disabled"}>✍️ Shu mavzu bo'yicha test (${Math.max(gramQuestions(g.id).length, settings.key?7:0)}+)</button>
         <button class="btn sm" id="gMore">➕ Yana 8 ta savol</button>
@@ -2855,7 +2939,7 @@ function renderGDetail(){
       const t=x=>`${esc(x.num||"")} ${esc(x.title||"")}`;
       return `<div class="g-nav">${pv?`<button class="btn" data-gnav="${esc(pv.id)}"><small>← Oldingi mavzu</small><b>${t(pv)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-gnav="${esc(nx.id)}"><small>Keyingi mavzu →</small><b>${t(nx)}</b></button>`:"<span></span>"}</div>`; })()}`;
   $("#tab-grammar").querySelectorAll("[data-gnav]").forEach(b=>b.onclick=()=>{ gOpen=b.dataset.gnav; const n=grams.find(x=>x.id===gOpen); if(n){ n.seen=Date.now(); persistGram(n).catch(()=>{}); } renderGrammar(); window.scrollTo(0,0); });
-  const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); const y=(sp&&sp.y)||0; requestAnimationFrame(()=>window.scrollTo(0,y)); };
+  const back2sp=()=>{ gReturn=null; gOpen=null; $(`nav.tabs button[data-tab=practice]`).click(); const y=(sp?sp.y:lv&&lv.y)||0; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   $("#gBack").onclick=()=>{ if(gStack.length){ const t=gStack.pop(); gOpen=t.id; renderGrammar(); requestAnimationFrame(()=>window.scrollTo(0,t.y)); return; } if(gReturn) return back2sp(); gOpen=null; renderGrammar(); const y=gListY; requestAnimationFrame(()=>window.scrollTo(0,y)); };
   if($("#gRet")) $("#gRet").onclick=back2sp;
   const ask=async()=>{
@@ -3837,8 +3921,8 @@ function appBack(){
   if(cfmOpen){ cfmOpen(); return true; }
   if($("#modal").classList.contains("on")){ const y=window.scrollY, x=$("#mx"); x?x.click():closeModal(); requestAnimationFrame(()=>window.scrollTo(0,y)); return true; }
   if(foldersOpen){ foldersOpen=false; renderFolders(); return true; }
-  for(const q of ["#gBack","#spBack","#libBack","#nBack"]){ const e=vis(q); if(e){ e.click(); return true; } }
-  for(const q of ["#spQ","#gpQ","#nQuit","#gStop"]){ const e=vis(q); if(e){ e.click(); return true; } }
+  for(const q of ["#gBack","#spBack","#libBack","#nBack","#lvBack"]){ const e=vis(q); if(e){ e.click(); return true; } }
+  for(const q of ["#spQ","#gpQ","#nQuit","#gStop","#lvQuit"]){ const e=vis(q); if(e){ e.click(); return true; } }
   if(tab==="practice" && pr){ pr=null; renderAll(); return true; }
   if(tab==="review" && session){ session=null; renderAll(); return true; }
   if(tab!=="review"){ $(`nav.tabs button[data-tab=review]`).click(); window.scrollTo(0,0); return true; }
