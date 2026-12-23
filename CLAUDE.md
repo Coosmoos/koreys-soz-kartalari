@@ -46,3 +46,4 @@ Google hisobi (Gmail ko'rsatish/almashtirish) · PWA · darslik to'plami (`apply
 - Tezkor tugmalar (`quickHTML/quickWire`: Hikoyalar, So'zlar mavzu/dars) Takror va Mashq tepasida; `spFrom` — hikoyalardan qaytish joyi.
 - So'z yasovchi qo'shimchalar (-장, -원, -하다, 불- …): `AFX` konstantasi (index.html) → papka id `S:<id>`, so'zlar ko bo'yicha yig'iladi (mavjud kartalar ham); yangi so'zlar seed'da papka `t-yasama`, qo'shimcha kartasi id `w-sfx-<id>`. Lug'at guruhi LS libGroup="affix".
 - Hikoyalar: har darsga ikkita — `L<n>` (oddiy) va `L<n>b` (`lvl:2`, murakkabroq, 9 gap); `stories[]` da yonma-yon turadi.
+- Vaqt iboralari: papka `t-vaqtibora` (⏳, 114 so'z; yangilari id `w-vq…`, note "⏳ …"), `lesson` — ibora uchraydigan dars; darsda uchramaganlarida lesson yo'q (yangi so'z navbatida 63-o'rin). Fasl/ob-havo `t-vaqt` da qoldi.

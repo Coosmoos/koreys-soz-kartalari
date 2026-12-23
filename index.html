@@ -1514,7 +1514,7 @@ function startSession(cram, extra){
   else {
     const due = dueCards().sort((a,b)=>(a.due||0)-(b.due||0));
     // yangi so'zlar: avval o'zingiz qo'shganlar, keyin darslar tartibida, keyin TOPIK ro'yxati
-    const rank=c=>c.folder==="t-yasama"?900:c.topik?1000+c.topik:(c.lesson?+c.lesson:0);
+    const rank=c=>c.folder==="t-yasama"?900:c.topik?1000+c.topik:(c.lesson?+c.lesson:c.folder==="t-vaqtibora"?63:0);
     const old=uniqKo(due.filter(c=>!isNew(c))), ok=new Set(old.map(koKey));
     const nw=uniqKo(due.filter(isNew).sort((a,b)=>rank(a)-rank(b))).filter(c=>!ok.has(koKey(c)));
     q = [...old, ...nw.slice(0, newLeft()+(extra||0))].map(c=>c.id);
@@ -3778,7 +3778,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
 }
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-62-v21";
+const SEED_ID="18-62-v22";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
