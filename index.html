@@ -274,7 +274,7 @@ body.hide-roman .roman:not(.show), body.hide-roman .ex .r:not(.show), body.hide-
 .ex .r{font-size:12px;color:var(--muted)}
 .ex .u{font-size:13.5px;color:var(--t-4b5061);margin-top:1px}
 .sec-t{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:14px 0 2px}
-.review-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.review-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .bar{height:5px;background:var(--b-e6e8ef);border-radius:9px;overflow:hidden;flex:1;margin:0 12px}
 .bar i{display:block;height:100%;background:var(--red);transition:width .3s}
 .flip{perspective:1400px;cursor:pointer;max-width:520px;margin:0 auto}
@@ -735,6 +735,14 @@ html,body{overflow-x:clip}
 .tx-ring{--s:58px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,var(--paper) 76%,transparent 77% 100%),conic-gradient(var(--c) calc(var(--p)*1%),var(--b-e9ebf3) 0)}.tx-ring b{font-size:14.5px}.tx-ring.big{--s:112px;margin:0 auto 10px}.tx-ring.big b{font-size:27px}
 .tx-list{display:grid;gap:8px}.tx-list button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font:inherit;color:inherit;text-align:left;cursor:pointer}.tx-list span{flex:1;min-width:0}.tx-list b{font-size:16px}.tx-list small{display:block;color:var(--muted);font-size:13px}.tx-list em{font-style:normal;color:var(--muted);font-size:20px}
 .tx-top{display:flex;align-items:center;gap:16px}.tx-top .tx-ring.big{margin:0;--s:92px}.tx-top .tx-ring.big b{font-size:22px}.tx-hs{margin:6px 0 0;font-size:14px}
+.tx-nav{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding:2px;scrollbar-width:none}.tx-nav::-webkit-scrollbar{display:none}.tx-nav.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));overflow:visible;margin-top:0}
+.tx-nav button{flex:none;min-width:40px;height:40px;padding:0 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--muted);font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}.tx-nav .has{background:var(--b-eef0fe);border-color:transparent;color:var(--ink)}.tx-nav .cur{border-color:var(--accent,#4357e8);box-shadow:0 0 0 1px var(--accent,#4357e8)}.tx-nav .ok{background:var(--green-soft);border-color:transparent;color:var(--green)}.tx-nav .no{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.tx-cnt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}.tx-cnt button{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;padding:8px 4px;cursor:pointer}
+.tx-go{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:12px}.tx-go .btn:disabled{opacity:.4}
+.tx-n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:8px;margin-right:4px}.tx-n.ok{background:var(--green-soft);color:var(--green)}.tx-n.no{background:var(--red-soft);color:var(--red)}
+.tx-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.tx-tags:empty{display:none}.tx-tag{padding:6px 10px;border-radius:10px;background:var(--b-f0f2f8);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+.tx-sp{padding:12px 0 4px}.tx-sp>b{display:flex;align-items:center;gap:8px;font-size:15.5px}.tx-sp>b i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--b-eef0fe);font-size:14px}.tx-sp .lv-g{text-decoration:none}.tx-sp .lv-g small{display:block;color:var(--muted);font-size:13px}[data-txc]{cursor:pointer}
+.tx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;font-size:13px;color:var(--muted)}.tx-st b{display:block;font-size:22px;color:var(--ink)}
 .tx-b{display:flex}.tx-b i{background:var(--green)!important;border-radius:0!important}.tx-b u{display:block;height:100%;background:var(--red);opacity:.7}
 .tx-tp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tx-tp span{padding:6px 10px;border-radius:10px;background:var(--b-f0f2f8);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none;cursor:pointer}.tx-tp .ok{background:var(--green-soft);color:var(--green)}.tx-tp .no{background:var(--red-soft);color:var(--red)}
 #tab-practice .lv-row:has(em){grid-template-columns:104px 1fr 84px}
@@ -1795,7 +1803,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="/"){ e.preventDefault(); if(tab!=="grammar"||gOpen||gPr||gSession){ if(tab!=="library") $("nav.tabs button[data-tab=library]").click(); $("#search").focus(); } else { if(!$("#gSearchIn")){ LS.set("gPart","ib"); renderGrammar(); } $("#gSearchIn")?.focus(); } return; }
   if($("#modal").classList.contains("on")||cfmOpen) return;
   if(/^[1-6]$/.test(e.key)){ const o=[...document.querySelectorAll("section:not(.hidden) .optsq button")].filter(x=>x.offsetParent!==null), b=o[+e.key-1]; if(b&&!b.disabled) b.click(); return; }
-  if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement.offsetParent||document.activeElement.closest(".optsq,.flip,[data-plan]"))){ const b=vis("#spN,#inOk,#nextQ,#spNext"); if(b){ e.preventDefault(); b.click(); } }
+  if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement.offsetParent||document.activeElement.closest(".optsq,.flip,[data-plan]"))){ const b=vis("#spN,#inOk,#nextQ,#spNext,#txNext"); if(b){ e.preventDefault(); b.click(); } }
 });
 
 /* ================= practice ================= */
@@ -1829,13 +1837,13 @@ function tkHead(l){ const G=tkMap().L[l], ibn=G.filter(g=>!isTk(g.num)).length, 
   return `<div class="panel tk-h"><b style="font-size:17px">TOPIK ${l}급 ni tugatish uchun</b><p class="muted" style="margin:3px 0 10px;font-size:13.5px">Uchta qadamni bajaring: darslar, so'zlar, test.</p>
     ${h}${row("exam","O'zlashtirish testi","80% va undan yuqori — daraja egallandi",tx?tx.pct:0,100,!!tx&&tx.pct>=80,tx?tx.pct+"%":"—")}
     ${nx?`<button class="btn primary" data-gx="next" style="width:100%;margin-top:12px">${done?"Davom etish":"Boshlash"}: ${tkNo(nx)[1]}-dars · ${esc(cleanTitle(nx.title))} ›</button>`:`<p style="margin:12px 0 0;text-align:center">🎉 Barcha mavzular o'qilgan. Endi testda tekshirib ko'ring.</p>`}
-    <div class="quick" style="margin:12px 0 0;grid-template-columns:repeat(3,1fr)"><button data-gx="test"><i>✍️</i><b>Grammatika testi</b><small>${all} ta darsdan</small></button><button data-gx="sent"><i>🧩</i><b>Gaplar</b><small>mashq</small></button><button data-gx="story"><i>📖</i><b>Hikoya</b><small>2 ta</small></button></div></div>`; }
+    <div class="quick" style="margin:12px 0 0;grid-template-columns:repeat(2,1fr)"><button data-gx="wexam"><i>🧠</i><b>So'zlar testi</b><small>${txLast("w"+l)?`oxirgisi ${txLast("w"+l).pct}%`:`${l}급 so'zlari`}</small></button><button data-gx="test"><i>✍️</i><b>Grammatika testi</b><small>${all} ta darsdan</small></button><button data-gx="sent"><i>🧩</i><b>Gaplar</b><small>mashq</small></button><button data-gx="story"><i>📖</i><b>Hikoya</b><small>2 ta</small></button></div></div>`; }
 const tkLegend=l=>tkMap().L[l].some(g=>!isTk(g.num))?`<div class="ib-leg" id="tkSeg"><span class="ib-tag">IB 45.2-dars</span> belgisi — bu dars Ibrat Farzandlarida ham bor (45-dars, 2-mavzu). Belgisi yo'q dars faqat shu yerda.</div>`:"";
 async function tkGo(k,l){ const to=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
   if(k==="test"){ startGTest(LS.get("gN",20),txTopics(l)); window.scrollTo(0,0); return; }
   if(k==="list"){ const s=$("#tkSeg")||$("#tab-grammar .g-list2"); if(s) window.scrollTo({top:s.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); return; }
   if(k==="next"){ const g=tkMap().L[l].find(g=>!gRead(g)); if(g){ gListY=0; openGram(g.id); } return; }
-  if(k==="exam"){ sp=null; pr=null; lv={view:"txs",l,from:"grammar"}; to("practice"); return; }
+  if(k==="exam"||k==="wexam"){ sp=null; pr=null; lv={view:"txs",l,m:k==="wexam"?"w":"",from:"grammar"}; to("practice"); return; }
   if(k==="words"){ LS.set("libGroup","topik"); $("#search").value=""; to("library"); libFolder="K:"+l; renderLibrary(); return; }
   try{ await loadSP(); }catch(e){ notice("Internetni tekshiring"); return; } lv=null; pr=null;
   if(k==="story") sp={mode:"story",view:"story",sid:`L${l}01`}; else { const n=LS.get("spN",10), pool=spPool(l+"01"); sp={mode:"test",view:"q",sel:l+"01",n,list:makeSPQ(pool,n),i:0,ok:0}; }
@@ -1917,92 +1925,141 @@ function lvResView(el){
 
 /* ===== DARAJA BO'YICHA O'ZLASHTIRISH TESTI (TOPIK 1–6급, foizda) ===== */
 let TXB=null;
+const TXS={...LVS,w:"Koreyscha → o'zbekcha",u:"O'zbekcha → koreyscha",h:"Eshitib topish"}, txL=x=>x.s==="l"||x.s==="h", txRK=m=>m?"txRunW":"txRun";
 const txW1=c=>!/^-|-$|[·\/]/.test(c.ko); // qo'shimcha va juft yozuvlar test variantiga tushmaydi
 const TXM=()=>LS.get("txM",{}), txLast=l=>(LS.get("txHist",{})[l]||[])[0];
 const txTopics=l=>grams.filter(g=>g.num&&!/^(39|40)\./.test(g.num)&&gLev(g)===l&&(g.quiz||[]).length), txWords=l=>uniqKo(cards.filter(c=>tlv(c)===l&&!String(c.id).startsWith("w-sfx-")&&txW1(c)));
 const txBaho=p=>p>=90?["🏆","A'lo: bu darajani egallagansiz"]:p>=80?["✅","Yaxshi: keyingi darajaga o'tsangiz bo'ladi"]:p>=60?["💪","O'rtacha: asosini bilasiz, lekin bo'shliqlar bor"]:p>=40?["📚","Yarim yo'lda: xato mavzularni takrorlang"]:["🌱","Boshlanish: bu daraja hali o'rganilmagan"];
+const txBahoW=p=>p>=90?["🏆","A'lo: bu daraja so'zlarini juda yaxshi bilasiz"]:p>=80?["✅","Yaxshi: so'zlarning ko'pini bilasiz"]:p>=60?["💪","O'rtacha: har kuni shu daraja so'zlarini takrorlang"]:p>=40?["📚","Yarim yo'lda: ko'p so'z hali yodlanmagan"]:["🌱","Boshlanish: avval shu daraja so'zlarini yodlang"];
 const txCol=p=>p>=80?"var(--green)":p>=60?"var(--accent,#4357e8)":p>=40?"var(--amber)":"var(--red)";
 const txAll=()=>[1,2,3,4,5,6].filter(l=>txLast(l)).map(l=>`${l}급 ${txLast(l).pct}%`).join(" · ");
 function txBtn(){ return `<button class="lv-open" data-txopen="0"><i>📊</i><span><b>TOPIK darajalarim: necha foiz?</b><small>${txAll()||"Har daraja uchun alohida test, natija foizda"}</small></span><em>›</em></button>`; }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txopen]"); if(!b) return; const from=lv?lv.from:tab, l=+b.dataset.txopen; sp=null; pr=null; lv={view:l?"txs":"tx",l,from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txopen]"); if(!b) return; const from=lv?lv.from:tab, l=+b.dataset.txopen; sp=null; pr=null; lv={view:l?"txs":"tx",l,m:b.dataset.txm||"",from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 // avval hali tekshirilmagan, keyin xato qilingan, oxirida to'g'ri topilganlari
 function txOrder(list,key){ const m=TXM(), w=x=>{ const a=m[key(x)]; return !a?0:!a[0]?1:2+a[1]/1e13; }; return shuffle(list).sort((a,b)=>w(a)-w(b)); }
 function txBuild(l,n,noL){
   const plan=noL?{g:.4,v:.3,r:.3,l:0}:{g:.35,v:.25,r:.2,l:.2}, N=s=>Math.round(n*plan[s]), out=[];
   for(const g of txOrder(txTopics(l),g=>"g:"+g.id).slice(0,N("g"))){ const q=fixCloze(shuffle(g.quiz.filter(q=>q.sentence&&q.answer&&(q.options||[]).length>=3))[0]||{}); if(!q.answer) continue;
-    out.push({s:"g",k:"g:"+g.id,g:g.id,q:q.sentence,h:q.uz||"",a:q.answer,o:shuffle([q.answer,...q.options.filter(x=>x!==q.answer)].slice(0,4)),e:`${cleanTitle(g.title)} — ${g.name_uz||g.meaning||""}`}); }
+    out.push({s:"g",k:"g:"+g.id,g:g.id,n:[g.num],q:q.sentence,h:q.uz||"",a:q.answer,o:shuffle([q.answer,...q.options.filter(x=>x!==q.answer)].slice(0,4)),e:`${cleanTitle(g.title)} — ${g.name_uz||g.meaning||""}`}); }
   const W=txWords(l), near=uniqKo(cards.filter(c=>Math.abs(tlv(c)-l)<=1&&tlv(c)&&txW1(c))), bank=s=>txOrder(TXB.filter(x=>x.l===l&&x.s===s),x=>"b:"+x.id);
   const vb=bank("v").slice(0,Math.floor(N("v")/2)).map(x=>({s:"v",k:"b:"+x.id,q:x.q,a:x.o[0],o:shuffle(x.o),e:x.e}));
   out.push(...vb);
   txOrder(W,c=>"v:"+koKey(c)).slice(0,N("v")-vb.length).forEach((c,i)=>{ const cu=uzSet(c), d=shuffle(near.filter(x=>koKey(x)!==koKey(c)&&![...uzSet(x)].some(z=>cu.has(z))&&x.ko.endsWith("다")===c.ko.endsWith("다")&&x.ko.includes(" ")===c.ko.includes(" "))).slice(0,3); if(d.length<3) return; const uk=i%2;
     out.push({s:"v",k:"v:"+koKey(c),c:c.id,q:uk?`«${c.uz}» koreyscha qaysi?`:`${c.ko} — ma'nosi qaysi?`,a:uk?c.ko:c.uz,o:shuffle([c,...d]).map(x=>uk?x.ko:x.uz),e:`${c.ko} — ${c.uz}`}); });
   const S=txOrder(((SPD&&SPD.s)||[]).filter(x=>isTk(x.t)&&tkL(x.t)===l),x=>"s:"+x.ko);
-  for(const s of ["r","l"]){ const m=N(s); if(!m) continue; const b=bank(s).slice(0,m).map(x=>({s,k:"b:"+x.id,t:x.t,q:x.q,a:x.o[0],o:shuffle(x.o),e:x.e})); out.push(...b);
-    for(let i=b.length;i<m&&S.length>4;i++){ const x=S.shift(), d=shuffle(S).slice(0,3); out.push({s,k:"s:"+x.ko,t:x.ko,q:s==="l"?"Eshitgan gapingizning tarjimasini tanlang.":"Gapning tarjimasini tanlang.",a:x.uz,o:shuffle([x.uz,...d.map(y=>y.uz)]),e:x.n||""}); } }
+  for(const s of ["r","l"]){ const m=N(s); if(!m) continue; const b=bank(s).slice(0,m).map(x=>({s,k:"b:"+x.id,n:x.n||[],t:x.t,q:x.q,a:x.o[0],o:shuffle(x.o),e:x.e})); out.push(...b);
+    for(let i=b.length;i<m&&S.length>4;i++){ const x=S.shift(), d=shuffle(S).slice(0,3); out.push({s,k:"s:"+x.ko,n:[x.t],t:x.ko,q:s==="l"?"Eshitgan gapingizning tarjimasini tanlang.":"Gapning tarjimasini tanlang.",a:x.uz,o:shuffle([x.uz,...d.map(y=>y.uz)]),e:x.n||""}); } }
   return out; }
+// so'zlar testi: 3 xil savol navbat bilan
+function txBuildW(l,n,noL){ const near=uniqKo(cards.filter(c=>tlv(c)&&Math.abs(tlv(c)-l)<=1&&txW1(c))), out=[];
+  for(const c of txOrder(txWords(l),c=>"v:"+koKey(c))){ if(out.length>=n) break;
+    const cu=uzSet(c), d=shuffle(near.filter(x=>koKey(x)!==koKey(c)&&x.uz!==c.uz&&![...uzSet(x)].some(z=>cu.has(z))&&x.ko.endsWith("다")===c.ko.endsWith("다")&&x.ko.includes(" ")===c.ko.includes(" "))), p=[c], us=new Set([c.uz]);
+    for(const x of d){ if(p.length>3) break; if(!us.has(x.uz)){ us.add(x.uz); p.push(x); } } if(p.length<4) continue;
+    const s=["w","u","h"][out.length%(noL?2:3)], uk=s==="u";
+    out.push({s,k:"v:"+koKey(c),c:c.id,t:s==="h"?c.ko:"",q:uk?`«${c.uz}» koreyscha qaysi?`:s==="h"?"Eshitgan so'zingizning ma'nosi qaysi?":`${c.ko} — ma'nosi qaysi?`,a:uk?c.ko:c.uz,o:shuffle(p).map(x=>uk?x.ko:x.uz),e:`${c.ko} — ${c.uz}`}); }
+  return out; }
+// savol matnidagi ilova so'zlari (shu daraja va undan yuqorilari oldin)
+const TXP=/^(들)?(은|는|이|가|을|를|의|에|에서|에게|께|께서|도|만|와|과|로|으로|하고|까지|부터|보다|마다|이나|나|이다|이에요|예요|입니다|이고|처럼)?$/;
+function txKW(x,l){ if(x.c){ const c=cards.find(z=>z.id===x.c); return c?[c]:[]; } if(x.s==="g") return [];
+  const T=[...new Set(((x.t||"")+" "+(x.s==="v"?x.q+" "+x.a+" "+(x.e||""):/[가-힣]/.test(x.a)?x.a:"")).match(/[가-힣]+/g)||[])];
+  const L=uniqKo(cards.filter(c=>{ const k=koKey(c); if(!/^[가-힣]+$/.test(k)||!tlv(c)) return false; if(k.endsWith("다")){ const s=k.slice(0,-1); return s.length>1&&T.some(w=>w.startsWith(s)); } return k.length>1&&T.some(w=>w.startsWith(k)&&TXP.test(w.slice(k.length))); }));
+  const m=TXM(), v=c=>(tlv(c)>=l?0:2)+(isNew(c)?0:1)+((m["v:"+koKey(c)]||[])[0]===0?-3:0); return L.sort((a,b)=>v(a)-v(b)||tlv(b)-tlv(a)).slice(0,x.s==="v"?3:5); }
+const txWL=c=>c.lesson?lsn(c.lesson):`TOPIK ${tlv(c)}급 so'zi`;
+const txG=g=>{ const p=tkNo(g); return p?`${p[0]}급 ${p[1]}-dars`:gn(g.num); };
 async function txLoad(el){ if(TXB) return true; el.innerHTML=`<div class="panel"><span class="spinner"></span> Testlar yuklanmoqda…</div>`;
   try{ const f=u=>fetch(u,{cache:"no-cache"}).then(r=>r.json()); const [a,b]=await Promise.all([f("exam.json"),f("level.json"),loadSP()]); TXB=[...a,...b.filter(x=>x.s!=="g")]; return true; }
   catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return false; } }
 const txRing=(p,big)=>`<div class="tx-ring ${big?"big":""}" style="--p:${p==null?0:p};--c:${p==null?"var(--line)":txCol(p)}"><b>${p==null?"–":p+"%"}</b></div>`;
 async function renderTX(){
   const el=$("#tab-practice"); $("#folders").classList.add("hidden"); if(!await txLoad(el)||!lv||tab!=="practice"||!String(lv.view).startsWith("tx")) return;
-  if(lv.view==="txq") return txQView(el); if(lv.view==="txr") return txResView(el); if(lv.view==="txs") return txLevel(el);
-  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📊 TOPIK darajalarim</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Darajani tanlang va testini ishlang. Natija shu darajani necha foiz bilishingizni ko'rsatadi.</p>
-    <div class="tx-list">${[1,2,3,4,5,6].map(l=>{ const a=txLast(l), run=(LS.get("txRun",null)||{}).l===l; return `<button data-txl="${l}">${txRing(a?a.pct:null)}<span><b>TOPIK ${l}급</b><small>${["","A1","A2","B1","B2","C1","C2"][l]} · ${run?"boshlangan test bor":a?`${new Date(a.at).toLocaleDateString("ru-RU")} · ${txBaho(a.pct)[1].split(":")[0]}`:"hali tekshirilmagan"}</small></span><em>›</em></button>`; }).join("")}</div></div>`;
+  if(lv.view==="txq") return txQView(el); if(lv.view==="txe") return txEnd(el); if(lv.view==="txr") return txResView(el); if(lv.view==="txs") return txLevel(el);
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📊 TOPIK darajalarim</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Darajani tanlang va testini ishlang. Ichida ikkita test bor: umumiy (grammatika, so'z, o'qish, tinglash) va faqat so'zlar testi.</p>
+    <div class="tx-list">${[1,2,3,4,5,6].map(l=>{ const a=txLast(l), run=(LS.get("txRun",null)||{}).l===l; return `<button data-txl="${l}">${txRing(a?a.pct:null)}<span><b>TOPIK ${l}급</b><small>${["","A1","A2","B1","B2","C1","C2"][l]} · ${run?"boshlangan test bor":a?`${new Date(a.at).toLocaleDateString("ru-RU")} · ${txBaho(a.pct)[1].split(":")[0]}`:"hali tekshirilmagan"}</small><small>🧠 So'zlar testi: ${txLast("w"+l)?`<b style="font-size:13px;color:${txCol(txLast("w"+l).pct)}">${txLast("w"+l).pct}%</b>`:"hali ishlanmagan"}</small></span><em>›</em></button>`; }).join("")}</div></div>`;
   $("#lvBack").onclick=lvExit; el.querySelectorAll("[data-txl]").forEach(b=>b.onclick=()=>{ lv={...lv,view:"txs",l:+b.dataset.txl,ls:1}; renderTX(); window.scrollTo(0,0); });
 }
 function txLevel(el){
-  const l=lv.l, m=TXM(), h=LS.get("txHist",{})[l]||[], T=txTopics(l), W=txWords(l), st=k=>m[k]?(m[k][0]?1:-1):0, run=LS.get("txRun",null), n=LS.get("txN",20), noL=LS.get("lvNoL",!canSpeak||muted());
+  const l=lv.l, wm=lv.m==="w", hk=wm?"w"+l:l, nk=wm?"txNW":"txN", m=TXM(), h=LS.get("txHist",{})[hk]||[], T=txTopics(l), W=txWords(l), st=k=>m[k]?(m[k][0]?1:-1):0, run=LS.get(txRK(wm),null), n=LS.get(nk,20), noL=LS.get("lvNoL",!canSpeak||muted()), has=run&&run.l===l;
   const gOk=T.filter(g=>st("g:"+g.id)===1).length, wOk=W.filter(c=>st("v:"+koKey(c))===1).length, gT=T.filter(g=>st("g:"+g.id)).length, wT=W.filter(c=>st("v:"+koKey(c))).length, bad=W.filter(c=>st("v:"+koKey(c))===-1);
   const line=(t,ok,tr,all)=>`<div class="lv-row"><span>${t}</span><div class="lv-bar tx-b"><i style="width:${all?ok/all*100:0}%"></i><u style="width:${all?(tr-ok)/all*100:0}%"></u></div><em>${ok}/${all}</em></div>`;
-  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel tx-top" style="margin-top:10px">${txRing(h[0]?h[0].pct:null,1)}<div><h3 style="margin:0">TOPIK ${l}급</h3><p class="muted" style="margin:4px 0 0">${h[0]?txBaho(h[0].pct)[1]:"Hali test ishlanmagan. Foizni bilish uchun testni boshlang."}</p>${h.length>1?`<p class="tx-hs">${h.slice(0,6).reverse().map(x=>`<b style="color:${txCol(x.pct)}">${x.pct}%</b>`).join(" → ")}</p>`:""}</div></div>
-    <div class="panel" style="margin-top:12px"><div class="lbl" style="margin-top:0">Savollar soni</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[[20,"20 · tez"],[40,"40 · aniqroq"],[60,"60 · to'liq"]].map(([v,t])=>`<button data-txn="${v}" class="${n===v?"on":""}">${t}</button>`).join("")}</div>
-      <label class="lv-chk"><input type="checkbox" id="lvL" ${noL?"":"checked"}> 🎧 Tinglash savollari ham bo'lsin</label>
-      ${run&&run.l===l?`<button class="btn primary" id="txCont" style="width:100%;margin-top:12px">Davom etish — ${run.i+1}/${run.q.length}</button>`:""}<button class="btn ${run&&run.l===l?"":"primary"}" id="txGo" style="width:100%;margin-top:${run&&run.l===l?8:12}px">${run&&run.l===l?"↺ Yangi test":"Testni boshlash"}</button></div>
-    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">Tekshirilgan material</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Yashil — to'g'ri topilgan, qizil — xato, kulrang — hali so'ralmagan. Har yangi testda avval so'ralmaganlari chiqadi.</p>${line("Grammatika",gOk,gT,T.length)}${line("So'zlar",wOk,wT,W.length)}
-      <div class="tx-tp">${T.map(g=>{ const s=st("g:"+g.id); return `<span class="gref ${s===1?"ok":s===-1?"no":""}" data-gref="${esc(g.id)}">${s===1?"✓ ":s===-1?"✗ ":""}${esc(cleanTitle(g.title))}</span>`; }).join("")}</div>
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="seg tx-md" style="grid-template-columns:1fr 1fr;margin-top:10px"><button data-txmd="" class="${wm?"":"on"}">📊 Umumiy test</button><button data-txmd="w" class="${wm?"on":""}">🧠 So'zlar testi</button></div>
+    <div class="panel tx-top" style="margin-top:10px">${txRing(h[0]?h[0].pct:null,1)}<div><h3 style="margin:0">TOPIK ${l}급${wm?" so'zlari":""}</h3><p class="muted" style="margin:4px 0 0">${h[0]?(wm?txBahoW:txBaho)(h[0].pct)[1]:"Hali test ishlanmagan. Foizni bilish uchun testni boshlang."}</p>${h.length>1?`<p class="tx-hs">${h.slice(0,6).reverse().map(x=>`<b style="color:${txCol(x.pct)}">${x.pct}%</b>`).join(" → ")}</p>`:""}</div></div>
+    <div class="panel" style="margin-top:12px"><div class="lbl" style="margin-top:0">Savollar soni</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${(wm?[[20,"20 · tez"],[50,"50 · aniqroq"],[100,"100 · to'liq"]]:[[20,"20 · tez"],[40,"40 · aniqroq"],[60,"60 · to'liq"]]).map(([v,t])=>`<button data-txn="${v}" class="${n===v?"on":""}">${t}</button>`).join("")}</div>
+      <label class="lv-chk"><input type="checkbox" id="lvL" ${noL?"":"checked"}> 🎧 ${wm?"Eshitib topish":"Tinglash"} savollari ham bo'lsin</label>
+      ${has?`<button class="btn primary" id="txCont" style="width:100%;margin-top:12px">Davom etish — ${run.q.filter((_,i)=>run.ans[i]!=null).length}/${run.q.length} javob berilgan</button>`:""}<button class="btn ${has?"":"primary"}" id="txGo" style="width:100%;margin-top:${has?8:12}px">${has?"↺ Yangi test":"Testni boshlash"}</button></div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">${wm?`${l}급 so'zlarini o'zlashtirish`:"Tekshirilgan material"}</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Yashil — to'g'ri topilgan, qizil — xato, kulrang — hali so'ralmagan. Har yangi testda avval so'ralmaganlari chiqadi.</p>${wm?"":line("Grammatika",gOk,gT,T.length)}${line("So'zlar",wOk,wT,W.length)}
+      ${wm?`<div class="tx-st"><div><b style="color:var(--green)">${wOk}</b>biladi</div><div><b style="color:var(--red)">${bad.length}</b>xato qilgan</div><div><b>${W.length-wT}</b>so'ralmagan</div></div>${bad.length?`<div class="an-w" style="margin-top:10px">${bad.slice(0,30).map(c=>`<span data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div>`:""}`
+      :`<div class="tx-tp">${T.map(g=>{ const s=st("g:"+g.id); return `<span class="gref ${s===1?"ok":s===-1?"no":""}" data-gref="${esc(g.id)}">${s===1?"✓ ":s===-1?"✗ ":""}${esc(cleanTitle(g.title))}</span>`; }).join("")}</div>`}
       ${bad.length?`<button class="btn" id="txBad" style="width:100%;margin-top:12px">🧠 Xato qilingan ${bad.length} ta so'zni yodlash</button>`:""}</div>`;
-  $("#lvBack").onclick=()=>{ if(!lv.ls) return lvExit(); lv={...lv,view:"tx",ls:0}; renderTX(); window.scrollTo(0,0); };
-  el.querySelectorAll("[data-txn]").forEach(b=>b.onclick=()=>{ LS.set("txN",+b.dataset.txn); el.querySelectorAll("[data-txn]").forEach(x=>x.classList.toggle("on",x===b)); });
+  $("#lvBack").onclick=()=>{ if(!lv.ls) return lvExit(); lv={...lv,view:"tx",ls:0,m:""}; renderTX(); window.scrollTo(0,0); };
+  el.querySelectorAll("[data-txmd]").forEach(b=>b.onclick=()=>{ lv={...lv,m:b.dataset.txmd}; renderTX(); });
+  el.querySelectorAll("[data-txc]").forEach(b=>b.onclick=()=>openCard(b.dataset.txc));
+  el.querySelectorAll("[data-txn]").forEach(b=>b.onclick=()=>{ LS.set(nk,+b.dataset.txn); el.querySelectorAll("[data-txn]").forEach(x=>x.classList.toggle("on",x===b)); });
   $("#lvL").onchange=e=>LS.set("lvNoL",!e.target.checked);
-  const c=$("#txCont"); if(c) c.onclick=()=>{ lv={...lv,view:"txq",r:run}; renderTX(); window.scrollTo(0,0); };
-  $("#txGo").onclick=()=>{ const q=txBuild(l,LS.get("txN",20),!$("#lvL").checked); if(q.length<8){ notice("Savollar yetarli emas"); return; } const r={l,q,i:0,ans:[]}; LS.set("txRun",r); lv={...lv,view:"txq",r}; renderTX(); window.scrollTo(0,0); };
+  const c=$("#txCont"); if(c) c.onclick=()=>{ run.i=Math.min(run.i,run.q.length-1); lv={...lv,view:"txq",r:run}; renderTX(); window.scrollTo(0,0); };
+  $("#txGo").onclick=()=>{ const q=(wm?txBuildW:txBuild)(l,LS.get(nk,20),!$("#lvL").checked); if(q.length<8){ notice("Savollar yetarli emas"); return; } const r={l,m:wm?"w":"",q,i:0,ans:[]}; LS.set(txRK(wm),r); lv={...lv,view:"txq",r}; renderTX(); window.scrollTo(0,0); };
   const b=$("#txBad"); if(b) b.onclick=()=>txLearn(bad);
 }
-function txLearn(L){ const q=L.slice(0,30).map(c=>c.id); lv=null; $(`nav.tabs button[data-tab=review]`).click(); session={queue:q,done:0,total:q.length,cur:null,flipped:false,cram:false,intro:{},undo:null}; next(); window.scrollTo(0,0); }
+function txLearn(L,all){ const q=L.slice(0,all?100:30).map(c=>c.id); lv=null; $(`nav.tabs button[data-tab=review]`).click(); session={queue:q,done:0,total:q.length,cur:null,flipped:false,cram:false,intro:{},undo:null}; next(); window.scrollTo(0,0); }
+const txNums=(r,cur)=>r.q.map((_,i)=>`<button data-qi="${i}" class="${r.ans[i]!=null?"has":""} ${i===cur?"cur":""}">${i+1}</button>`).join("");
+const txLeft=r=>r.q.map((_,i)=>i).filter(i=>r.ans[i]==null);
 function txQView(el){
-  const r=lv.r, x=r.q[r.i], say=x.s==="l"?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.a);
-  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.l}급 · ${r.i+1}/${r.q.length}</span><div class="bar"><i style="width:${r.i/r.q.length*100}%"></i></div><span>${LVS[x.s]}</span></div>
-    <div class="panel q-card" style="margin-top:10px">${x.s==="l"?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
+  const r=lv.r, x=r.q[r.i], N=r.q.length, L=txL(x), say=L?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.a), stop=()=>{ if(canSpeak) speechSynthesis.cancel(); };
+  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.l}급 · ${r.i+1}/${N}</span><div class="bar"><i id="txBar"></i></div><span>${TXS[x.s]}</span></div>
+    <div class="tx-nav" id="txNav">${txNums(r,r.i)}</div><div class="tx-cnt"><span id="txCnt"></span><button id="txFin">Yakunlash</button></div>
+    <div class="panel q-card" style="margin-top:8px">${L?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
     <div class="lv-q">${esc(x.q)}</div>${x.h?`<div class="muted" style="text-align:left;margin-top:4px">${esc(x.h)}</div>`:""}
-    <div class="optsq one">${x.o.map((o,i)=>`<button class="${ko?"ko":""}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
-    <button class="btn" id="lvDk" style="width:100%;margin-top:12px">Bilmayman</button></div>`;
-  if(say){ $("#lvPlay").onclick=()=>speak(say); speak(say); }
-  let done=false; const ans=v=>{ if(done) return; done=true; if(canSpeak) speechSynthesis.cancel(); r.ans[r.i]=v; r.i++; if(r.i>=r.q.length){ txFinish(r); lv={...lv,view:"txr"}; } else LS.set("txRun",r); renderTX(); window.scrollTo(0,0); };
-  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ b.classList.add("lv-on"); setTimeout(()=>ans(x.o[+b.dataset.o]),160); });
-  $("#lvDk").onclick=()=>ans(null);
-  $("#lvQuit").onclick=()=>{ if(canSpeak) speechSynthesis.cancel(); lv={...lv,view:"txs"}; renderTX(); window.scrollTo(0,0); };
+    <div class="optsq one">${x.o.map((o,i)=>`<button class="${ko?"ko":""}" data-o="${i}">${esc(o)}</button>`).join("")}</div></div>
+    <div class="tx-go"><button class="btn" id="txPrev" ${r.i?"":"disabled"}>← Oldingi</button><button class="btn primary" id="txNext"></button></div>`;
+  const nav=$("#txNav"), upd=()=>{ const left=txLeft(r).length, has=r.ans[r.i]!=null; el.querySelectorAll("[data-o]").forEach(b=>b.classList.toggle("lv-on",x.o[+b.dataset.o]===r.ans[r.i]));
+    nav.children[r.i].classList.toggle("has",has); $("#txBar").style.width=(N-left)/N*100+"%"; $("#txCnt").textContent=left?`Javob berildi: ${N-left} · qoldi: ${left}`:"Hamma savolga javob berildi"; $("#txNext").textContent=r.i===N-1?"Yakunlash →":has?"Keyingi →":"O'tkazib turish →"; };
+  const go=i=>{ stop(); if(i>=N){ lv={...lv,view:"txe"}; } else r.i=i; LS.set(txRK(r.m),r); renderTX(); window.scrollTo(0,0); };
+  upd(); nav.scrollLeft=nav.children[r.i].offsetLeft-nav.offsetLeft-nav.clientWidth/2+20;
+  if(say){ $("#lvPlay").onclick=()=>speak(say); if(r.ans[r.i]==null) speak(say); }
+  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ r.ans[r.i]=x.o[+b.dataset.o]; LS.set(txRK(r.m),r); upd(); });
+  nav.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>go(+b.dataset.qi));
+  $("#txPrev").onclick=()=>go(r.i-1); $("#txNext").onclick=()=>go(r.i+1); $("#txFin").onclick=()=>go(N);
+  $("#lvQuit").onclick=()=>{ stop(); lv={...lv,view:"txs"}; renderTX(); window.scrollTo(0,0); };
 }
+function txEnd(el){ const r=lv.r, N=r.q.length, left=txLeft(r), to=i=>{ r.i=i; lv={...lv,view:"txq"}; renderTX(); window.scrollTo(0,0); };
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Savollarga qaytish</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">${left.length?`${left.length} ta savol javobsiz`:"Hamma savolga javob berdingiz"}</h3><p class="muted" style="margin:0 0 10px;font-size:14px">${N} savoldan ${N-left.length} tasiga javob berildi. Raqamni bosib, istalgan savolga qaytish va javobni o'zgartirish mumkin.${left.length?" Javobsiz savol xato hisoblanadi.":""}</p>
+    <div class="tx-nav grid">${txNums(r,-1)}</div>
+    ${left.length?`<button class="btn primary" id="txNext" style="width:100%;margin-top:14px">${left[0]+1}-savolga o'tish (javobsiz)</button>`:""}<button class="btn ${left.length?"":"primary"}" id="${left.length?"txDone":"txNext"}" style="width:100%;margin-top:${left.length?8:14}px">${left.length?"Baribir yakunlash":"Natijani ko'rish"}</button></div>`;
+  const done=()=>{ txFinish(r); lv={...lv,view:"txr",f:"all"}; renderTX(); window.scrollTo(0,0); };
+  $("#lvBack").onclick=()=>to(Math.min(r.i,N-1)); el.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>to(+b.dataset.qi));
+  if(left.length){ $("#txNext").onclick=()=>to(left[0]); $("#txDone").onclick=done; } else $("#txNext").onclick=done; }
 function txFinish(r){ const m=TXM(), H=LS.get("txHist",{}), at=Date.now(), sk={}; let ok=0;
   r.q.forEach((x,i)=>{ const g=r.ans[i]===x.a; if(g) ok++; m[x.k]=[g?1:0,at]; const a=sk[x.s]||(sk[x.s]=[0,0]); a[1]++; if(g) a[0]++;
     if(x.g) logG(x.g,g); if(x.c){ const c=cards.find(z=>z.id===x.c); if(c&&!g&&!isNew(c)) markWrong(c); } });
-  const pct=Math.round(ok/r.q.length*100); r.pct=pct; r.ok=ok; r.sk=sk; r.prev=(H[r.l]||[])[0]||null;
-  H[r.l]=[{at,pct,n:r.q.length,sk},...(H[r.l]||[])].slice(0,10); LS.set("txM",m); LS.set("txHist",H); LS.set("txRun",null); scheduleSync(); }
+  const pct=Math.round(ok/r.q.length*100); r.pct=pct; r.ok=ok; r.sk=sk; const hk=(r.m||"")+r.l; r.prev=(H[hk]||[])[0]||null;
+  H[hk]=[{at,pct,n:r.q.length,sk},...(H[hk]||[])].slice(0,10); LS.set("txM",m); LS.set("txHist",H); LS.set(txRK(r.m),null); scheduleSync(); }
 function txResView(el){
-  const r=lv.r, l=r.l, [em,bt]=txBaho(r.pct), bad=r.q.map((x,i)=>({x,a:r.ans[i]})).filter(z=>z.a!==z.x.a), gs=[...new Set(bad.map(z=>z.x.g).filter(Boolean))].map(id=>grams.find(g=>g.id===id)).filter(Boolean), ws=bad.map(z=>z.x.c&&cards.find(c=>c.id===z.x.c)).filter(Boolean), d=r.prev?r.pct-r.prev.pct:0;
-  const sk=Object.keys(LVS).filter(s=>r.sk[s]), low=[...sk].sort((a,b)=>r.sk[a][0]/r.sk[a][1]-r.sk[b][0]/r.sk[b][1])[0];
-  el.innerHTML=`<button class="btn sm" id="lvBack">← TOPIK ${l}급</button><div class="panel lv-res" style="margin-top:10px">${txRing(r.pct,1)}<b style="font-size:18px">${em} TOPIK ${l}급: ${r.pct}%</b><p>${bt}</p><p class="muted">${r.q.length} savoldan ${r.ok} tasi to'g'ri${r.prev?` · o'tgan safar ${r.prev.pct}% ${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:"(o'zgarmadi)"}`:""}</p></div>
-    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Ko'nikmalar bo'yicha</h3>${sk.map(s=>{ const [a,b]=r.sk[s], p=Math.round(a/b*100); return `<div class="lv-row"><span>${LVS[s]}</span><div class="lv-bar"><i style="width:${p}%;background:${txCol(p)}"></i></div><em>${p}% · ${a}/${b}</em></div>`; }).join("")}
-      <p style="margin:12px 0 0;font-size:14.5px">${r.pct===100?"Bu testda bitta ham xato yo'q. Aniqroq bilish uchun 40 yoki 60 savollik testni ham ishlab ko'ring.":r.pct>=80?`Darajani egallagansiz. ${l<6?`Endi ${l+1}급 ni boshlasangiz bo'ladi, xatolarni esa yopib qo'ying.`:"Xatolarni yopsangiz, 100% ga yaqinlashasiz."}`:`80% ga yetish uchun ${Math.ceil(r.q.length*.8)-r.ok} ta to'g'ri javob yetmadi. Avval <b>${LVS[low]}</b> ustida ishlang.`}</p></div>
-    ${gs.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📘 Qayta o'qing</h3>${gs.map(g=>`<div class="lv-g gref" data-gref="${esc(g.id)}">${esc(gn(g.num))} · ${esc(cleanTitle(g.title))} ›</div>`).join("")}</div>`:""}
-    ${ws.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">🧠 Yodlang</h3><div class="an-w">${ws.map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" id="txW" style="width:100%;margin-top:10px">Shu ${ws.length} ta so'zni yodlash</button></div>`:""}
-    ${bad.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">Xato javoblar (${bad.length})</h3>${bad.map(({x,a})=>`<div class="lv-w"><small>${LVS[x.s]}</small>${x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}<div>${esc(x.q)} ${x.s==="l"?spk(x.t.replace(/\n/g," ... ")):""}</div>${x.h?`<div class="muted">${esc(x.h)}</div>`:""}${a?`<div class="lv-no">✗ ${esc(a)}</div>`:`<div class="muted">— Bilmayman</div>`}<div class="lv-ok">✓ ${esc(x.a)}</div>${x.e?`<div class="lv-e">💡 ${esc(x.e)}</div>`:""}</div>`).join("")}</div>`:""}
-    <p class="muted" style="font-size:12.5px;margin:12px 4px">Foiz — shu ilovadagi ${l}급 materiali bo'yicha taxminiy baho, rasmiy TOPIK bali emas. ${r.q.length<40?"20 savolda bitta javob 5% ga teng, shuning uchun 40–60 savolda natija aniqroq bo'ladi. ":""}Yozish va gapirish tekshirilmaydi.</p>
+  const r=lv.r, l=r.l, wm=r.m==="w", [em,bt]=(wm?txBahoW:txBaho)(r.pct), Z=r.q.map((x,i)=>({x,i,a:r.ans[i],ok:r.ans[i]===x.a})), bad=Z.filter(z=>!z.ok), d=r.prev?r.pct-r.prev.pct:0, f=lv.f||"all";
+  const sk=Object.keys(TXS).filter(s=>r.sk[s]), pc=s=>r.sk[s][0]/r.sk[s][1], low=[...sk].sort((a,b)=>pc(a)-pc(b))[0], nm=L=>L.map(i=>i+1).join(", ");
+  // xatolar qaysi darslarga tegishli: grammatika savoli — asosiy, matn/suhbatdagisi — yordamchi
+  const GS=new Map(), WS=new Map(); for(const z of bad){ for(const n of z.x.n||[]){ const g=gFind(n); if(!g) continue; const e=GS.get(g.id)||{g,d:0,q:[]}; if(z.x.s==="g") e.d=1; e.q.push(z.i); GS.set(g.id,e); } z.kw=txKW(z.x,l); for(const c of z.kw){ const main=!!z.x.c||z.x.s==="v"; if(!main&&tlv(c)<l&&!isNew(c)) continue; const e=WS.get(c.id)||{c,m:0}; if(main) e.m=1; WS.set(c.id,e); } }
+  const gs=[...GS.values()].sort((a,b)=>b.d-a.d||b.q.length-a.q.length).slice(0,12), ws=[...WS.values()].sort((a,b)=>b.m-a.m).slice(0,wm?100:24).map(e=>e.c), rl=["r","l"].filter(s=>r.sk[s]&&pc(s)<.8), need=Math.ceil(r.q.length*.8)-r.ok; let k=0;
+  const step=(t,h)=>`<div class="tx-sp"><b><i>${++k}</i>${t}</b>${h}</div>`;
+  const tags=z=>[...(z.x.n||[]).map(gFind).filter(Boolean).map(g=>`<span class="gref tx-tag" data-gref="${esc(g.id)}">📘 ${esc(txG(g))} · ${esc(cleanTitle(g.title))}</span>${ibTag(g)}`),...(z.ok&&!z.x.c?[]:z.kw||txKW(z.x,l)).map(c=>`<span class="tx-tag w" data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b>${z.x.c?"":" "+esc(c.uz)} · ${esc(txWL(c))}</span>`)].join("");
+  el.innerHTML=`<button class="btn sm" id="lvBack">← TOPIK ${l}급</button><div class="panel lv-res" style="margin-top:10px">${txRing(r.pct,1)}<b style="font-size:18px">${em} TOPIK ${l}급${wm?" so'zlari":""}: ${r.pct}%</b><p>${bt}</p><p class="muted">${r.q.length} savoldan ${r.ok} tasi to'g'ri${r.prev?` · o'tgan safar ${r.prev.pct}% ${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:"(o'zgarmadi)"}`:""}</p></div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">${wm?"Savol turi bo'yicha":"Ko'nikmalar bo'yicha"}</h3>${sk.map(s=>{ const [a,b]=r.sk[s], p=Math.round(a/b*100); return `<div class="lv-row"><span>${TXS[s]}</span><div class="lv-bar"><i style="width:${p}%;background:${txCol(p)}"></i></div><em>${p}% · ${a}/${b}</em></div>`; }).join("")}</div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧭 Endi nima qilish kerak</h3><p style="margin:0 0 4px;font-size:14.5px">${r.pct===100?"Bitta ham xato yo'q. Aniqroq bilish uchun ko'proq savolli testni ham ishlab ko'ring.":need>0?`80% ga yetish uchun ${need} ta to'g'ri javob yetmadi. Eng zaif joyingiz: <b>${TXS[low]}</b>.`:"80% dan o'tdingiz. Faqat quyidagi xatolarni yopib qo'ying."}</p>
+      ${gs.length?step("Shu darslarni qayta o'qing",gs.map(({g,d,q})=>`<div class="lv-g gref" data-gref="${esc(g.id)}">${esc(txG(g))} · ${esc(cleanTitle(g.title))} ${ibTag(g)} ›<small>${d?`${nm(q)}-savolda xato`:`${nm(q)}-savol matnida bor`}</small></div>`).join("")):""}
+      ${ws.length?step(`Shu ${ws.length} ta so'zni yodlang`,`<div class="an-w" style="margin-top:8px">${ws.map(c=>`<span data-txc="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" id="txW" style="width:100%;margin-top:10px">So'zlarni yodlash</button>`):""}
+      ${rl.map(s=>step(s==="r"?"O'qishni mashq qiling":"Tinglashni mashq qiling",`<p class="muted" style="margin:4px 0 8px;font-size:14px">${s==="r"?`${l}급 hikoyasini tarjimasiz o'qing, keyin tarjimasi bilan solishtiring.`:`${l}급 gaplarini matnga qaramay tinglang, keyin takrorlab ayting.`}</p><button class="btn" data-txgo="${s==="r"?"story":"sent"}" style="width:100%">${s==="r"?`📖 ${l}급 hikoyasi`:`🧩 ${l}급 gaplari mashqi`}</button>`)).join("")}
+      ${step(r.pct>=80?(l<6?`${l+1}급 ga o'ting`:"Natijani mustahkamlang"):"Testni qayta ishlang",`<p class="muted" style="margin:4px 0 0;font-size:14px">${r.pct>=80?(l<6?`Xatolarni yopgach, ${l+1}급 ${wm?"so'zlarini":"darslarini"} boshlang.`:"Haftada bir marta yangi savollar bilan qayta tekshiring."):"2–3 kun takrorlagandan keyin yangi savollar bilan qayta tekshiring."}</p>`)}</div>
+    <div class="panel" style="margin-top:12px" id="txAns"><h3 style="margin:0 0 8px">Barcha javoblar</h3><div class="tx-nav grid">${Z.map(z=>`<button data-rj="${z.i}" class="${z.ok?"ok":"no"}">${z.i+1}</button>`).join("")}</div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:10px">${[["all","Hammasi",Z.length],["no","Xato",bad.length],["ok","To'g'ri",r.ok]].map(([v,t,n])=>`<button data-rf="${v}" class="${f===v?"on":""}">${t} (${n})</button>`).join("")}</div>
+      ${Z.map(z=>{ const {x,a,i,ok}=z; return `<div class="lv-w ${f!=="all"&&(f==="ok")!==ok?"hidden":""}" data-ri="${i}" data-rok="${ok?1:0}"><small><b class="tx-n ${ok?"ok":"no"}">${i+1}</b> ${TXS[x.s]}</small>${x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}<div>${esc(x.q)} ${txL(x)?spk(x.t.replace(/\n/g," ... ")):""}</div>${x.h?`<div class="muted">${esc(x.h)}</div>`:""}${ok?"":a!=null?`<div class="lv-no">✗ ${esc(a)}</div>`:`<div class="muted">— Javob berilmagan</div>`}<div class="lv-ok">✓ ${esc(x.a)}</div>${x.e&&!(x.c)?`<div class="lv-e">💡 ${esc(x.e)}</div>`:""}<div class="tx-tags">${tags(z)}</div></div>`; }).join("")}</div>
+    <p class="muted" style="font-size:12.5px;margin:12px 4px">Foiz — shu ilovadagi ${l}급 ${wm?"so'zlari":"materiali"} bo'yicha taxminiy baho, rasmiy TOPIK bali emas. ${r.q.length<40?"20 savolda bitta javob 5% ga teng, shuning uchun savol ko'p bo'lsa, natija aniqroq bo'ladi. ":""}${wm?"":"Yozish va gapirish tekshirilmaydi."}</p>
     <button class="btn primary" id="lvAgain" style="width:100%">Yana test (yangi savollar)</button>`;
   $("#lvBack").onclick=$("#lvAgain").onclick=()=>{ lv={...lv,view:"txs"}; renderTX(); window.scrollTo(0,0); };
-  const w=$("#txW"); if(w) w.onclick=()=>txLearn(ws);
+  const w=$("#txW"); if(w) w.onclick=()=>txLearn(ws,1);
+  const flt=v=>{ lv.f=v; el.querySelectorAll("[data-rf]").forEach(b=>b.classList.toggle("on",b.dataset.rf===v)); el.querySelectorAll("[data-ri]").forEach(e=>e.classList.toggle("hidden",v!=="all"&&(v==="ok")!==(e.dataset.rok==="1"))); };
+  el.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>flt(b.dataset.rf));
+  el.querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{ const e=el.querySelector(`[data-ri="${b.dataset.rj}"]`); if(e.classList.contains("hidden")) flt("all"); window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); });
+  el.querySelectorAll("[data-txc]").forEach(b=>b.onclick=()=>openCard(b.dataset.txc));
+  el.querySelectorAll("[data-txgo]").forEach(b=>b.onclick=()=>tkGo(b.dataset.txgo,l));
 }
-
 /* ===== TAHLIL VA MASLAHAT (zaif tomonlar, nima o'qish, nima yodlash, haftalik reja) ===== */
 let ANG=null;
 const ANC={p:"Zarralar (은/는, 에서, 만, 보다…)",z:"Zamon va holat shakllari",b:"Gaplarni bog'lash (-아/어서, -(으)면, -느라고…)",q:"Ma'no qo'shimchalari (-고 싶다, -아/어야 되다…)"};
@@ -2501,6 +2558,7 @@ function renderLibrary(){
   if(!q && (af || /^[LK]:/.test(libFolder))){
     const kt=String(libFolder).startsWith("K:"), L=af?affixFolders():kt?topikFolders():lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
     const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi${af?"":kt?" daraja":" dars"}</small><b>${pv.emoji} ${esc(pv.name)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi${af?"":kt?" daraja":" dars"} →</small><b>${nx.emoji} ${esc(nx.name)}</b></button>`:"<span></span>"}</div>`;
+    if(kt){ const l=+libFolder.slice(2), a=txLast("w"+l); head.insertAdjacentHTML("beforeend",`<button class="btn primary" data-txopen="${l}" data-txm="w" style="width:100%;margin-top:10px">🧠 ${l}급 so'zlar testi${a?` · oxirgisi ${a.pct}%`:""}</button>`); }
     head.insertAdjacentHTML("beforeend",nav("top")); grid.insertAdjacentHTML("beforeend",nav("bot"));
     document.querySelectorAll("[data-lnav]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lnav; renderLibrary(); window.scrollTo(0,0); });
   }
@@ -3934,7 +3992,7 @@ function mergeProg(a,b){ a=a||{}; b=b||{}; const o={}, mx=(x,y)=>{ const r={...(
   const p=a.anPlan, q=b.anPlan; o.anPlan=!p||!q?p||q||null:p.key===q.key&&p.at===q.at?{...((p.mod||0)>=(q.mod||0)?p:q)}:(p.key||0)!==(q.key||0)?((p.key||0)>(q.key||0)?p:q):(p.at>=q.at?p:q);
   const m=a.newDay, n=b.newDay; o.newDay=!m||!n?m||n||null:m.d===n.d?{d:m.d,n:Math.max(m.n||0,n.n||0)}:(m.d>n.d?m:n);
   const M={...(b.txM||{})}; for(const k in a.txM||{}) if(!M[k]||a.txM[k][1]>=M[k][1]) M[k]=a.txM[k]; o.txM=Object.fromEntries(Object.entries(M).sort((p,q)=>p[0]<q[0]?-1:1));
-  o.txHist={}; for(let l=1;l<=6;l++){ const z=new Map(); for(const x of [...((b.txHist||{})[l]||[]),...((a.txHist||{})[l]||[])]) z.set(x.at,x); if(z.size) o.txHist[l]=[...z.values()].sort((x,y)=>y.at-x.at).slice(0,10); }
+  o.txHist={}; for(const l of [1,2,3,4,5,6,"w1","w2","w3","w4","w5","w6"]){ const z=new Map(); for(const x of [...((b.txHist||{})[l]||[]),...((a.txHist||{})[l]||[])]) z.set(x.at,x); if(z.size) o.txHist[l]=[...z.values()].sort((x,y)=>y.at-x.at).slice(0,10); }
   return o; }
 const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist"];
 const progLocal=()=>Object.fromEntries(PROG.map(k=>[k,LS.get(k,null)]).filter(x=>x[1]!=null));
