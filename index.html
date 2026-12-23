@@ -743,6 +743,7 @@ html,body{overflow-x:clip}
 .tx-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.tx-tags:empty{display:none}.tx-tag{padding:6px 10px;border-radius:10px;background:var(--b-f0f2f8);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
 .tx-sp{padding:12px 0 4px}.tx-sp>b{display:flex;align-items:center;gap:8px;font-size:15.5px}.tx-sp>b i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--b-eef0fe);font-size:14px}.tx-sp .lv-g{text-decoration:none}.tx-sp .lv-g small{display:block;color:var(--muted);font-size:13px}[data-txc]{cursor:pointer}
 .tx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;font-size:13px;color:var(--muted)}.tx-st b{display:block;font-size:22px;color:var(--ink)}
+.lib-gh{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px;font-size:16px}.lib-gh:first-child{margin-top:0}.lib-gh em{font-style:normal;color:var(--muted);font-size:13.5px}
 .tx-b{display:flex}.tx-b i{background:var(--green)!important;border-radius:0!important}.tx-b u{display:block;height:100%;background:var(--red);opacity:.7}
 .tx-tp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tx-tp span{padding:6px 10px;border-radius:10px;background:var(--b-f0f2f8);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none;cursor:pointer}.tx-tp .ok{background:var(--green-soft);color:var(--green)}.tx-tp .no{background:var(--red-soft);color:var(--red)}
 #tab-practice .lv-row:has(em){grid-template-columns:104px 1fr 84px}
@@ -965,10 +966,10 @@ const AFXM=new Map(AFX.map(a=>["S:"+a.id,{...a, set:new Set(a.w.map(k=>k.replace
 const affixFolders=()=>AFX.map(a=>({id:"S:"+a.id, name:a.s+" · "+a.uz, emoji:a.e}));
 const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["topik","🎓 TOPIK"],["affix","🧩 Qo'shimcha"]];
 function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
-  return id==="all" || (String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
+  return id==="all" || (String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
 function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=62))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
-function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
+function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
 function inFolder(c){ return fMatch(c,curFolder); }
 function dueCards(){ const now=Date.now(); return cards.filter(c=>inFolder(c)&&(c.due||0)<=now); }
 function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -2192,8 +2193,9 @@ function anGo(k,d){ const tabTo=t=>$(`nav.tabs button[data-tab=${t}]`).click();
   if(k==="res"){ if(d.last){ lv={...lv,view:"res",r:d.last}; renderLV(); } else { lv={...lv,view:"home"}; renderLV(); } window.scrollTo(0,0); return; }
   if(k==="fix") return fxOpen();
   if(k==="gram"){ lv=null; tabTo("grammar"); startGTest(10); window.scrollTo(0,0); return; }
-  if(k==="hard"){ const l=d.hard.slice(0,20); if(l.length&&d.u.length>=4){ lv=null; sp=null; pr={mode:"mc-uz",list:shuffle(l),i:0,score:0,answered:false,bad:[]}; renderPractice(); window.scrollTo(0,0); } return; }
-  if(k==="new"){ const q=anWords(d).map(c=>c.id); if(!q.length) return; lv=null; tabTo("review"); session={queue:q,done:0,total:q.length,cur:null,flipped:false,cram:false,intro:{},undo:null}; next(); window.scrollTo(0,0); return; }
+  if(k==="hard"){ if(d.hard.length) openAnList(k,"Ko'p xato qilgan so'zlarim","🔥",d.hard); return; }
+  if(k==="words"&&d.over.length) return openAnList(k,"Takror vaqti o'tgan so'zlar","⏰",d.over);
+  if(k==="new"){ const L=anWords(d); if(L.length) openAnList(k,"Yodlash uchun yangi so'zlar","🧠",L); return; }
   lv=null; tabTo("review"); window.scrollTo(0,0); if(k==="plan") return;
   const b=document.querySelector(`#tab-review [data-plan="${k}"]`); if(b) b.click(); }
 async function renderAN(el){
@@ -2212,10 +2214,10 @@ async function renderAN(el){
       ${read.map(z=>`<div class="lv-g gref" data-gref="${esc(z.g.id)}">${esc(gn(z.g.num))} · ${esc(cleanTitle(z.g.title))} ›<small>${z.why.join(" · ")}</small></div>`).join("")}
       ${gl.length?`<div class="sec-t">${t>=3&&t<5?`${LVN[t][0]} darajasi uchun yangi grammatika`:"Testda uchragan yuqori grammatika"}</div>${gl.map(g=>`<details class="an-d"><summary><b class="ko">${esc(g.t)}</b><span>${esc(g.uz)}</span></summary><p>🔧 ${esc(g.f)}</p>${g.ex.map(x=>`<p><b class="ko">${esc(x[0])}</b> ${spk(x[0])}<br><span class="muted">${esc(x[1])}</span></p>`).join("")}<p>💡 ${esc(g.n)}</p></details>`).join("")}`:""}</div>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧠 Nima yodlashim kerak</h3>
-      ${busy?`<p class="an-p">Hozir yangi so'z emas: avval vaqti o'tgan ${d.over.length} ta so'zni takrorlang. Ular kamaygach, yangi so'zlar shu yerda chiqadi.</p><button class="btn primary" data-an="words" style="width:100%">🔁 Takrorlashni boshlash</button>`:""}
-      ${d.hard.length?`<div class="sec-t">Ko'p xato qilgan so'zlaringiz (${d.hard.length})</div><div class="an-w">${d.hard.slice(0,12).map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn" data-an="hard" style="width:100%;margin-top:8px">🔥 Shularni mashq qilish</button>`:""}
+      ${busy?`<p class="an-p">Hozir yangi so'z emas: avval vaqti o'tgan ${d.over.length} ta so'zni takrorlang. Ular kamaygach, yangi so'zlar shu yerda chiqadi.</p><button class="btn primary" data-an="words" style="width:100%">🔁 Shu ${d.over.length} ta so'zni ko'rish</button>`:""}
+      ${d.hard.length?`<div class="sec-t">Ko'p xato qilgan so'zlaringiz (${d.hard.length})</div><div class="an-w">${d.hard.slice(0,12).map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn" data-an="hard" style="width:100%;margin-top:8px">🔥 Shu ${d.hard.length} ta so'zni ko'rish</button>`:""}
       ${tw.length?`<div class="sec-t">Testda bilmagan so'zlaringiz</div>${tw.map(x=>`<div class="an-t ko">${esc(x.e)}</div>`).join("")}`:""}
-      ${nw.length?`<div class="sec-t">${d.lvl==null?"Boshlash uchun":lvName(t)+" uchun"} yangi so'zlar</div><div class="an-w">${nw.map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" data-an="new" style="width:100%;margin-top:8px">🧠 Shu ${nw.length} ta so'zni yodlash</button>`:""}</div>
+      ${nw.length?`<div class="sec-t">${d.lvl==null?"Boshlash uchun":lvName(t)+" uchun"} yangi so'zlar</div><div class="an-w">${nw.map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn primary" data-an="new" style="width:100%;margin-top:8px">🧠 Shu ${nw.length} ta so'zni ko'rish</button>`:""}</div>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📅 7 kunlik rejam</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Kuniga 20–30 daqiqa. Zaif tomonlaringizga ko'proq vaqt ajratilgan. Bajarganingizni belgilang.</p>
       ${plan.days.map((D,k)=>`<div class="an-day ${k===today?"on":""}"><small>${["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"][new Date(plan.at+k*DAY).getDay()]}${k===today?" · bugun":""}</small>${D.map((x,j)=>`<div><input type="checkbox" data-ck="${k}-${j}" aria-label="Bajarildi" ${plan.ok[k+"-"+j]?"checked":""}><button data-an="${x[0]}">${x[1]} ›</button></div>`).join("")}</div>`).join("")}</div>
     <p class="muted" style="font-size:12.5px;margin:12px 4px">Tahlil ${d.T.length} ta test savoli va oxirgi 30 kundagi mashqlaringizga asoslangan. Qancha ko'p mashq qilsangiz, shuncha aniq bo'ladi. Gapirish va yozish hisobga olinmaydi.</p>`;
@@ -2574,7 +2576,10 @@ Format: {"items":[{"id":"…","en":"so'z tarjimasi (1–3 ma'no, vergul bilan)",
 }
 /* ================= lug'at: mavzu papkalari ================= */
 const EXTRA_THEMES = [{id:"t-oila",name:"Oila va odamlar",emoji:"👨‍👩‍👧"},{id:"t-boshqa",name:"Boshqa so'zlar",emoji:"📦"}];
-let libFolder = null;
+function anListBack(){ const from=anList.from; libFolder=null; anList=null; lv={view:"an",from}; $("nav.tabs button[data-tab=practice]").click(); window.scrollTo(0,0); }
+function anListPrac(L){ const l=shuffle(uniqKo(L)).slice(0,20); if(l.length<4){ notice("Mashq uchun kamida 4 ta so'z kerak"); return; } lv=null; sp=null; $("nav.tabs button[data-tab=practice]").click(); pr={mode:"mc-uz",list:l,i:0,score:0,answered:false,bad:[]}; renderPractice(); window.scrollTo(0,0); }
+let libFolder = null, anList = null; // anList: maslahatdan ochilgan ro'yxat (libFolder "N:…")
+function openAnList(k,t,i,L){ const from=lv&&lv.from; lv=null; sp=null; pr=null; $("#search").value=""; $("nav.tabs button[data-tab=library]").click(); anList={k,t,i,ids:new Set(L.map(c=>c.id)),from}; libFolder="N:"+k; renderLibrary(); window.scrollTo(0,0); }
 const fEmoji = f => (f && f.emoji) || "📁";
 function folderStats(id){
   const list=cards.filter(c=>fMatch(c,id)), now=Date.now();
@@ -2605,7 +2610,8 @@ function renderLibrary(){
   const f = libFolder==="all" ? {name:"Hamma so'zlar",emoji:"📚"} : fObj(libFolder);
   const list=cards.filter(c=>q ? [c.ko,c.uz,c.en,c.roman].join(" ").toLowerCase().includes(q) : fMatch(c,libFolder))
     .sort((a,b)=>((String(b.id).startsWith("w-sfx-")-String(a.id).startsWith("w-sfx-"))*AFXM.has(libFolder)) || ((a.lesson||99)-(b.lesson||99)) || ((b.created||0)-(a.created||0)));
-  const s = libFolder && !q ? folderStats(libFolder) : null;
+  const s = libFolder && !q ? folderStats(libFolder) : null, an=!q&&String(libFolder).startsWith("N:");
+  if(an){ const fo=c=>{ const x=folders.find(f=>f.id===c.folder); return x?x.name:"Papkasiz"; }, cnt={}; list.forEach(c=>cnt[fo(c)]=(cnt[fo(c)]||0)+1); list.sort((a,b)=>cnt[fo(b)]-cnt[fo(a)]||fo(a).localeCompare(fo(b))||(a.lesson||99)-(b.lesson||99)); }
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
     <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z · ${s.mature} tasi o'zlashtirilgan</div></div></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary" id="libRev">🔁 Takrorlash${s.due+Math.min(s.nw,newLeft())?` (${s.due+Math.min(s.nw,newLeft())})`:""}</button><button class="btn sm" id="libPr">🎯 Mashq</button></div>`;
@@ -2614,15 +2620,16 @@ function renderLibrary(){
   const lv=LS.get("libView","all");
   head.insertAdjacentHTML("beforeend",`<div class="lv-seg">${[["all","Hammasi"],["ko","한국어"],["uz","O'zbek"],["en","English"]].map(([v,l])=>`<button data-lv="${v}" class="${lv===v?"on":""}">${l}</button>`).join("")}</div>`);
   head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
-  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
+  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ if(an) return anListBack(); libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
   const go=t=>{ curFolder=libFolder; LS.set("folder",curFolder); session=null; pr=null; document.querySelector(`nav.tabs button[data-tab="${t}"]`).click(); };
-  const lr=$("#libRev"); if(lr) lr.onclick=()=>go("review");
-  const lp=$("#libPr"); if(lp) lp.onclick=()=>go("practice");
+  const lr=$("#libRev"); if(lr){ lr.onclick=()=>go("review"); if(an){ lr.textContent=`🔁 Takrorlash (${s.n})`; lr.onclick=()=>txLearn([...list].sort((a,b)=>(a.due||0)-(b.due||0)),1); } }
+  const lp=$("#libPr"); if(lp) lp.onclick=()=>an?anListPrac(list):go("practice");
   if(!list.length){ grid.innerHTML=`<div class="muted" style="grid-column:1/-1;padding:20px;text-align:center">${q?"Hech narsa topilmadi.":"Bu papkada hali so'z yo'q."}</div>`; return; }
   const now=Date.now();
-  grid.innerHTML=list.map(c=>{
+  let gh=null;
+  grid.innerHTML=list.map(c=>{ let hd=""; if(an){ const x=folders.find(f=>f.id===c.folder), id=x?x.id:""; if(gh!==id){ gh=id; hd=`<div class="lib-gh"><span>${fEmoji(x)}</span><b>${esc(x?x.name:"Papkasiz")}</b><em>${list.filter(y=>(folders.some(f=>f.id===y.folder)?y.folder:"")===id).length} ta</em></div>`; } }
     const cls=isNew(c)?"":((c.due||0)<=now?"due":"ok");
-    return `<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${dueLabel(c)}</div></button>`;
+    return hd+`<button class="tile" data-c="${esc(c.id)}">${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${an&&tlv(c)?tlv(c)+"급 · ":""}${dueLabel(c)}</div></button>`;
   }).join("");
   grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCard(b.dataset.c));
   if(!q && (af || /^[LK]:/.test(libFolder))){
@@ -4706,7 +4713,7 @@ function renderShadow(){
 const tabScroll={};
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   tabScroll[tab]=window.scrollY; const same=tab===b.dataset.tab;
-  tab=b.dataset.tab; if(!same) spFrom=null;
+  tab=b.dataset.tab; if(!same) spFrom=null; if(!same&&tab==="library"&&String(libFolder).startsWith("N:")){ libFolder=null; anList=null; }
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
   ["add","review","practice","library","grammar","numbers","shadow"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   $("#folders").classList.toggle("hidden", tab==="numbers" || tab==="shadow" || tab==="grammar" || tab==="library" || (tab==="add" && addKind==="gram"));
