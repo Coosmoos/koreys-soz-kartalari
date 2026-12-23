@@ -624,7 +624,7 @@ body.ap-on:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#n
 /* ===== daraja testi ===== */
 .lv-open{display:flex;align-items:center;gap:12px;width:100%;margin:-2px 0 12px;padding:12px 14px;border:0;border-radius:16px;background:var(--paper);box-shadow:var(--shadow);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .lv-open:active{transform:scale(.99)}.lv-open i{font-style:normal;font-size:24px}.lv-open span{flex:1;min-width:0}.lv-open b{display:block;font-size:15px}.lv-open small{color:var(--muted);font-size:12.5px}.lv-open em{font-style:normal;color:var(--muted);font-size:20px}
-.lv-map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lv-map div{background:var(--b-f3f4f9);border-radius:12px;padding:10px 4px;text-align:center}.lv-map b{display:block;font-size:18px}.lv-map span,.lv-map small{display:block;font-size:11.5px;color:var(--muted)}
+.lv-map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lv-map div{background:var(--b-f3f4f9);border-radius:12px;padding:10px 4px;text-align:center}.lv-map b{display:block;font-size:18px}.lv-map span,.lv-map small{display:block;font-size:11.5px;color:var(--muted)}
 .lv-chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.lv-chk input{width:20px;height:20px}
 .lv-h{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .lv-t{white-space:pre-line;background:var(--b-f3f4f9);border-radius:12px;padding:12px 14px;font-size:16.5px;line-height:1.65;text-align:left}
@@ -1849,40 +1849,40 @@ async function tkGo(k,l){ const to=t=>{ $(`nav.tabs button[data-tab=${t}]`).clic
   if(k==="story") sp={mode:"story",view:"story",sid:`L${l}01`}; else { const n=LS.get("spN",10), pool=spPool(l+"01"); sp={mode:"test",view:"q",sel:l+"01",n,list:makeSPQ(pool,n),i:0,ok:0}; }
   spFrom=null; to("practice"); renderPractice(); }
 
-/* ===== DARAJA TESTI (A1–B2 · TOPIK 1–4급) ===== */
+/* ===== DARAJA TESTI (A1–C2 · TOPIK 1–6급) ===== */
 let lv=null, LVB=null;
-const LVN={1:["A1","TOPIK I","1급"],2:["A2","TOPIK I","2급"],3:["B1","TOPIK II","3급"],4:["B2","TOPIK II","4급"]}, LVS={g:"Grammatika",v:"So'z boyligi",r:"O'qish",l:"Tinglash"};
+const LVN={1:["A1","TOPIK I","1급"],2:["A2","TOPIK I","2급"],3:["B1","TOPIK II","3급"],4:["B2","TOPIK II","4급"],5:["C1","TOPIK II","5급"],6:["C2","TOPIK II","6급"]}, LVS={g:"Grammatika",v:"So'z boyligi",r:"O'qish",l:"Tinglash"};
 const lvName=n=>n?`${LVN[n][0]} · ${LVN[n][2]}`:"A1 gacha";
-function lvBtn(){ const h=LS.get("lvHist",[])[0], run=LS.get("lvRun",null); return `<button class="lv-open" data-lvopen><i>🎯</i><span><b>Darajamni aniqlash</b><small>${run?"Boshlangan test bor — davom eting":h?`Oxirgi natija: ${lvName(h.lv)}`:"A1, A2, B1 yoki B2 · TOPIK 1–4급"}</small></span><em>›</em></button><button class="lv-open" data-anopen><i>💡</i><span><b>Zaif tomonlarim va maslahat</b><small>Nima o'qish, nima yodlash, 7 kunlik reja</small></span><em>›</em></button>`+txBtn(); }
+function lvBtn(){ const h=LS.get("lvHist",[])[0], run=LS.get("lvRun",null); return `<button class="lv-open" data-lvopen><i>🎯</i><span><b>Darajamni aniqlash</b><small>${run?"Boshlangan test bor — davom eting":h?`Oxirgi natija: ${lvName(h.lv)}`:"A1 dan C2 gacha · TOPIK 1–6급"}</small></span><em>›</em></button><button class="lv-open" data-anopen><i>💡</i><span><b>Zaif tomonlarim va maslahat</b><small>Nima o'qish, nima yodlash, 7 kunlik reja</small></span><em>›</em></button>`+txBtn(); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvopen]"); if(!b) return; sp=null; pr=null; lv={view:"home",from:tab}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 const lvQ=id=>LVB.find(x=>x.id===id);
 function lvPick(L,plan,used,noL){ const seen=LS.get("lvSeen",{}), out=[];
   for(const [s,n] of Object.entries(plan)) out.push(...shuffle(LVB.filter(x=>x.l===L&&x.s===s&&!used.includes(x.id))).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0)).slice(0,n));
   return out.map(x=>({id:x.id,o:shuffle([0,1,2,3])})); }
-function lvRound(r,L,ext){ const plan=ext?(r.noL?{g:2,v:1,r:2}:{g:2,v:1,r:1,l:1}):(r.noL?{g:4,v:3,r:3}:{g:4,v:2,r:2,l:2});
+function lvRound(r,L,ext){ r.b=r.q.length; const plan=ext?(r.noL?{g:2,v:1,r:2}:{g:2,v:1,r:1,l:1}):(r.noL?{g:4,v:3,r:3}:{g:4,v:2,r:2,l:2});
   r.q.push(...lvPick(L,plan,r.q.map(x=>x.id),r.noL)); }
 function lvScore(r,L){ const a=r.q.filter(x=>lvQ(x.id).l===L&&r.ans[x.id]!==undefined); return [a.filter(x=>r.ans[x.id]===0).length,a.length]; }
 function lvNext(r){ // darajani o'tdimi: 10 tadan 7+; 5–6 bo'lsa yana 5 savol (15 tadan 10+)
-  r.i++; if(r.i<r.q.length) return false;
+  r.q.slice(r.b||0).forEach(x=>{ if(r.ans[x.id]===undefined) r.ans[x.id]=-1; }); r.i=r.q.length;
   const [ok,n]=lvScore(r,r.L);
   if(n===10&&(ok===5||ok===6)){ lvRound(r,r.L,true); return false; }
-  if(n===10?ok>=7:ok>=10){ r.lv=r.L; if(r.L<4){ r.L++; lvRound(r,r.L); return false; } }
+  if(n===10?ok>=7:ok>=10){ r.lv=r.L; if(r.L<6){ r.L++; lvRound(r,r.L); return false; } }
   return true; }
 function lvFinish(r){ const h=LS.get("lvHist",[]), seen=LS.get("lvSeen",{}); r.q.forEach(x=>seen[x.id]=(seen[x.id]||0)+1); LS.set("lvSeen",seen);
-  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); scheduleSync(); }
+  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4,5,6].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); scheduleSync(); }
 async function renderLV(){
   if(String(lv.view).startsWith("tx")) return renderTX();
   const el=$("#tab-practice"); $("#folders").classList.add("hidden");
-  if(!LVB){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Test yuklanmoqda…</div>`; try{ const r=await fetch("level.json",{cache:"no-cache"}); LVB=await r.json(); }catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return; } if(!lv||tab!=="practice") return; }
+  if(!LVB){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Test yuklanmoqda…</div>`; try{ const [a,b]=await Promise.all(["level.json","exam.json"].map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.json()))); LVB=[...a,...b.filter(x=>x.l>4)]; }catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return; } if(!lv||tab!=="practice") return; }
   if(lv.view==="q") return lvQView(el);
   if(lv.view==="res") return lvResView(el);
   if(lv.view==="an") return renderAN(el);
   const run=LS.get("lvRun",null), h=LS.get("lvHist",[]), noL=LS.get("lvNoL",!canSpeak||muted());
   el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">🎯 Darajamni aniqlash</h3>
-    <p class="muted" style="margin:0 0 12px;font-size:14px">Savollar A1 dan boshlanadi va siz o'tgan sari qiyinlashadi. Qiyin bo'lib qolganda test o'zi to'xtaydi va darajangizni aytadi. 10–60 savol, taxminan 5–25 daqiqa.</p>
-    <div class="lv-map">${[1,2,3,4].map(n=>`<div><b>${LVN[n][0]}</b><span>${LVN[n][1]}</span><small>${LVN[n][2]}</small></div>`).join("")}</div>
+    <p class="muted" style="margin:0 0 12px;font-size:14px">Savollar A1 dan boshlanadi va siz o'tgan sari qiyinlashadi. Qiyin bo'lib qolganda test o'zi to'xtaydi va darajangizni aytadi. 10–90 savol, taxminan 5–40 daqiqa. Har bosqich 10 savol: shu bosqich ichida orqaga qaytib, javobni o'zgartirsa bo'ladi.</p>
+    <div class="lv-map">${[1,2,3,4,5,6].map(n=>`<div><b>${LVN[n][0]}</b><span>${LVN[n][1]}</span><small>${LVN[n][2]}</small></div>`).join("")}</div>
     <label class="lv-chk"><input type="checkbox" id="lvL" ${noL?"":"checked"}> 🎧 Tinglash savollari ham bo'lsin</label>
-    <p class="muted" style="margin:6px 0 0;font-size:13px">Bilmagan savolda taxmin qilmang, «Bilmayman» ni bosing — natija aniqroq chiqadi.</p>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Bilmagan savolda taxmin qilmang, javobsiz o'tib keting — natija aniqroq chiqadi.</p>
     ${run?`<button class="btn primary" id="lvCont" style="width:100%;margin-top:14px">Davom etish — ${run.i+1}-savol</button>`:""}<button class="btn ${run?"":"primary"}" id="lvGo" style="width:100%;margin-top:${run?8:14}px">${run?"↺ Boshidan boshlash":"Testni boshlash"}</button></div>
     ${h.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Natijalarim</h3>${h.map(x=>`<div class="lv-h"><span>${new Date(x.at).toLocaleDateString("ru-RU")}</span><b>${lvName(x.lv)}</b></div>`).join("")}<button class="btn" id="lvLast" style="width:100%;margin-top:10px">Oxirgi natija va xatolar</button></div>`:""}`;
   $("#lvBack").onclick=lvExit;
@@ -1892,28 +1892,38 @@ async function renderLV(){
   const la=$("#lvLast"); if(la) la.onclick=()=>{ lv={...lv,view:"res",r:LS.get("lvLast",null)}; renderLV(); window.scrollTo(0,0); };
 }
 function lvExit(){ const f=lv&&lv.from; lv=null; if(canSpeak) speechSynthesis.cancel(); $("#folders").classList.remove("hidden"); if(f&&f!=="practice") $(`nav.tabs button[data-tab=${f}]`).click(); else renderPractice(); window.scrollTo(0,0); }
-function lvQView(el){
-  const r=lv.r, it=r.q[r.i], x=lvQ(it.id), say=x.s==="l"?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.o[0]);
-  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${r.i+1}-savol</span><div class="bar"><i style="width:${(x.l-1)*25+Math.min(24,lvScore(r,x.l)[1]*2.4)}%"></i></div><span>${LVS[x.s]}</span></div>
-    <div class="panel q-card" style="margin-top:10px">${x.s==="l"?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
+function lvQView(el){ // bosqich (r.b dan oxirigacha) ichida erkin yurish; bosqich tugaganda tekshiriladi
+  const r=lv.r; if(r.b==null) r.b=r.i; const it=r.q[r.i], x=lvQ(it.id), L=x.s==="l", say=L?x.t.replace(/\n/g," ... "):"", ko=/[가-힣]/.test(x.o[0]), B=r.q.slice(r.b), stop=()=>{ if(canSpeak) speechSynthesis.cancel(); };
+  const has=q=>r.ans[q.id]!==undefined, left=()=>B.filter(q=>!has(q));
+  el.innerHTML=`<div class="review-top"><button class="btn sm" id="lvQuit">✕</button><span>${lvName(x.l)} · ${r.i-r.b+1}/${B.length}</span><div class="bar"><i id="txBar"></i></div><span>${LVS[x.s]}</span></div>
+    <div class="tx-nav" id="txNav">${B.map((q,i)=>`<button data-qi="${r.b+i}" class="${has(q)?"has":""} ${r.b+i===r.i?"cur":""}">${i+1}</button>`).join("")}</div><div class="tx-cnt"><span id="txCnt" style="padding:4px 0"></span></div>
+    <div class="panel q-card" style="margin-top:8px">${L?`<button class="btn primary" id="lvPlay" style="width:100%;font-size:17px;padding:16px">🔊 Eshitish</button>`:x.t?`<div class="lv-t ko">${esc(x.t)}</div>`:""}
     <div class="lv-q ${/[가-힣]/.test(x.q)&&!/qaysi|qanday|nima/i.test(x.q)?"ko":""}">${esc(x.q)}</div>
-    <div class="optsq one">${it.o.map(k=>`<button class="${ko?"ko":""}" data-o="${k}">${esc(x.o[k])}</button>`).join("")}</div>
-    <button class="btn" id="lvDk" style="width:100%;margin-top:12px">Bilmayman</button></div>`;
-  if(say){ $("#lvPlay").onclick=()=>speak(say); speak(say); }
-  let done=false; const ans=k=>{ if(done) return; done=true; if(canSpeak) speechSynthesis.cancel(); r.ans[x.id]=k; if(lvNext(r)){ lvFinish(r); lv={...lv,view:"res"}; } else LS.set("lvRun",r); renderLV(); window.scrollTo(0,0); };
-  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ b.classList.add("lv-on"); setTimeout(()=>ans(+b.dataset.o),160); });
-  $("#lvDk").onclick=()=>ans(-1);
-  $("#lvQuit").onclick=()=>{ if(canSpeak) speechSynthesis.cancel(); lv={view:"home",from:lv.from}; renderLV(); window.scrollTo(0,0); };
+    <div class="optsq one">${it.o.map(k=>`<button class="${ko?"ko":""}" data-o="${k}">${esc(x.o[k])}</button>`).join("")}</div></div>
+    <div class="tx-go"><button class="btn" id="txPrev" ${r.i>r.b?"":"disabled"}>← Oldingi</button><button class="btn primary" id="txNext"></button></div>`;
+  const nav=$("#txNav"), last=r.i===r.q.length-1, upd=()=>{ const n=left().length; el.querySelectorAll("[data-o]").forEach(b=>b.classList.toggle("lv-on",+b.dataset.o===r.ans[x.id])); nav.children[r.i-r.b].classList.toggle("has",has(it));
+    $("#txBar").style.width=(B.length-n)/B.length*100+"%"; $("#txCnt").textContent=n?`Javob berildi: ${B.length-n} · qoldi: ${n}`:"Bosqichdagi hamma savolga javob berildi"; $("#txNext").textContent=last?"Bosqichni yakunlash →":has(it)?"Keyingi →":"O'tkazib turish →"; };
+  const nx0=()=>document.querySelector(".n-x")?.click(), save=()=>LS.set("lvRun",r), show=()=>{ renderLV(); window.scrollTo(0,0); }, go=i=>{ stop(); r.i=i; save(); show(); };
+  const done=()=>{ stop(); nx0(); const L0=r.L; if(lvNext(r)){ lvFinish(r); lv={...lv,view:"res"}; } else { save(); notice(r.L>L0?`${lvName(L0)} dan o'tdingiz. Endi ${lvName(r.L)}`:"Aniqroq bilish uchun shu darajadan yana 5 ta savol"); } show(); };
+  upd(); nav.scrollLeft=nav.children[r.i-r.b].offsetLeft-nav.offsetLeft-nav.clientWidth/2+20;
+  if(say){ $("#lvPlay").onclick=()=>speak(say); if(!has(it)) speak(say); }
+  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ r.ans[x.id]=+b.dataset.o; save(); upd(); });
+  nav.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>go(+b.dataset.qi)); $("#txPrev").onclick=()=>go(r.i-1);
+  $("#txNext").onclick=()=>{ if(!last) return go(r.i+1); const n=left(); if(!n.length) return done(); stop();
+    el.innerHTML=`<div class="panel"><h3 style="margin:0 0 4px">${n.length} ta savol javobsiz</h3><p class="muted" style="margin:0 0 10px;font-size:14px">Bilmasangiz, shunday qoldiring: ular «bilmayman» deb hisoblanadi. Bosqich yakunlangach, bu savollarga qaytib bo'lmaydi.</p><div class="tx-nav grid">${B.map((q,i)=>`<button data-qi="${r.b+i}" class="${has(q)?"has":""}">${i+1}</button>`).join("")}</div>
+      <button class="btn primary" id="txDone" style="width:100%;margin-top:14px">Bosqichni yakunlash</button><button class="btn" id="txBk" style="width:100%;margin-top:8px">Javobsiz savolga qaytish</button></div>`; window.scrollTo(0,0);
+    el.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>go(+b.dataset.qi)); $("#txBk").onclick=()=>go(r.q.indexOf(n[0])); $("#txDone").onclick=done; };
+  $("#lvQuit").onclick=()=>{ stop(); nx0(); save(); lv={view:"home",from:lv.from}; show(); };
 }
 function lvResView(el){
-  const r=lv.r, n=r.lv||0, bad=r.q.map(x=>lvQ(x.id)).filter(x=>x&&r.ans[x.id]!==0), nx=n<4?n+1:0;
+  const r=lv.r, n=r.lv||0, bad=r.q.map(x=>lvQ(x.id)).filter(x=>x&&r.ans[x.id]!==0), nx=n<6?n+1:0;
   const sk=Object.keys(LVS).map(s=>{ const a=r.q.filter(x=>lvQ(x.id).s===s); return [s,a.filter(x=>r.ans[x.id]===0).length,a.length]; }).filter(x=>x[2]);
   const weak=[...sk].sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0], gs=[...new Set(bad.map(x=>x.g).filter(Boolean))].map(gFind).filter(Boolean), nxs=nx?lvScore(r,nx):null;
   const bar=(a,b)=>`<div class="lv-bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
-  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel lv-res" style="margin-top:10px"><small>Sizning darajangiz</small><div class="lv-big">${n?LVN[n][0]+(n===4?"+":""):"A1 gacha"}</div><b>${n?`${LVN[n][1]} · ${LVN[n][2]}${n===4?" yoki undan yuqori":""}`:"TOPIK 1급 ga hali tayyorlanish kerak"}</b>
-      <p class="muted">${nx?`Keyingi maqsad: ${lvName(nx)}. ${nxs[1]?`Bu darajada ${nxs[1]} savoldan ${nxs[0]} tasini topdingiz.`:""}`:"Test B2 gacha tekshiradi. Undan yuqorisini bu test aniqlay olmaydi."}</p></div>
+  el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel lv-res" style="margin-top:10px"><small>Sizning darajangiz</small><div class="lv-big">${n?LVN[n][0]:"A1 gacha"}</div><b>${n?`${LVN[n][1]} · ${LVN[n][2]}`:"TOPIK 1급 ga hali tayyorlanish kerak"}</b>
+      <p class="muted">${nx?`Keyingi maqsad: ${lvName(nx)}. ${nxs[1]?`Bu darajada ${nxs[1]} savoldan ${nxs[0]} tasini topdingiz.`:"Bu natija eski, 4급 gacha bo'lgan testdan. Yuqorisini bilish uchun qayta topshiring."}`:"Bu testdagi eng yuqori daraja."}</p></div>
     <button class="btn primary" data-anopen style="width:100%;margin-top:12px;padding:15px">💡 Zaif tomonlarim va maslahat ›</button>
-    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Darajalar bo'yicha</h3>${[1,2,3,4].map(L=>{ const [a,b]=lvScore(r,L); return `<div class="lv-row"><span>${lvName(L)}</span>${bar(a,b)}<em>${b?`${a}/${b} ${L<=n?"✅":""}`:"—"}</em></div>`; }).join("")}
+    <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">Darajalar bo'yicha</h3>${[1,2,3,4,5,6].map(L=>{ const [a,b]=lvScore(r,L); return `<div class="lv-row"><span>${lvName(L)}</span>${bar(a,b)}<em>${b?`${a}/${b} ${L<=n?"✅":""}`:"—"}</em></div>`; }).join("")}
       <h3 style="margin:16px 0 8px">Ko'nikmalar bo'yicha</h3>${sk.map(([s,a,b])=>`<div class="lv-row"><span>${LVS[s]}</span>${bar(a,b)}<em>${a}/${b}</em></div>`).join("")}
       ${weak&&weak[1]<weak[2]?`<p style="margin:12px 0 0;font-size:14px">💡 Eng ko'p e'tibor kerak: <b>${LVS[weak[0]]}</b></p>`:""}</div>
     ${gs.length?`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">📘 Shu mavzularni takrorlang</h3>${gs.map(g=>`<div class="lv-g gref" data-gref="${esc(g.id)}">${esc(gn(g.num))} · ${esc(g.title)} ›</div>`).join("")}</div>`:""}
@@ -2068,7 +2078,7 @@ function anRange(k,days){ const D=mergedDays(); let n=0,ok=0; for(let i=0;i<days
 function anData(){
   const last=LS.get("lvLast",null), h=LS.get("lvHist",[]), D=mergedDays(), u=uniqKo(cards);
   const T=last?last.q.map(x=>({x:lvQ(x.id),ok:last.ans[x.id]===0,dk:last.ans[x.id]===-1})).filter(z=>z.x&&last.ans[z.x.id]!==undefined):[];
-  const lvl=last?last.lv||0:null, target=lvl==null?null:Math.min(4,lvl+1);
+  const lvl=last?last.lv||0:null, target=lvl==null?null:Math.min(6,lvl+1);
   let act=0; for(let i=0;i<14;i++){ const d=D[dayKey(Date.now()-i*DAY)]; if(d&&(sumDay(d)[0]||d.new)) act++; }
   const learned=u.filter(c=>!isNew(c)), strong=learned.filter(c=>(c.interval||0)>=21), hard=learned.filter(c=>(c.lapses||0)+(c.miss||0)>=2).sort((a,b)=>((b.lapses||0)+(b.miss||0))-((a.lapses||0)+(a.miss||0)));
   const over=learned.filter(c=>(c.due||0)<Date.now()-DAY);
@@ -2101,7 +2111,7 @@ function anIssues(d){ // har kamchilik: dalil + nima qilish + tugma; sc — muhi
 function anVerdict(d,iss){
   const L=[];
   if(d.lvl==null) L.push("Daraja testini hali topshirmagansiz, shuning uchun to'liq baho bera olmayman. Quyidagilar faqat ilovadagi mashqlaringizga asoslangan.");
-  else { const [a,b]=lvScore(d.last,d.target), top=d.lvl===4;
+  else { const [a,b]=lvScore(d.last,d.target), top=d.lvl===6;
     L.push(d.lvl?`Hozirgi darajangiz taxminan <b>${lvName(d.lvl)}</b>.`:"Hozircha A1 darajasi ham to'liq emas. Bu boshlanish nuqtasi: avval asosiy grammatika va eng kerakli so'zlar.");
     if(!top&&b) L.push(a/b>=.5?`${lvName(d.target)} ga yaqin qoldingiz: ${b} savoldan ${a} tasi to'g'ri.`:a/b>=.3?`${lvName(d.target)} gacha hali ish bor: ${b} savoldan ${a} tasi to'g'ri.`:`${lvName(d.target)} hozircha uzoq: ${b} savoldan ${a} tasi to'g'ri. Shoshilmay, avval asosni mustahkamlang.`);
     if(d.h.length>1){ const p=d.h[1].lv, q=d.h[0].lv; L.push(q>p?`O'tgan testdan beri o'sdingiz: ${lvName(p)} → ${lvName(q)}. 👏`:q<p?`O'tgan testda ${lvName(p)} chiqqan edi, bu safar pastroq. Takrorlash kamaygan yoki savollar boshqacha tushgan bo'lishi mumkin.`:"O'tgan testdan beri daraja o'zgarmadi."); } }
@@ -2140,7 +2150,7 @@ async function renderAN(el){
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">⚠️ Kamchiliklarim</h3>${iss.length?`<p class="muted" style="margin:0 0 4px;font-size:13px">Muhimidan boshlab</p>`+iss.map((x,i)=>`<div class="an-i"><i>${x.i}</i><div><b>${i+1}. ${x.t}</b><small>${x.ev}</small><p>${x.fix}</p><button class="btn sm" data-an="${x.go}">${x.b} ›</button></div></div>`).join(""):`<p class="muted" style="margin:0">Hozircha aniq kamchilik topilmadi${d.lvl==null?" — ma'lumot kam":""}.</p>`}</div>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📘 Nima o'qishim kerak</h3>
       ${read.map(z=>`<div class="lv-g gref" data-gref="${esc(z.g.id)}">${esc(gn(z.g.num))} · ${esc(cleanTitle(z.g.title))} ›<small>${z.why.join(" · ")}</small></div>`).join("")}
-      ${gl.length?`<div class="sec-t">${t>=3?`${LVN[t][0]} darajasi uchun yangi grammatika`:"Testda uchragan yuqori grammatika"}</div>${gl.map(g=>`<details class="an-d"><summary><b class="ko">${esc(g.t)}</b><span>${esc(g.uz)}</span></summary><p>🔧 ${esc(g.f)}</p>${g.ex.map(x=>`<p><b class="ko">${esc(x[0])}</b> ${spk(x[0])}<br><span class="muted">${esc(x[1])}</span></p>`).join("")}<p>💡 ${esc(g.n)}</p></details>`).join("")}`:""}</div>
+      ${gl.length?`<div class="sec-t">${t>=3&&t<5?`${LVN[t][0]} darajasi uchun yangi grammatika`:"Testda uchragan yuqori grammatika"}</div>${gl.map(g=>`<details class="an-d"><summary><b class="ko">${esc(g.t)}</b><span>${esc(g.uz)}</span></summary><p>🔧 ${esc(g.f)}</p>${g.ex.map(x=>`<p><b class="ko">${esc(x[0])}</b> ${spk(x[0])}<br><span class="muted">${esc(x[1])}</span></p>`).join("")}<p>💡 ${esc(g.n)}</p></details>`).join("")}`:""}</div>
     <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">🧠 Nima yodlashim kerak</h3>
       ${busy?`<p class="an-p">Hozir yangi so'z emas: avval vaqti o'tgan ${d.over.length} ta so'zni takrorlang. Ular kamaygach, yangi so'zlar shu yerda chiqadi.</p><button class="btn primary" data-an="words" style="width:100%">🔁 Takrorlashni boshlash</button>`:""}
       ${d.hard.length?`<div class="sec-t">Ko'p xato qilgan so'zlaringiz (${d.hard.length})</div><div class="an-w">${d.hard.slice(0,12).map(c=>`<span><b class="ko">${esc(c.ko)}</b> ${esc(c.uz)}</span>`).join("")}</div><button class="btn" data-an="hard" style="width:100%;margin-top:8px">🔥 Shularni mashq qilish</button>`:""}
