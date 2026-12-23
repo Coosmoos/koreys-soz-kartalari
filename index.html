@@ -671,6 +671,60 @@ html,body{overflow-x:clip}
 .st-fl{position:fixed;left:8px;right:8px;top:6px;z-index:15;background:var(--paper,#fff);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:6px 10px 8px}
 .st-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888;touch-action:none;cursor:grab;padding:2px 0 4px}
 .st-fl.min .st-x{display:none}
+/* ===== kompyuter (1024px+) ===== */
+.kbd-tip{display:none}
+@media (min-width:1024px){
+  body{font-size:16px}
+  .wrap,body.nav-l .wrap,body.nav-top .wrap,body.fold-bottom .wrap,body:is(.back-bl,.back-br) .wrap{max-width:none;margin:0 0 0 224px;padding:22px 32px 56px}
+  body.ap-on .wrap{padding-bottom:170px}
+  .wrap>*{max-width:1180px;margin-left:auto;margin-right:auto}
+  .wrap>header{justify-content:flex-end;min-height:48px}
+  .brand{position:fixed;left:26px;top:26px;z-index:16}.brand p{display:none}.brand h1{font-size:19px;white-space:nowrap}
+  body.nav-dark .brand h1,body.nav-dark .brand h1 span{color:#fff}
+  .wrap>nav.tabs{position:fixed;left:0;top:0;bottom:0;width:224px;max-width:none;margin:0;padding:84px 12px 16px;flex-direction:column;gap:4px;border-radius:0;border-width:0 1px 0 0;box-shadow:none;overflow-y:auto}
+  .wrap>nav.tabs button,body.icons-text .wrap>nav.tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;font-size:15px;border-radius:14px}
+  nav.tabs button.on{background:color-mix(in srgb,var(--accent) 11%,#fff)}body.nav-dark nav.tabs button.on{background:rgba(255,255,255,.18)}
+  nav.tabs button.on i{background:transparent!important}nav.tabs .badge{top:50%;right:12px;transform:translateY(-50%)}
+  .kbd-tip{display:block;position:fixed;left:24px;bottom:18px;width:184px;z-index:16;margin:0!important;font-size:12px;line-height:1.7;color:var(--muted);pointer-events:none}
+  .kbd-tip b{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:#fff;text-align:center;font-weight:600;color:var(--ink)}
+  body.nav-dark .kbd-tip{color:rgba(255,255,255,.75)}
+  /* bosh sahifa va mashqlar */
+  #tab-review:has(>.plan){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+  #tab-review:has(>.plan)>*{margin:0!important;grid-column:2}#tab-review:has(>.plan)>.quick{grid-column:1/-1}#tab-review>.plan{grid-column:1!important;grid-row:2/span 12}
+  #tab-practice:has(>.quick){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #tab-practice:has(>.quick)>*{margin:0!important;grid-column:1/-1}#tab-practice:has(>.quick)>.lv-open{grid-column:auto}
+  .quick button{padding:16px 6px}
+  .mode-pick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .st-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  /* lug'at */
+  .fgrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .flist{max-height:56vh}
+  /* grammatika */
+  .g-list2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.g-list2>.g-group{grid-column:1/-1}.g-list2>.g-row{min-width:0;height:100%}
+  #tab-grammar:has(#gBack){max-width:900px}
+  #fastScroll,body:is(.back-bl,.back-br) #fastScroll{right:10px;bottom:28px}
+  /* test va kartochka: o'rtada, o'qishga qulay kenglikda */
+  .q-wrap,.flip,.grades,.intro,.intro-b{max-width:680px}.optsq button{font-size:17px;padding:16px 14px}
+  #tab-practice:has(#lvQuit){max-width:720px}#tab-practice:has(#stBack),#tab-practice:has(.sp-card){max-width:920px}
+  #flip .inner{height:clamp(320px,calc(100vh - 330px),600px)}
+  /* tahlil: ikki ustun */
+  #tab-practice:has(.an-p){columns:2;column-gap:14px}#tab-practice:has(.an-p)>#lvBack{column-span:all}
+  #tab-practice:has(.an-p)>.panel{margin:0 0 14px!important}#tab-practice:has(.an-p)>.panel:not(:has(details)){break-inside:avoid}
+  /* oyna, pastki panellar */
+  .modal .box{max-width:680px;padding:26px 28px 30px}.modal .pic{aspect-ratio:auto;height:230px}
+  #shBar,#apBar,#bkTip,body:is(.nav-l,.nav-top) #apBar{margin-left:112px;bottom:22px}
+  #tab-shadow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;padding-bottom:80px}
+  #tab-shadow>.panel{margin:0;grid-column:2}#tab-shadow>.panel:first-child{grid-column:1;grid-row:1/span 9}
+  body:is(.back-bl,.back-br) :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){bottom:26px}body.back-bl :is(#gBack,#spBack,#nBack,#libBack,#spQ,#gpQ,#nQuit){left:244px}
+}
+@media (min-width:1600px){body{font-size:17px}.wrap>*{max-width:1360px}.g-list2{grid-template-columns:repeat(3,1fr)}#tab-grammar:has(#gBack){max-width:980px}}
+@media (min-width:1024px) and (hover:hover){
+  .tile,.ftile,.g-row,.mode,.st-it,.quick button,.lv-open,.plan-r,.optsq button{transition:transform .12s,box-shadow .12s,border-color .12s}
+  :is(.tile,.ftile,.g-row,.mode,.st-it,.lv-open):hover,.quick button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(23,26,38,.10)}
+  .optsq button:hover:not(:disabled){border-color:var(--accent)}nav.tabs button:not(.on):hover{background:rgba(120,130,160,.10)}
+  .optsq{counter-reset:o}.optsq button{position:relative;padding-left:40px;padding-right:40px}
+  .optsq button::before{counter-increment:o;content:counter(o);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:7px;background:#f0f2f8;color:var(--muted);font:600 12px/22px system-ui;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -702,6 +756,8 @@ html,body{overflow-x:clip}
     <button data-tab="numbers"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></i><span class="tl">Sonlar</span></button>
 <button data-tab="shadow"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span class="tl">Shadow</span></button>
   </nav>
+
+  <div class="kbd-tip"><b>1</b>–<b>4</b> javob tanlash<br><b>Enter</b> keyingisi<br><b>Space</b> kartani ochish<br><b>/</b> qidirish · <b>Esc</b> orqaga</div>
 
   <div class="folders" id="folders"></div>
 
@@ -1677,6 +1733,18 @@ document.addEventListener("keydown", e=>{
   if(session.flipped && ["1","2","3","4"].includes(e.key)) document.querySelector(`[data-g="${+e.key-1}"]`)?.click();
 });
 
+/* ===== kompyuter klaviaturasi ===== */
+document.addEventListener("keydown", e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+  const inp=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName), vis=q=>[...document.querySelectorAll(q)].find(x=>x.offsetParent!==null&&!x.disabled);
+  if(e.key==="Escape"){ if(inp){ document.activeElement.blur(); return; } if(cfmOpen||$("#modal").classList.contains("on")||foldersOpen||tab!=="review"||session){ e.preventDefault(); appBack(); } return; }
+  if(inp) return;
+  if(e.key==="/"){ e.preventDefault(); if(tab!=="grammar"||gOpen||gPr||gSession){ if(tab!=="library") $("nav.tabs button[data-tab=library]").click(); $("#search").focus(); } else $("#gSearchIn")?.focus(); return; }
+  if($("#modal").classList.contains("on")||cfmOpen) return;
+  if(/^[1-6]$/.test(e.key)){ const o=[...document.querySelectorAll("section:not(.hidden) .optsq button")].filter(x=>x.offsetParent!==null), b=o[+e.key-1]; if(b&&!b.disabled) b.click(); return; }
+  if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement.offsetParent||document.activeElement.closest(".optsq,.flip,[data-plan]"))){ const b=vis("#spN,#inOk,#nextQ,#spNext"); if(b){ e.preventDefault(); b.click(); } }
+});
+
 /* ================= practice ================= */
 let pr=null;
 /* ===== TOPIK 1–6 qismi (grammatika 101.x–601.x, so'z darajasi) ===== */
@@ -1723,7 +1791,7 @@ function lvNext(r){ // darajani o'tdimi: 10 tadan 7+; 5–6 bo'lsa yana 5 savol 
   if(n===10?ok>=7:ok>=10){ r.lv=r.L; if(r.L<4){ r.L++; lvRound(r,r.L); return false; } }
   return true; }
 function lvFinish(r){ const h=LS.get("lvHist",[]), seen=LS.get("lvSeen",{}); r.q.forEach(x=>seen[x.id]=(seen[x.id]||0)+1); LS.set("lvSeen",seen);
-  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); }
+  LS.set("lvHist",[{at:Date.now(),lv:r.lv||0,sc:[1,2,3,4].map(L=>lvScore(r,L))},...h].slice(0,12)); LS.set("lvLast",{q:r.q,ans:r.ans,lv:r.lv||0,at:Date.now()}); LS.set("lvRun",null); scheduleSync(); }
 async function renderLV(){
   const el=$("#tab-practice"); $("#folders").classList.add("hidden");
   if(!LVB){ el.innerHTML=`<div class="panel"><span class="spinner"></span> Test yuklanmoqda…</div>`; try{ const r=await fetch("level.json",{cache:"no-cache"}); LVB=await r.json(); }catch(e){ el.innerHTML=`<button class="btn sm" id="lvBack">← Orqaga</button><div class="panel" style="margin-top:10px">Testni yuklab bo'lmadi. Internetni tekshiring.</div>`; $("#lvBack").onclick=lvExit; return; } if(!lv||tab!=="practice") return; }
@@ -1867,7 +1935,7 @@ async function renderAN(el){
     <p class="muted" style="font-size:12.5px;margin:12px 4px">Tahlil ${d.T.length} ta test savoli va oxirgi 30 kundagi mashqlaringizga asoslangan. Qancha ko'p mashq qilsangiz, shuncha aniq bo'ladi. Gapirish va yozish hisobga olinmaydi.</p>`;
   $("#lvBack").onclick=lvExit;
   el.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>anGo(b.dataset.an,d));
-  el.querySelectorAll("[data-ck]").forEach(b=>b.onchange=()=>{ plan.ok[b.dataset.ck]=b.checked; LS.set("anPlan",plan); });
+  el.querySelectorAll("[data-ck]").forEach(b=>b.onchange=()=>{ plan.ok[b.dataset.ck]=b.checked; plan.mod=Date.now(); LS.set("anPlan",plan); scheduleSync(); });
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-anopen]"); if(!b) return; const from=lv?lv.from:tab; sp=null; pr=null; lv={view:"an",from}; if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); else renderLV(); window.scrollTo(0,0); });
 
@@ -2025,7 +2093,7 @@ async function renderSP(){
   }
   if(sp.view==="story"){
     const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}], S=list.find(x=>x.id===sp.sid)||list[0], o=sp.open||(sp.open={}), hide=LS.get("spHideUz",true);
-    LS.set("planSt",dayKey()); { const rd=LS.get("stRead",[]); if(!rd.includes(S.id)) LS.set("stRead",[...rd,S.id]); }
+    LS.set("planSt",dayKey()); { const rd=LS.get("stRead",[]); if(!rd.includes(S.id)) { LS.set("stRead",[...rd,S.id]); scheduleSync(); } }
     const si=list.indexOf(S), pv=list[si-1], nx=list[si+1];
     const nav=`<div class="st-nav"><button class="btn sm" data-stgo="${pv?pv.id:""}" ${pv?"":"disabled"}>‹ Oldingi</button><button class="btn sm primary" data-stgo="${nx?nx.id:""}" ${nx?"":"disabled"}>Keyingi hikoya ›</button></div>`;
     const bk=`<div class="st-top"><button class="btn sm" id="stBack">← Hikoyalar</button>${nav}</div>`;
@@ -3703,6 +3771,15 @@ function mergeById(local, remote, tomb){
   return [...m.values()].filter(v => !(tomb[v.item.id] && tomb[v.item.id] >= (v.item.mod||0)));
 }
 
+function mergeProg(a,b){ a=a||{}; b=b||{}; const o={}, mx=(x,y)=>{ const r={...(x||{})}; for(const k in y||{}) r[k]=Math.max(r[k]||0,y[k]); return Object.fromEntries(Object.entries(r).sort((p,q)=>p[0]<q[0]?-1:1)); };
+  const h=new Map(); for(const x of [...(b.lvHist||[]),...(a.lvHist||[])]) h.set(x.at,x); o.lvHist=[...h.values()].sort((x,y)=>y.at-x.at).slice(0,12);
+  o.lvLast=((b.lvLast||{}).at||0)>((a.lvLast||{}).at||0)?b.lvLast:a.lvLast||null; o.lvSeen=mx(a.lvSeen,b.lvSeen);
+  o.stRead=[...new Set([...(a.stRead||[]),...(b.stRead||[])])].sort(); o.planSt=[a.planSt||"",b.planSt||""].sort()[1];
+  const p=a.anPlan, q=b.anPlan; o.anPlan=!p||!q?p||q||null:p.key===q.key&&p.at===q.at?{...((p.mod||0)>=(q.mod||0)?p:q)}:(p.key||0)!==(q.key||0)?((p.key||0)>(q.key||0)?p:q):(p.at>=q.at?p:q);
+  const m=a.newDay, n=b.newDay; o.newDay=!m||!n?m||n||null:m.d===n.d?{d:m.d,n:Math.max(m.n||0,n.n||0)}:(m.d>n.d?m:n);
+  return o; }
+const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay"];
+const progLocal=()=>Object.fromEntries(PROG.map(k=>[k,LS.get(k,null)]).filter(x=>x[1]!=null));
 async function syncNow(){
   if(!tokenOk()){ if(LS.get("gsign",false)) cloudState("need"); return; }
   if(syncing){ syncAgain=true; return; }
@@ -3745,6 +3822,7 @@ async function syncNow(){
 
     // Gemini kaliti (faqat sizning Drive'ingizdagi yashirin papkada)
     const rs = remote.settings||{};
+    const prog = mergeProg(progLocal(), remote.prog); for(const k of PROG) if(prog[k]!=null) LS.set(k, prog[k]);
     // statistika (har bir qurilma o'z qismini yozadi)
     statsAll = {...(remote.stats||{})}; delete statsAll[devId]; await idb.set("statsAll", statsAll);
     LS.set("devices", remote.devices||{});
@@ -3760,7 +3838,7 @@ async function syncNow(){
     }
     // ma'lumot fayli
     const data = {app:"danEo-cards", v:3, cards:cards.map(forCloud), grammar:grams.map(forCloud), folders, deleted, fdeleted, gdeleted,
-                  stats: {...statsAll, [devId]: statDays},
+                  prog, stats: {...statsAll, [devId]: statDays},
                   devices: {...(remote.devices||{}), [devId]: {name: deviceName(), at: Date.now(), words: cards.length}},
                   settings: {...(settings.key ? {key:settings.key, keyMod:LS.get("keyMod",0)} : (rs.key?{key:rs.key,keyMod:rs.keyMod}:{})), sheetId:LS.get("sheetId",""), sheetMod:LS.get("sheetMod",0)}};
     const text = JSON.stringify(data);
