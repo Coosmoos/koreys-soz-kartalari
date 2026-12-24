@@ -2320,9 +2320,9 @@ document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closes
 function rateBar(){ const r=ttsRate();
   return `<div class="ratebar"><span title="Sekin">🐢</span><input type="range" id="spRate" min="0.4" max="1.4" step="0.1" value="${r}"><span title="Tez">🐇</span><b id="spRateV">${r.toFixed(1)}×</b></div>`; }
 function wireRate(){ const r=$("#spRate"); if(r) r.oninput=()=>{ LS.set("ttsRate",+r.value); $("#spRateV").textContent=(+r.value).toFixed(1)+"×"; }; }
-function wordsHTML(x){ const D=SPD.dict||{}, W=(x.w||[]).filter(w=>D[w]);
-  const note=String(x.n||"").split("➕").map(p=>p.split(" · ").filter(s=>{ const m=s.trim().match(/^([가-힣]+) [A-Za-z('][^→+«가-힣]*$/); return !(m&&W.includes(m[1])); }).join(" · ").trim()).filter(Boolean).join(" ➕ ");
-  return `${W.map(w=>`<span class="sp-w"><b class="ko">${esc(w)}</b> 🇺🇿 ${esc(D[w][0])} <em class="en">🇬🇧 ${esc(D[w][1])}</em></span>`).join("")}${note?`<span class="sp-gn">${gLinks(note)}</span>`:""}`; }
+function wordsHTML(x){ const D=SPD.dict||{}, W0=(x.w||[]).filter(w=>D[w]), W=W0.map(w=>w.split("#")[0]);
+  const note=String(x.n||"").split("➕").map(p=>p.split(" · ").filter(s=>{ const m=s.trim().match(/^([가-힣]+) [A-Za-z('][^→+«가-힣]*$/); return !(m&&W.includes(m[1]))&&!W.includes(s.trim()); }).join(" · ").trim()).filter(Boolean).join(" ➕ ");
+  return `${W0.map(w=>`<span class="sp-w"><b class="ko">${esc(w.split("#")[0])}</b> 🇺🇿 ${esc(D[w][0])} <em class="en">🇬🇧 ${esc(D[w][1])}</em></span>`).join("")}${note?`<span class="sp-gn">${gLinks(note)}</span>`:""}`; }
 function hiKo(x){ let h=esc(x.ko); for(const b of x.b||[]) h=h.replace(esc(b), `<mark>${esc(b)}</mark>`); return h; }
 async function renderSP(){
   const el=$("#tab-practice"); $("#folders").classList.add("hidden");
