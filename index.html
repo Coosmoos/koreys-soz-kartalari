@@ -969,7 +969,7 @@ const affixFolders=()=>AFX.map(a=>({id:"S:"+a.id, name:a.s+" · "+a.uz, emoji:a.
 const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["topik","🎓 TOPIK"],["affix","🧩 Qo'shimcha"]];
 function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
   return id==="all" || (String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
-function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=62))].sort((a,b)=>a-b);
+function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=110))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
 function fObj(id){ return folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
 function inFolder(c){ return fMatch(c,curFolder); }
@@ -2249,7 +2249,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [["all","Ibrat: hammasi (20–62)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [["all","Ibrat: hammasi (20–66)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t);
   if(sel==="all") return s.filter(x=>L(x.t)!==40&&!isTk(x.t)); if(sel==="tk") return s.filter(x=>isTk(x.t)); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
@@ -2494,7 +2494,7 @@ function renderPractice(){
         ${hard.length?`<button class="mode" data-m="hard"><div class="i">🔥</div><b>Qiyin so'zlarim</b><span>${hard.length} ta so'z: ko'p xato qilgan so'zlaringiz</span></button>`:""}
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–62-darslar: 1680 ta gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–66-darslar: 1800+ gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -4388,7 +4388,7 @@ $("#updBtn").onclick=async()=>{ const b=$("#updBtn"); if(b.disabled) return; b.d
 try{ if(sessionStorage.getItem("danEo.upd")){ sessionStorage.removeItem("danEo.upd"); setTimeout(()=>swVer().then(v=>notice(`✓ Eng yangi versiya ochildi (${v})`)).catch(()=>{}),2500); } }catch(e){}
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-62-v23";
+const SEED_ID="18-66-v24";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
