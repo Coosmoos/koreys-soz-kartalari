@@ -2306,10 +2306,18 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [...(starW().length+starG().length?[["★",`★ Qiyinlarim: ${starSents().length} ta gap`]]:[]),["all","Ibrat: hammasi (20–74)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["74","74: -(으)ㄴ/는 반면에 · -(으)ㄴ/는데도"],["73","73: -(으)ㄹ걸요 · -(으)ㄹ지도 모르다"],["72","72: -(으)ㄹ 텐데 · -(으)ㄹ 테니까"],["71","71: -아/어 보이다 · 모양이다"],["70","70: Sinonim va antonimlar 2"],["69","69: Hanja 學 · 人 · 生 · 大"],["68","68: Hanja 家 · 校 · 國 · 女"],["67","67: Antonimlar"],["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [...(starW().length+starG().length?[["★",`★ Qiyinlarim: ${starSents().length} ta gap`]]:[]),["all","Ibrat: hammasi (18–74)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["74","74: -(으)ㄴ/는 반면에 · -(으)ㄴ/는데도"],["73","73: -(으)ㄹ걸요 · -(으)ㄹ지도 모르다"],["72","72: -(으)ㄹ 텐데 · -(으)ㄹ 테니까"],["71","71: -아/어 보이다 · 모양이다"],["70","70: Sinonim va antonimlar 2"],["69","69: Hanja 學 · 人 · 生 · 大"],["68","68: Hanja 家 · 校 · 國 · 女"],["67","67: Antonimlar"],["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["18","18: Asoslar (은/는 · -는/ㄴ/ㄹ + ot · 못 · 보다…)"],["19","19: raqamlar, sana · 나/저/우리"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+let tsM=null;
+function topicSents(num){ if(!SPD) return []; if(!tsM||tsM.src!==SPD){ tsM={src:SPD,m:{}}; const add=(t,x)=>(tsM.m[t]||(tsM.m[t]=[])).push(x);
+    for(const x of SPD.s) add(x.t,x);
+    for(const S of SPD.stories||[]) for(const l of S.lines) for(const m of new Set([...String(l.g||"").matchAll(/\((\d+(?:\.\d+)?)\)/g)].map(z=>z[1]))) if(!(tsM.m[m]||[]).some(y=>y.ko===l.ko)) add(m,{t:m,ko:l.ko,p:l.p||"",uz:l.uz,en:l.en||"",b:[],w:[],n:`📖 ${S.title}`}); }
+  return tsM.m[num]||[]; }
+// mavzuga eng mos hikoya: shu mavzuniki, bo'lmasa u eng ko'p ishlatilgani, bo'lmasa darsniki
+function topicStory(num){ const L=SPD.stories||[], N=parseInt(num), cnt=S=>S.lines.filter(l=>String(l.g||"").includes(`(${num})`)).length;
+  return L.find(S=>S.t===num) || L.map(S=>[cnt(S),S]).filter(z=>z[0]).sort((a,b)=>b[0]-a[0])[0]?.[1] || L.find(S=>S.lesson===N); }
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t); if(sel==="★") return starSents();
   if(sel==="all") return s.filter(x=>L(x.t)!==40&&!isTk(x.t)); if(sel==="tk") return s.filter(x=>isTk(x.t)); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
-  if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
+  if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return topicSents(sel); }
 /* ===== hikoya: Gemini ovozi bir marta yuklanadi va saqlanadi ===== */
 const storyKey=S=>"story|"+(LS.get("aiVoice","Kore"))+"|"+S.id+"|"+S.lines.length;
 let stSegs=null, stLp=null, stTm=null, stS=null, stA=null;
@@ -2388,7 +2396,7 @@ async function renderSP(){
   const wireBack=()=>{ const b=$("#spBack"); if(b) b.onclick=spExit; };
   if(sp.view==="setup"){
     if(sp.sel==="★"&&!(starW().length+starG().length)) sp.sel="all";
-    const opts=spGroups().map(([v,l])=>`<option value="${v}" ${sp.sel===v?"selected":""}>${l}</option>`).join("")+`<optgroup label="Bitta mavzu">${Object.entries(SPD.topics).map(([k,t])=>`<option value="${k}" ${sp.sel===k?"selected":""}>${esc(gn(k))} ${esc(t)}</option>`).join("")}</optgroup>`;
+    const opts=spGroups().map(([v,l])=>`<option value="${v}" ${sp.sel===v?"selected":""}>${l}</option>`).join("")+(/\./.test(sp.sel||"")&&!SPD.topics[sp.sel]?`<option value="${sp.sel}" selected>${esc(gn(sp.sel))} ${esc((gFind(sp.sel)||{}).title||"")}</option>`:"")+`<optgroup label="Bitta mavzu">${Object.entries(SPD.topics).map(([k,t])=>`<option value="${k}" ${sp.sel===k?"selected":""}>${esc(gn(k))} ${esc(t)}</option>`).join("")}</optgroup>`;
     el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">${sp.mode==="listen"?"🎧 Tinglab o'qish":"🧩 Gap testi"}</h3>
       <p class="muted" style="margin:0 0 10px;font-size:13.5px">${sp.mode==="listen"?"Gapni eshiting, ovoz chiqarib takrorlang, keyin tarjimasini oching.":"Aralash savollar: tarjimani toping, bo'sh joyni to'ldiring, eshitib toping, gapni tuzing."}</p>
       <div class="lbl">Qaysi mavzular</div><select id="spSel" class="field">${opts}</select>
@@ -2440,7 +2448,7 @@ async function renderSP(){
     const list=SPD.stories||[{id:"aziz",lesson:0,...SPD.story}];
     el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">📖 Hikoyalar</h3><p class="muted" style="margin:0 0 10px">${stk?"Har TOPIK darajasiga ikkitadan hikoya.":"Har darsga ikkitadan hikoya: biri oddiy, ikkinchisi biroz murakkabroq."} ✨ belgisi — Gemini ovozi saqlangan.</p>
       <div class="lv-seg gp-seg"><button data-stp="ib" class="${stk?"":"on"}">📘 Ibrat darslari</button><button data-stp="tk" class="${stk?"on":""}">🎓 TOPIK 1–6</button></div>
-      <div class="st-pick">${list.filter(S=>isTk(S.lesson)===stk).map(S=>`<button class="st-it" data-st="${S.id}"><span class="st-n">${S.lesson?(isTk(S.lesson)?gn(S.lesson):S.lesson):"★"}</span><span><b class="ko">${esc(S.title)}</b><small>${esc(S.uz)} · ${S.lines.length} gap${S.lvl===2?` · <em class="lvl2">murakkabroq</em>`:""}</small></span><i data-saved="${S.id}"></i></button>`).join("")}</div></div>`;
+      <div class="st-pick">${list.filter(S=>isTk(S.lesson)===stk).map(S=>`<button class="st-it" data-st="${S.id}"><span class="st-n">${S.lesson?(isTk(S.lesson)?gn(S.lesson):S.t||S.lesson):"★"}</span><span><b class="ko">${esc(S.title)}</b><small>${esc(S.uz)} · ${S.lines.length} gap${S.lvl===2?` · <em class="lvl2">murakkabroq</em>`:""}</small></span><i data-saved="${S.id}"></i></button>`).join("")}</div></div>`;
     wireBack(); el.querySelectorAll("[data-stp]").forEach(b=>b.onclick=()=>{ LS.set("stPart",b.dataset.stp); renderSP(); });
     el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ sp={mode:"story",view:"story",sid:b.dataset.st}; renderSP(); window.scrollTo(0,0); });
     list.forEach(S=>audGet(storyKey(S)).then(a=>{ const t=el.querySelector(`[data-saved="${S.id}"]`); if(a&&t) t.textContent="✨"; }));
@@ -2452,8 +2460,8 @@ async function renderSP(){
     const si=list.indexOf(S), pv=list[si-1], nx=list[si+1];
     const nav=`<div class="st-nav"><button class="btn sm" data-stgo="${pv?pv.id:""}" ${pv?"":"disabled"}>‹ Oldingi</button><button class="btn sm primary" data-stgo="${nx?nx.id:""}" ${nx?"":"disabled"}>Keyingi hikoya ›</button></div>`;
     const bk=`<div class="st-top"><button class="btn sm" id="stBack">← ${sp.home?spLbl():"Hikoyalar"}</button>${nav}</div>`;
-    const lg=S.lesson&&gFind(String(S.lesson));
-    el.innerHTML=`${bk}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}${S.en?` · <em>${esc(S.en)}</em>`:""}${S.lesson?` · ${lg?`<span class="gref" data-gref="${esc(lg.id)}">📘 ${lsn(S.lesson)} grammatikasi</span>`:lsn(S.lesson)}`:""}</p>
+    const lg=S.lesson&&gFind(S.t||String(S.lesson));
+    el.innerHTML=`${bk}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 2px" class="ko">📖 ${esc(S.title)}</h3><p class="muted" style="margin:0 0 10px">${esc(S.uz)}${S.en?` · <em>${esc(S.en)}</em>`:""}${S.lesson?` · ${lg?`<span class="gref" data-gref="${esc(lg.id)}">📘 ${S.t?S.t+"-mavzu":lsn(S.lesson)} grammatikasi</span>`:lsn(S.lesson)}`:""}</p>
       <div class="st-play">
         <button class="btn ${sp.auto?"primary":""}" id="stAll">${sp.auto?"⏸ To'xtatish":"📱 Telefon ovozida o'qish"}</button>
         <button class="btn primary" id="stAi"><span id="stAiL">✨ Gemini ovozida o'qish</span></button>
@@ -2552,7 +2560,7 @@ function renderPractice(){
         ${hard.length?`<button class="mode" data-m="hard"><div class="i">🔥</div><b>Qiyin so'zlarim</b><span>${hard.length} ta so'z: ko'p xato qilgan so'zlaringiz</span></button>`:""}
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–74-darslar: 2100+ gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">18–74-darslar: 2200+ gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -3129,6 +3137,9 @@ function gramQuestions(onlyId){
       const opts=shuffle([g, ...shuffle(far.filter(x=>x.meaning)).slice(0,3)]);
       qs.push({kind:"meaning", g, q:{options:opts.map(x=>x.meaning), answer:g.meaning}});
     }
+    const ts=topicSents(g.num).filter(x=>x.ko.length<=45); if(ts.length){ const used=new Set((g.quiz||[]).map(z=>String(z.sentence||"").replace("___",z.answer))), fr=ts.filter(x=>!used.has(x.ko));
+      const near=ts.length>=4?ts:[...ts,...far.slice(0,6).flatMap(x=>topicSents(x.num))];
+      for(const x of [...fr,...ts.filter(x=>used.has(x.ko))].slice(0,8)){ const o=shuffle(near.filter(y=>y.uz!==x.uz&&y.ko!==x.ko)).slice(0,3); if(o.length===3) qs.push({kind:"say", g, q:{options:[x.ko,...o.map(y=>y.ko)], answer:x.ko, uz:x.uz, full:x.ko}}); } }
     if(grams.length>=2 && !/→/.test(((g.quiz||[])[0]||{}).sentence||"")){
       const c=[...(g.quiz||[]).map(fixCloze), ...auto][0];
       if(c){ const others=shuffle(far).slice(0,3);
@@ -3232,7 +3243,7 @@ Format: {"quiz":[{"sentence":"gap, grammatika o'rnida ___","base":"asos so'z","a
 
 function updGBadge(){ const gb=$("#gBadge"); if(gb){ const n=gDue().length; gb.textContent=n; gb.classList.toggle("hidden", !n); } }
 function gNumKey(g){ const m=String(g.num||"").match(/^(\d+)(?:\.(\d+))?/); return m ? (+m[1])*100+(+m[2]||0) : 1e9 - (g.created||0)/1e13; }
-function renderGrammar(){
+function renderGrammar(){ if(!SPD) loadSP().catch(()=>{}); // test savollari gaplardan ham tuziladi
   const el = $("#tab-grammar"); updGBadge();
   if(gSession){ renderGReview(); return; }
   if(gPr){ renderGPractice(); return; }
@@ -3455,21 +3466,21 @@ function goBlock(g){ const N=parseInt(g.num), ws=cards.filter(c=>N>100?tlv(c)===
   return `<div class="g-go"><div class="sec-t">Shu mavzu bo'yicha mashq qilish</div><div class="g-go-grid">
     <button class="gob hidden" data-go="listen"><span>🎧</span><b>Gaplarni tinglab o'qish</b><small id="goSpN">…</small></button>
     <button class="gob hidden" data-go="sptest"><span>📝</span><b>Gaplar bo'yicha test</b><small>Savollar sonini o'zingiz tanlaysiz</small></button>
-    <button class="gob hidden" data-go="story"><span>📖</span><b>${lsn(N)} hikoyasi</b><small id="goStN">telefon / ✨ Gemini ovozi</small></button>
+    <button class="gob hidden" data-go="story"><span>📖</span><b>Hikoya o'qish</b><small id="goStN">telefon / ✨ Gemini ovozi</small></button>
     ${ws.length?`<button class="gob" data-go="rev"><span>🔁</span><b>${lsn(N)} so'zlarini takrorlash</b><small>${N>100?`${ws.length} tadan 20 tasi`:`${ws.length} ta so'z (kartochka)`}</small></button>`:""}
     ${ws.length>=4?`<button class="gob" data-go="wp"><span>🎯</span><b>${lsn(N)} so'zlari: test</b><small>ma'nosini topish, 10 ta</small></button>`:""}
   </div></div>`; }
 function wireGo(g){ const N=parseInt(g.num); if(!N) return;
   let pool=[], topicOnly=false;
-  loadSP().then(()=>{ const t=SPD.s.filter(x=>x.t===g.num); topicOnly=!!t.length; pool=t.length?t:SPD.s.filter(x=>parseInt(x.t)===N);
+  loadSP().then(()=>{ const t=topicSents(g.num); const tb=$("#gTest"); if(tb&&gOpen===g.id) tb.textContent=`✍️ Shu mavzu bo'yicha test (${gramQuestions(g.id).length})`; topicOnly=!!t.length; pool=t.length?t:SPD.s.filter(x=>parseInt(x.t)===N);
     if(gOpen!==g.id || !pool.length) return;
     document.querySelectorAll('[data-go="listen"],[data-go="sptest"]').forEach(b=>b.classList.remove("hidden"));
     const n=$("#goSpN"); if(n) n.textContent=`${pool.length} ta gap${topicOnly?"":` (${lsn(N)})`}`;
-    const st=(SPD.stories||[]).find(x=>x.lesson===N), sb=document.querySelector('[data-go="story"]'); if(st&&sb){ sb.classList.remove("hidden"); const t=$("#goStN"); if(t) t.textContent=st.title; } }).catch(()=>{});
+    const st=topicStory(g.num), sb=document.querySelector('[data-go="story"]'); if(st&&sb){ sb.classList.remove("hidden"); const t=$("#goStN"); if(t) t.textContent=st.title; } }).catch(()=>{});
   const toTab=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.go, sel=topicOnly?g.num:String(N), bk={l:"Mavzuga qaytish",go:()=>openGram(g.id)};
-    if(k==="story"){ sp={mode:"story",view:"story",sid:"L"+N,home:1}; toTab("practice"); spFrom=bk; renderPractice(); return; }
+    if(k==="story"){ sp={mode:"story",view:"story",sid:(topicStory(g.num)||{}).id,home:1}; toTab("practice"); spFrom=bk; renderPractice(); return; }
     if(k==="listen"){ sp={mode:"listen",view:"listen",sel,list:pool,i:0,open:{}}; toTab("practice"); spFrom=bk; renderPractice(); }
     else if(k==="sptest"){ const nn=LS.get("spN",10); sp={mode:"test",view:"setup",sel,n:nn}; toTab("practice"); spFrom=bk; renderPractice(); }
     else { const ws=cards.filter(c=>N>100?tlv(c)===tkL(N):inL(c,N));
@@ -3612,10 +3623,10 @@ function startGTest(n=LS.get("gN",20),only=null,bk=null){ gtOnly=only; gBk=bk;
   const all=gramQuestions(); const byG={};
   for(const q of all) (byG[q.g.id]||(byG[q.g.id]=[])).push(q);
   for(const g of topics) (byG[g.id]||(byG[g.id]=[])).push(...usageQs(g));
-  const order=["meaning","usage","which","cloze"], list=[]; let round=0;
+  const order=["meaning","cloze","say","usage","which"], list=[]; let round=0;
   while(list.length<n && round<6){ let added=false;
     for(const g of topics){ if(list.length>=n) break; const qs=byG[g.id]||[]; if(!qs.length) continue;
-      const want=order[(round+topics.indexOf(g))%4]; let i=qs.findIndex(q=>q.kind===want); if(i<0) i=Math.floor(Math.random()*qs.length);
+      const want=order[(round+topics.indexOf(g))%5]; let i=qs.findIndex(q=>q.kind===want); if(i<0) i=Math.floor(Math.random()*qs.length);
       list.push(qs.splice(i,1)[0]); added=true; }
     if(!added) break; round++; }
   if(!list.length) return;
@@ -3645,6 +3656,8 @@ function renderGPractice(){
   const sent = s => `<div class="g-front-s ko" style="margin:8px 0">${esc(s).replace("___",'<span class="blank">___</span>')}</div>`;
   const body = kind==="usage"
     ? `<div class="q-title">Qaysi gapda shu grammatika ishlatilgan?</div><div class="g-front-t ko" style="margin:6px 0 4px;font-size:30px">${esc(cleanTitle(g.title))}</div><div class="muted" style="font-size:13px">${esc(g.name_uz||g.meaning||"")}</div>`
+    : kind==="say"
+    ? `<div class="q-title">Qaysi gap shu ma'noni bildiradi?</div><div class="g-front-s" style="margin:8px 0">${esc(q.uz)}</div>`
     : kind==="meaning"
     ? `<div class="q-title">Bu grammatika nimani bildiradi?</div><div class="g-front-t ko" style="margin:6px 0 4px">${esc(g.title)}</div>`
     : kind==="which"
@@ -3653,7 +3666,7 @@ function renderGPractice(){
   el.innerHTML=`<div class="q-wrap">
     <div class="lesson-top"><button class="iconbtn" id="gpQ">✕</button><div class="bar" style="margin:0"><i style="width:${gPr.i/gPr.list.length*100}%"></i></div><span class="combo ${gPr.combo>=3?"hot":""}">🔥 ${gPr.combo}</span>${starBtn("g",g,1)}</div>
     <div class="panel q-card">${body}
-      <div class="optsq ${kind==="meaning"||kind==="usage"?"one":""}">${opts.map((o,i)=>`<button class="${kind==="meaning"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="optsq ${kind==="meaning"||kind==="usage"||kind==="say"?"one":""}">${opts.map((o,i)=>`<button class="${kind==="meaning"?"":"ko"}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
     </div><div id="gFb"></div></div>`;
   $("#gpQ").onclick=gpExit;
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=async()=>{
@@ -3664,7 +3677,7 @@ function renderGPractice(){
     if(ok){ gPr.ok++; gPr.combo++; e[g.id]=Math.max(0,(e[g.id]||0)-.5); }
     else { b.classList.add("wrong"); gPr.combo=0; e[g.id]=(e[g.id]||0)+1; g.due=Date.now(); persistGram(g).catch(()=>{}); }
     LS.set("gErr",e);
-    const full = kind==="cloze" ? q.sentence.replace("___",q.answer) : (kind==="which"||kind==="usage") ? q.full : "";
+    const full = kind==="cloze" ? q.sentence.replace("___",q.answer) : (kind==="which"||kind==="usage"||kind==="say") ? q.full : "";
     $("#gFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
       ${full?`<div class="fb-c ko">${esc(full)} ${spk(full)}</div>`:""}
       <div class="fb-s">📘 <span class="ko">${esc(cleanTitle(g.title))}</span>${g.meaning?" — "+esc(g.meaning):""}</div>
@@ -4457,7 +4470,7 @@ $("#updBtn").onclick=async()=>{ const b=$("#updBtn"); if(b.disabled) return; b.d
 try{ if(sessionStorage.getItem("danEo.upd")){ sessionStorage.removeItem("danEo.upd"); setTimeout(()=>swVer().then(v=>notice(`✓ Eng yangi versiya ochildi (${v})`)).catch(()=>{}),2500); } }catch(e){}
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-74-v25";
+const SEED_ID="18-74-v26";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
