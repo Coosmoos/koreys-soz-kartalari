@@ -977,8 +977,9 @@ const AFX=[{"id":"jang","s":"-장","uz":"joy, maydon","h":"場","e":"🏟️","n
 const AFXM=new Map(AFX.map(a=>["S:"+a.id,{...a, set:new Set(a.w.map(k=>k.replace(/\s/g,"")))}]));
 const affixFolders=()=>AFX.map(a=>({id:"S:"+a.id, name:a.s+" · "+a.uz, emoji:a.e}));
 const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["topik","🎓 TOPIK"],["affix","🧩 Qo'shimcha"]];
+const inL=(c,n)=>+c.lesson===n||(c.les||[]).includes(n); // les — so'z yana uchragan boshqa darslar (seed.les)
 function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
-  return id==="all" || (id==="★" ? !!c.star : String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? String(c.lesson||"")===id.slice(2) : c.folder===id); }
+  return id==="all" || (id==="★" ? !!c.star : String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? inL(c,+id.slice(2)) : c.folder===id); }
 function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=110))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
 function fObj(id){ return id==="★" ? {id, name:"Qiyinlarim", emoji:"⭐"} : folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
@@ -2305,7 +2306,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
 async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
-const spGroups = () => [...(starW().length+starG().length?[["★",`★ Qiyinlarim: ${starSents().length} ta gap`]]:[]),["all","Ibrat: hammasi (20–66)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
+const spGroups = () => [...(starW().length+starG().length?[["★",`★ Qiyinlarim: ${starSents().length} ta gap`]]:[]),["all","Ibrat: hammasi (20–74)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["74","74: -(으)ㄴ/는 반면에 · -(으)ㄴ/는데도"],["73","73: -(으)ㄹ걸요 · -(으)ㄹ지도 모르다"],["72","72: -(으)ㄹ 텐데 · -(으)ㄹ 테니까"],["71","71: -아/어 보이다 · 모양이다"],["70","70: Sinonim va antonimlar 2"],["69","69: Hanja 學 · 人 · 生 · 大"],["68","68: Hanja 家 · 校 · 國 · 女"],["67","67: Antonimlar"],["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 function spPool(sel){ const s=SPD.s, L=t=>parseInt(t); if(sel==="★") return starSents();
   if(sel==="all") return s.filter(x=>L(x.t)!==40&&!isTk(x.t)); if(sel==="tk") return s.filter(x=>isTk(x.t)); if(sel.includes("-")){ const [a,b]=sel.split("-").map(Number); return s.filter(x=>L(x.t)>=a&&L(x.t)<=b&&L(x.t)!==39&&L(x.t)!==40); }
   if(/^\d+$/.test(sel)) return s.filter(x=>L(x.t)===+sel); return s.filter(x=>x.t===sel); }
@@ -2369,7 +2370,7 @@ function gFind(n){ return grams.find(g=>g.num===n) || grams.filter(g=>g.num.star
 function simHTML(g, compact){ const L=(g.similar||[]).map(z=>({...z,g:gFind(z.num)})).filter(z=>z.g); if(!L.length) return "";
   return `${compact?"":`<div class="sec-t">🔀 O'xshash mavzular — farqi nimada?</div>`}<div class="sim-list">${L.map(z=>`<div class="sim-it"><div class="sim-d">${esc(z.diff)}</div>
     <span class="sim-go gref" data-gref="${esc(z.g.id)}">📘 ${esc(gn(z.g.num))} · ${esc(z.g.title)} — o'qish ›</span></div>`).join("")}</div>`; }
-function gLinks(t){ return esc(t||"").replace(/\(([^()]*)\)/g,(m,inner)=>"("+inner.replace(/(^|[^\d.])([1-6]01\.\d+|(?:1[89]|[2-6]\d)(?:\.\d)?)(?![\d.%])/g,(x,pre,n)=>{ const g=gFind(n); return g?`${pre}<span class="gref" data-gref="${g.id}" title="${esc(g.title)}">${gn(n)}</span>`:x; })+")"); }
+function gLinks(t){ return esc(t||"").replace(/\(([^()]*)\)/g,(m,inner)=>"("+inner.replace(/(^|[^\d.])([1-6]01\.\d+|(?:1[89]|[2-6]\d)(?:\.\d)?|(?:[7-9]\d|10[02-9]|110)\.\d)(?![\d.%])/g,(x,pre,n)=>{ const g=gFind(n); return g?`${pre}<span class="gref" data-gref="${g.id}" title="${esc(g.title)}">${gn(n)}</span>`:x; })+")"); }
 document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-gref]"); if(!r) return; e.preventDefault(); e.stopPropagation();
   if(tab==="grammar" && gOpen){ if(r.dataset.gref===gOpen) return; gStack.push({id:gOpen,y:window.scrollY}); openGram(r.dataset.gref); return; }
   if(sp) sp.y=window.scrollY; else if(lv) lv.y=window.scrollY; gReturn="sp"; gStack=[]; openGram(r.dataset.gref); }, true);
@@ -2465,7 +2466,7 @@ async function renderSP(){
         ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi. Ko'k raqamni (masalan, 21) bossangiz, o'sha grammatika ochiladi.</p>
-      <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div>${(()=>{ const N=+S.lesson, n=N?cards.filter(c=>+c.lesson===N).length:0; return n?`<div class="g-go-grid" style="margin-top:14px"><button class="gob" id="stRev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${n} ta so'z (kartochka)</small></button>${n>=4?`<button class="gob" id="stWp"><span>🎯</span><b>${N}-dars lug'ati: mashq</b><small>ma'nosini topish, 10 ta</small></button>`:""}</div>`:""; })()}<div id="stSp"></div></div>`;
+      <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div>${(()=>{ const N=+S.lesson, n=N?cards.filter(c=>inL(c,N)).length:0; return n?`<div class="g-go-grid" style="margin-top:14px"><button class="gob" id="stRev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${n} ta so'z (kartochka)</small></button>${n>=4?`<button class="gob" id="stWp"><span>🎯</span><b>${N}-dars lug'ati: mashq</b><small>ma'nosini topish, 10 ta</small></button>`:""}</div>`:""; })()}<div id="stSp"></div></div>`;
     wireRate();
     el.querySelectorAll("[data-stgo]").forEach(b=>b.onclick=()=>{ if(!b.dataset.stgo) return; if(sp.play) sp.play.stop(); if(curAudio) curAudio.pause(); sp={mode:"story",view:"story",sid:b.dataset.stgo}; renderSP(); window.scrollTo(0,0); });
     $("#stBack").onclick=()=>{ if(sp.home) return spExit(); if(sp.play) sp.play.stop(); sp={mode:"story",view:"stories"}; renderSP(); };
@@ -2476,7 +2477,7 @@ async function renderSP(){
     el.querySelectorAll(".st-line").forEach(d=>d.onclick=()=>{ const k=+d.dataset.k; o[k]=!o[k]; renderSP(); });
     $("#stAll").onclick=()=>{ if(sp.auto){ sp.auto=false; if(sp.play) sp.play.stop(); sp.cur=null; renderSP(); return; }
       sp.auto=true; sp.play=speakSeq(S.lines.map(l=>l.ko), k=>{ if(!sp||sp.view!=="story") return; sp.cur=k; renderSP(); document.querySelector(".st-line.cur")?.scrollIntoView({block:"center",behavior:"smooth"}); }, ()=>{ if(sp){ sp.auto=false; sp.cur=null; renderSP(); } }, LS.get("stRepeat",false), true); };
-    { const N=+S.lesson, ws=N?cards.filter(c=>+c.lesson===N):[], tt=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
+    { const N=+S.lesson, ws=N?cards.filter(c=>inL(c,N)):[], tt=t=>{ $(`nav.tabs button[data-tab=${t}]`).click(); window.scrollTo(0,0); };
       if($("#stRev")) $("#stRev").onclick=()=>{ if(sp&&sp.play) sp.play.stop(); const keep=sp; openAnList("st",`${lsn(N)} so'zlari`,"📖",shuffle(uniqKo(ws)),{back:()=>{ $("nav.tabs button[data-tab=practice]").click(); sp=keep; renderSP(); window.scrollTo(0,0); }}); };
       if($("#stWp")) $("#stWp").onclick=()=>{ if(sp&&sp.play) sp.play.stop(); const keep=sp, bk={l:"Hikoyaga qaytish",go:()=>{ sp=keep; renderSP(); window.scrollTo(0,0); }}; sp=null; tt("practice"); const list=[...ws].sort((a,b)=>hardN(b)-hardN(a)||Math.random()-.5).slice(0,LS.get("wN",10)).sort(()=>Math.random()-.5); pr={mode:"mc-ko",list,i:0,score:0,answered:false,bad:[],bk}; renderPractice(); }; }
     storyAudioUI(S);
@@ -2551,7 +2552,7 @@ function renderPractice(){
         ${hard.length?`<button class="mode" data-m="hard"><div class="i">🔥</div><b>Qiyin so'zlarim</b><span>${hard.length} ta so'z: ko'p xato qilgan so'zlaringiz</span></button>`:""}
         <button class="mode" data-m="type" ${pool.length<1?"disabled":""}><div class="i">⌨️</div><b>Yozib ko'ring</b><span>Ma'nosiga qarab so'zni hangulda yozing</span></button>
       </div></div>
-      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–66-darslar: 1800+ gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 4px">📚 Darslik gaplari</h3><p class="muted" style="margin:0 0 14px">20–74-darslar: 2100+ gap, o'qilishi va grammatika izohi bilan. Ovoz tezligini o'zingiz boshqarasiz.</p>
       <div class="mode-pick">
         <button class="mode" data-sp="listen"><div class="i">🎧</div><b>Tinglab o'qish</b><span>Gapni eshiting, takrorlang, tarjimasini oching</span></button>
         <button class="mode" data-sp="test"><div class="i">🧩</div><b>Gap testi</b><span>Tarjima, bo'sh joy, eshitib topish, gap tuzish</span></button>
@@ -3449,7 +3450,7 @@ function renderGPreview(){
   };
 }
 /* ===== mavzudan mashq / lug'atga o'tish ===== */
-function goBlock(g){ const N=parseInt(g.num), ws=cards.filter(c=>N>100?tlv(c)===tkL(N):+c.lesson===N);
+function goBlock(g){ const N=parseInt(g.num), ws=cards.filter(c=>N>100?tlv(c)===tkL(N):inL(c,N));
   if(!N) return "";
   return `<div class="g-go"><div class="sec-t">Shu mavzu bo'yicha mashq qilish</div><div class="g-go-grid">
     <button class="gob hidden" data-go="listen"><span>🎧</span><b>Gaplarni tinglab o'qish</b><small id="goSpN">…</small></button>
@@ -3471,7 +3472,7 @@ function wireGo(g){ const N=parseInt(g.num); if(!N) return;
     if(k==="story"){ sp={mode:"story",view:"story",sid:"L"+N,home:1}; toTab("practice"); spFrom=bk; renderPractice(); return; }
     if(k==="listen"){ sp={mode:"listen",view:"listen",sel,list:pool,i:0,open:{}}; toTab("practice"); spFrom=bk; renderPractice(); }
     else if(k==="sptest"){ const nn=LS.get("spN",10); sp={mode:"test",view:"setup",sel,n:nn}; toTab("practice"); spFrom=bk; renderPractice(); }
-    else { const ws=cards.filter(c=>N>100?tlv(c)===tkL(N):+c.lesson===N);
+    else { const ws=cards.filter(c=>N>100?tlv(c)===tkL(N):inL(c,N));
       if(k==="rev"){ openAnList("gr",`${lsn(N)} so'zlari`,"📘",starFirst(shuffle(uniqKo(ws))).slice(0,N>100?20:999),{back:()=>openGram(g.id)}); }
       else { sp=null; toTab("practice"); const list=[...ws].sort((a,b)=>hardN(b)-hardN(a)||Math.random()-.5).slice(0,10).sort(()=>Math.random()-.5);
         pr={mode:"mc-ko",list,i:0,score:0,answered:false,bad:[],bk}; renderPractice(); } }
@@ -4456,7 +4457,7 @@ $("#updBtn").onclick=async()=>{ const b=$("#updBtn"); if(b.disabled) return; b.d
 try{ if(sessionStorage.getItem("danEo.upd")){ sessionStorage.removeItem("danEo.upd"); setTimeout(()=>swVer().then(v=>notice(`✓ Eng yangi versiya ochildi (${v})`)).catch(()=>{}),2500); } }catch(e){}
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-66-v24";
+const SEED_ID="18-74-v25";
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -4486,14 +4487,17 @@ async function applySeed(){
       if(w.folder && c.folder!==w.folder && (!c.folder || String(c.folder).startsWith("t-") || !folders.find(f=>f.id===c.folder))){ c.folder=w.folder; ch=true; }
       if(ch) fix.push(stamp(c)); }
     if(fix.length) await idb.putMany(fix);
+    const lesOf=c=>(s.les||{})[String(c.ko||"").replace(/\s/g,"")]||[], lf=[];
+    for(const c of cards){ const L=lesOf(c); if(String(c.les||[])!==String(L)){ c.les=L; lf.push(stamp(c)); } }
+    if(lf.length) await idb.putMany(lf);
     const kos=new Set(cards.map(c=>c.ko)), ids=new Set(cards.map(c=>c.id));
-    const nw=s.words.filter(w=>!kos.has(w.ko)&&!ids.has(w.id)&&!wT[w.id]).map((w,i)=>stamp({roman:"", en:"", note:"", hanja:"", ...w, examples:(w.examples||[]).map(x=>({roman:"",...x})), img:null, created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
+    const nw=s.words.filter(w=>!kos.has(w.ko)&&!ids.has(w.id)&&!wT[w.id]).map((w,i)=>stamp({roman:"", en:"", note:"", hanja:"", ...w, examples:(w.examples||[]).map(x=>({roman:"",...x})), img:null, les:lesOf(w), created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(nw.length){ await idb.putMany(nw); cards.push(...nw); }
     // TOPIK fe'l/sifat ro'yxati: alohida papkalarda, misollari bilan (o'chirilganlari qayta qo'shilmaydi)
     const tomb=(await idb.get("deleted"))||{}, ids2=new Set(cards.map(c=>c.id));
     // har kuni 20 tadan yangi so'z chiqadi (avval TOPIK I, fe'l va sifat aralash)
     const tl=(s.topik||[]).map((w,k)=>({w,k})).sort((x,y)=>(x.w.topik-y.w.topik)||((x.k%200)-(y.k%200))||(x.k-y.k)).map(x=>x.w);
-    const tw=tl.map((w,i)=>({w,i})).filter(({w})=>!ids2.has(w.id)&&!tomb[w.id]).map(({w,i})=>stamp({roman:"", hanja:"", img:null, ...w, created:now+5000+i, due:now+Math.floor(i/20)*864e5, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
+    const tw=tl.map((w,i)=>({w,i})).filter(({w})=>!ids2.has(w.id)&&!tomb[w.id]).map(({w,i})=>stamp({roman:"", hanja:"", img:null, les:lesOf(w), ...w, created:now+5000+i, due:now+Math.floor(i/20)*864e5, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(tw.length){ await idb.putMany(tw); cards.push(...tw); nw.push(...tw); }
     LS.set("seed", SEED_ID); scheduleSync(); renderAll();
     notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu${fix.length?`, ${fix.length} ta so'zga misol gaplar / inglizcha tarjima qo'shildi`:""}${upd.length?`, ${upd.length} ta mavzuning tushuntirishi darslikdagidek yangilandi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}.`);
