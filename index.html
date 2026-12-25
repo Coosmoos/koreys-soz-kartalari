@@ -843,6 +843,12 @@ html[data-theme=dark] .md-box.c0{--mc:#8ea2ff;--mb:#20263f}html[data-theme=dark]
 @keyframes ykring{from{stroke-dashoffset:440}}@keyframes ykfloat{to{transform:translate(46px,38px) scale(1.15)}}@keyframes ykfall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){#yakun *{animation-duration:.01s!important;animation-delay:0s!important}.yk-cf{display:none}}
 .yk-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yk-btns .field{min-width:0;width:100%;font-size:14px}
+.us-tip{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--blue-soft,var(--b-eef3ff));display:grid;gap:8px;font-size:13.5px;line-height:1.45}.us-tip div{display:flex;gap:9px}.us-tip div span:last-child{flex:1;min-width:0}
+.us-st{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:6px 0 10px;background:var(--line)}.us-st i{display:block;height:100%}
+.us-g{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.us-g i{width:10px;height:10px;border-radius:50%;flex:none}.us-g b:nth-child(2){flex:1}
+.us-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0 5px 18px;font-size:13px;color:var(--muted)}.us-r span:last-child{text-align:right}.us-r.t{padding-left:0;border-bottom:1px solid var(--line);color:var(--ink)}.us-r.t span:first-child{min-width:0;overflow-wrap:anywhere}.us-r.t span:last-child{color:var(--muted);max-width:52%;flex:none}
+.us-b{display:flex;gap:4px;height:96px;margin:6px 0 10px}.us-b>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.us-b u{display:block;width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:var(--accent)}.us-b small{font-size:10.5px;color:var(--muted);margin-top:3px;height:13px;line-height:13px}.us-b.h{height:72px;gap:2px}.us-b.h u{background:#18a06a}
+.us-j{margin-top:10px}.us-j summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
 .yk-lb{font-size:12.5px;font-weight:700;margin:12px 0 6px}
 .yk-ev{display:flex;align-items:center;gap:9px;margin:10px 0 4px;font-size:14px}.yk-ev .field{width:76px;text-align:center;flex:none}
 </style>
@@ -1784,8 +1790,8 @@ const spLbl=()=>!spFrom?"Mashqlar":spFrom.go?spFrom.l:"Asosiy menyu";
 function spExit(){ if(sp&&sp.play) sp.play.stop(); const f=spFrom; sp=null; spFrom=null; if(f&&f.go) f.go(); else if(f) $(`nav.tabs button[data-tab=${f}]`).click(); else { $("#folders").classList.remove("hidden"); renderPractice(); } if(!(f&&f.go)) window.scrollTo(0,0); }
 let spFrom=null, gHome=false; // gHome: grammatika mavzusi Takror rejasidan ochilgan
 document.addEventListener("click",e=>{ if(!(e.target.closest&&e.target.closest("[data-rvhome]"))) return; session=null; renderFolders(); renderReview(); window.scrollTo(0,0); });
-function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzular</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>darslar</small></button><button data-qk="affix"><i>🧩</i><b>So'zlar</b><small>qo'shimchalar</small></button>${hubBtn()}</div>`+lvBtn(); }
-function quickWire(el){ el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab; lv=null;
+function quickHTML(){ return `<div class="quick"><button data-qk="story"><i>📖</i><b>Hikoyalar</b><small>ro'yxati</small></button><button data-qk="theme"><i>🗂</i><b>So'zlar</b><small>mavzular</small></button><button data-qk="lesson"><i>📘</i><b>So'zlar</b><small>darslar</small></button><button data-qk="affix"><i>🧩</i><b>So'zlar</b><small>qo'shimchalar</small></button>${hubBtn()}${usBtn()}</div>`+lvBtn(); }
+function quickWire(el){ el.querySelectorAll("[data-ustat]").forEach(b=>b.onclick=openStats); el.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.qk, from=tab; lv=null;
   if(k==="story"){ if(tab!=="practice") $(`nav.tabs button[data-tab=practice]`).click(); spFrom=from==="practice"?null:from; sp={mode:"story",view:"stories"}; renderSP(); }
   else { LS.set("libGroup",k); libFolder=null; $("#search").value=""; if(tab!=="library") $(`nav.tabs button[data-tab=library]`).click(); }
   requestAnimationFrame(()=>window.scrollTo(0,0)); }); }
@@ -4455,11 +4461,11 @@ function mergedDays(){
 }
 const sumDay = d => { let n=0,ok=0; for(const k in d) if(k!=="new" && !/^(g:|~)/.test(k)){ n+=d[k][0]; ok+=d[k][1]; } return [n,ok]; };
 function rangeSum(days, from, to){ let n=0,ok=0,nw=0; for(let i=from;i<to;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d){ const [a,b]=sumDay(d); n+=a; ok+=b; nw+=d.new||0; } } return {n,ok,nw,acc:n?Math.round(ok/n*100):null}; }
-function streakDays(days){ let s=0; let i = days[dayKey()] ? 0 : 1; for(;;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d && sumDay(d)[0]) s++; else break; } return s; }
+function streakDays(days){ let s=0; let i = days[dayKey()]&&sumDay(days[dayKey()])[0] ? 0 : 1; for(;;i++){ const d=days[dayKey(Date.now()-i*DAY)]; if(d && sumDay(d)[0]) s++; else break; } return s; }
 function stageOf(c){ if(!c.reps && !c.last) return "new"; const iv=c.interval||0; if(iv<7) return "learn"; if(iv<21) return "young"; return "mature"; }
 const STAGE_UZ = {new:"Yangi", learn:"O'rganilmoqda", young:"Mustahkamlanmoqda", mature:"O'zlashtirilgan"};
 
-function openStats(){
+function openStats(){ usTick();
   const days=mergedDays(), t=rangeSum(days,0,1), w=rangeSum(days,0,7), pw=rangeSum(days,7,14), m=rangeSum(days,0,30);
   const st={new:0,learn:0,young:0,mature:0}; cards.forEach(c=>st[stageOf(c)]++);
   const gst={new:0,learn:0,young:0,mature:0}; grams.forEach(g=>gst[stageOf(g)]++);
@@ -4481,6 +4487,7 @@ function openStats(){
       <div><b>${w.acc==null?"—":w.acc+"%"}</b><small>7 kunlik aniqlik${trend==null?"":` <span class="${trend>=0?"up":"down"}">${trend>=0?"▲":"▼"} ${Math.abs(trend)}</span>`}</small></div>
       <div><b>${st.mature}</b><small>o'zlashtirilgan so'z</small></div>
     </div>
+    <div id="usBox">${usInner()}</div>
     ${ykBlock()}
     <div class="sec-t">Oxirgi 14 kun</div>${svg}
     <div class="legend"><span><i style="background:#18a06a"></i>to'g'ri</span><span><i style="background:#f2c9bf"></i>xato</span></div>
@@ -4495,7 +4502,7 @@ function openStats(){
     ${hard.length?`<div class="sec-t">Eng qiyin so'zlar</div><div class="row">${hard.map(c=>`<span class="tag dup ko" style="font-size:13px">${esc(c.ko)} · ${c.lapses}×</span>`).join("")}</div>`:""}
     <div class="sec-t">Google Sheets</div>
     ${sheetBlock()}`;
-  $("#modal").classList.add("on"); $("#mx").onclick=closeModal; wireSheetBlock(openStats); ykWire();
+  $("#modal").classList.add("on"); $("#mx").onclick=closeModal; wireSheetBlock(openStats); ykWire(); usWire();
 }
 
 /* --- Google Sheets --- */
@@ -4696,6 +4703,60 @@ addEventListener("popstate",()=>{
     ()=>history.pushState({app:1},""));
 });
 
+/* ===== ILOVADAGI VAQT (avtomatik hisob) =====
+   statDays[kun]["~v:SS:DD:bo'lim"] = [soniya, kirish soni] — SS:DD tashrif boshlangan vaqt; "~o:<grammatika id>" = [soniya, ochilgan soni].
+   "~" kalitlar javoblar hisobiga kirmaydi va statDays bilan birga sinxronlanadi. */
+const US={w:["🧠","So'z takrorlash","w"],wp:["🎯","So'z mashqi","w"],wl:["📚","Lug'at","w"],add:["➕","So'z qo'shish","w"],g:["📘","Grammatika o'qish","g"],gt:["✏️","Grammatika testi","g"],sp:["🧩","Gap mashqi","s"],st:["📖","Hikoyalar","s"],au:["🎧","Audio darslar","s"],sh:["🎙","Shadow","s"],n:["🔢","Sonlar","o"],lv:["🎓","Daraja va TOPIK testlari","o"],h:["🏠","Bosh sahifa","o"]};
+const USG={w:["So'zlar","#4357e8"],g:["Grammatika","#18a06a"],s:["Gap, hikoya, tinglash","#e08a1e"],o:["Boshqa","#8b93a7"]};
+let usAct=Date.now(), usLast=Date.now(), usS=LS.get("usS",null), usSec="", usTop="", usSaved=0;
+const usAP=()=>{ try{ return !!(apEl&&!apEl.paused); }catch(e){ return false; } };
+function usPlay(){ const a=$("#stAudio"); if(a&&!a.paused||usAP()||(window.speechSynthesis&&speechSynthesis.speaking)) return true; try{ return tab==="shadow"&&!!sh.p&&!!sh.p.getPlayerState&&sh.p.getPlayerState()===1; }catch(e){ return false; } }
+function usWhere(){ if(tab==="review") return session?"w":"h"; if(tab==="library") return "wl"; if(tab==="add") return "add"; if(tab==="numbers") return "n"; if(tab==="shadow") return "sh"; if(tab==="grammar") return gPr||gSession?"gt":"g";
+  return sp?(sp.mode==="story"?"st":"sp"):lv?"lv":pr?"wp":"h"; }
+function usTick(){ const now=Date.now(), vis=document.visibilityState==="visible", act=now-usAct<120000, dt=Math.min(now-usLast,vis?15000:70000)/1000; usLast=now;
+  if(dt<=0||!(vis?act||usPlay():usAP())) return;
+  const s=usAP()&&!(vis&&act)?"au":usWhere(), dk=dayKey(), z=new Date(now), d=statDays[dk]||(statDays[dk]={});
+  if(!usS||usS.d!==dk||now-usS.t>300000){ usS={d:dk,k:String(z.getHours()).padStart(2,"0")+":"+String(z.getMinutes()).padStart(2,"0"),t:now}; usSec=""; usTop=""; }
+  usS.t=now; const add=(k,first)=>{ const a=d[k]||(d[k]=[0,0]); a[0]=Math.round((a[0]+dt)*10)/10; if(first||!a[1]) a[1]++; };
+  add(`~v:${usS.k}:${s}`,usSec!==s); usSec=s; const top=s==="g"&&gOpen?gOpen:""; if(top) add("~o:"+top,usTop!==top); usTop=top;
+  if(now-usSaved>30000) usSave(); }
+function usSave(){ usSaved=Date.now(); LS.set("usS",usS); idb.set("statDays",statDays); }
+function usInit(){ usLast=usAct=Date.now(); for(const e of ["pointerdown","keydown","scroll","touchmove","input"]) addEventListener(e,()=>{ usAct=Date.now(); },{passive:true,capture:true});
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ usTick(); usSave(); scheduleSync(); } else usLast=usAct=Date.now(); }); setInterval(usTick,5000); }
+const usFmt=s=>{ const m=Math.round(s/60); return s>0&&m<1?"1 daqiqadan kam":m<60?m+" daq":Math.floor(m/60)+" soat"+(m%60?" "+m%60+" daq":""); };
+function usAgg(L){ const D=mergedDays(), o={sec:0,by:{},cnt:{},grp:{w:0,g:0,s:0,o:0},V:[],top:{},hr:Array(24).fill(0),day:{},act:0};
+  for(const dk of L){ const d=D[dk]; if(!d) continue; const V={}; for(const k in d){ if(k.startsWith("~o:")){ const a=o.top[k.slice(3)]||(o.top[k.slice(3)]=[0,0]); a[0]+=d[k][0]; a[1]+=d[k][1]; continue; }
+      const m=/^~v:(\d\d):(\d\d):(\w+)$/.exec(k); if(!m||!US[m[3]]) continue; const [s,n]=d[k]; o.sec+=s; o.by[m[3]]=(o.by[m[3]]||0)+s; o.cnt[m[3]]=(o.cnt[m[3]]||0)+n; o.grp[US[m[3]][2]]+=s; o.hr[+m[1]]+=s; o.day[dk]=(o.day[dk]||0)+s;
+      const v=V[m[1]+":"+m[2]]||(V[m[1]+":"+m[2]]={d:dk,t:m[1]+":"+m[2],s:0,by:{}}); v.s+=s; v.by[m[3]]=s; }
+    const vs=Object.values(V).filter(v=>v.s>=10); if(vs.length) o.act++; o.V.push(...vs); }
+  o.V.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)); return o; }
+const usDays=(from,n)=>Array.from({length:n},(_,i)=>ykAdd(dayKey(),-(from+n-1-i)));
+function usTips(n){ const A=usAgg(usDays(0,n)), B=usAgg(usDays(n,n)), T=[], P=(i,t)=>T.push([i,t]); if(A.sec<600) return [["⏳","Hali ma'lumot kam. Bir-ikki kun odatdagidek foydalaning, shunda aniq maslahat chiqadi."]];
+  const G=gStatsRange(0,n).per, sh=k=>Math.round(A.grp[k]/A.sec*100), nm=g=>`«${gn(g.num)} ${cleanTitle(g.title)}»`;
+  if(B.sec>=600){ const p=Math.round((A.sec/B.sec-1)*100); if(Math.abs(p)>=10) P(p>0?"📈":"📉",`Oldingi ${n} kunga nisbatan ${Math.min(999,Math.abs(p))}% ${p>0?"ko'proq":"kamroq"} vaqt ajratdingiz.`); }
+  if(n>1&&A.act) P(A.act>=n*.7?"✅":"📅",`${n} kundan ${A.act} kuni kirdingiz, kirgan kuningiz o'rtacha ${usFmt(A.sec/A.act)}.`+(A.act<n*.7?" Har kuni 10 daqiqa bir kunda uzoq o'tirishdan foydaliroq.":""));
+  if(sh("g")<15&&sh("w")>=40) P("⚖️",`Vaqtning ${sh("w")} foizi so'zlarga, ${sh("g")} foizi grammatikaga ketdi. Kuniga bitta grammatika mavzusini qo'shing.`); else if(sh("w")<15&&sh("g")>=40) P("⚖️",`Vaqtning ${sh("g")} foizi grammatikaga, ${sh("w")} foizi so'zlarga ketdi. So'z takrorini tashlab qo'ymang.`);
+  const R=Object.entries(A.top).map(([id,a])=>({g:grams.find(g=>g.id===id),s:a[0],q:G[id]})).filter(x=>x.g), un=R.filter(x=>x.s>=180&&!x.q).sort((a,b)=>b.s-a.s)[0], wk=Object.entries(G).map(([id,a])=>({g:grams.find(g=>g.id===id),n:a[0],p:a[1]/a[0]})).filter(x=>x.g&&x.n>=3&&x.p<.6).sort((a,b)=>a.p-b.p)[0];
+  if(un) P("✏️",`${nm(un.g)} mavzusini ${usFmt(un.s)} o'qidingiz, lekin testini ishlamadingiz. Test esda qolishini tekshiradi.`);
+  if(wk) P("🔁",`${nm(wk.g)} testida ${Math.round(wk.p*100)}% to'g'ri. Shu mavzuni qayta o'qing.`);
+  if(A.V.length>=4&&A.sec/A.V.length<150) P("⏱",`Bir kirishingiz o'rtacha ${usFmt(A.sec/A.V.length)}. Kamida 5–10 daqiqa o'tirsangiz, takror yaxshiroq o'rnashadi.`);
+  const h=A.hr.indexOf(Math.max(...A.hr)); if(A.V.length>=5) P("🕘",`Eng ko'p soat ${h}:00–${h+1}:00 oralig'ida shug'ullanasiz. Eng qiyin mavzuni shu paytga qo'ying.`);
+  return T.slice(0,5); }
+function usInner(){ const n=LS.get("usN",7), L=usDays(0,n), A=usAgg(L), t=A.sec||1, first=Object.entries(mergedDays()).filter(([,d])=>Object.keys(d).some(k=>k.startsWith("~v:"))).map(x=>x[0]).sort()[0], mxD=Math.max(1,...L.map(d=>A.day[d]||0)), mxH=Math.max(1,...A.hr), G=gStatsRange(0,n).per, dm=d=>+d.slice(8)+"-"+YK_M[+d.slice(5,7)-1];
+  const tops=[...new Set([...Object.keys(A.top),...Object.keys(G)])].map(id=>({g:grams.find(g=>g.id===id),s:(A.top[id]||[0,0])[0],o:(A.top[id]||[0,0])[1],q:G[id]})).filter(x=>x.g).sort((a,b)=>b.s-a.s||(b.q?b.q[0]:0)-(a.q?a.q[0]:0));
+  return `<div class="sec-t">⏱ Ilovadagi vaqtim</div><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">${[[1,"Bugun"],[7,"7 kun"],[30,"30 kun"]].map(x=>`<button data-usn="${x[0]}" class="${n===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>
+  <div class="kpis"><div><b>${A.sec?usFmt(A.sec):"0"}</b><small>jami vaqt</small></div><div><b>${A.V.length}</b><small>marta kirdingiz</small></div><div><b>${A.V.length?usFmt(A.sec/A.V.length):"—"}</b><small>o'rtacha bir kirish</small></div><div><b>${A.act?usFmt(A.sec/A.act):"—"}</b><small>o'rtacha bir kun</small></div></div>
+  <div class="us-tip"><b>💬 Maslahat</b>${usTips(n).map(x=>`<div><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join("")}</div>
+  ${A.sec?`<div class="lbl">Vaqt nimaga ketdi</div><div class="us-st">${Object.keys(USG).map(k=>`<i style="width:${A.grp[k]/t*100}%;background:${USG[k][1]}"></i>`).join("")}</div>
+  ${Object.keys(USG).filter(k=>A.grp[k]>0).sort((a,b)=>A.grp[b]-A.grp[a]).map(k=>`<div class="us-g"><i style="background:${USG[k][1]}"></i><b>${USG[k][0]}</b><b>${usFmt(A.grp[k])} · ${Math.round(A.grp[k]/t*100)}%</b></div>${Object.keys(US).filter(s=>US[s][2]===k&&A.by[s]>0).sort((a,b)=>A.by[b]-A.by[a]).map(s=>`<div class="us-r"><span>${US[s][0]} ${US[s][1]}</span><span>${usFmt(A.by[s])} · ${A.cnt[s]} marta</span></div>`).join("")}`).join("")}
+  ${n>1?`<div class="lbl">Kunlar bo'yicha</div><div class="us-b">${L.map((d,i)=>`<div title="${dm(d)}: ${usFmt(A.day[d]||0)}"><u style="height:${(A.day[d]||0)/mxD*100}%"></u><small>${n===7?["Ya","Du","Se","Ch","Pa","Ju","Sh"][new Date(d+"T12:00").getDay()]:i%5===4?+d.slice(8):"&nbsp;"}</small></div>`).join("")}</div>`:""}
+  <div class="lbl">Qaysi soatlarda kirasiz</div><div class="us-b h">${A.hr.map((s,i)=>`<div title="${i}:00 — ${usFmt(s)}"><u style="height:${s/mxH*100}%"></u><small>${i%6===0?i:"&nbsp;"}</small></div>`).join("")}</div>`:""}
+  ${tops.length?`<div class="lbl">Grammatika mavzulari</div>${tops.slice(0,8).map(x=>`<div class="us-r t"><span class="ko">${esc(gn(x.g.num))} ${esc(cleanTitle(x.g.title))}</span><span>${x.s?usFmt(x.s)+" · "+x.o+" marta":"o'qilmadi"}${x.q?` · test ${Math.round(x.q[1]/x.q[0]*100)}%`:" · testsiz"}</span></div>`).join("")}`:""}
+  ${A.V.length?`<details class="us-j"><summary>🕘 Qachon kirdim, nima qildim (${A.V.length})</summary>${A.V.slice(0,40).map(v=>`<div class="us-r t"><span><b>${v.d===dayKey()?"Bugun":dm(v.d)}, ${v.t}</b> · ${usFmt(v.s)}</span><span>${Object.keys(v.by).sort((a,b)=>v.by[b]-v.by[a]).slice(0,4).map(s=>US[s][0]+" "+US[s][1]+(v.by[s]>=30?" "+usFmt(v.by[s]):"")).join("<br>")}</span></div>`).join("")}</details>`:""}
+  <div class="muted" style="font-size:12px;margin-top:8px">${first?`Vaqt ${dm(first)}dan beri hisoblanadi. `:"Vaqt shu bugundan hisoblanadi. "}2 daqiqa ekranga tegilmasa yoki ilovadan chiqilsa, hisob to'xtaydi.</div>`; }
+function usWire(){ const b=$("#usBox"); if(!b) return; b.querySelectorAll("[data-usn]").forEach(x=>x.onclick=()=>{ LS.set("usN",+x.dataset.usn); b.innerHTML=usInner(); usWire(); }); }
+function usBtn(){ const a=usAgg(usDays(0,1)).sec, w=usAgg(usDays(0,7)).sec; return `<button class="star-go" data-ustat><i>📊</i><b>Statistika</b><small>${w?`bugun ${a?usFmt(a):"0 daq"} · 7 kunda ${usFmt(w)}`:"vaqtim va natijalarim"}</small><span>›</span></button>`; }
+
 /* ===== YAKUN HISOBOTI (hafta va oy, animatsion) ===== */
 /* ---------- Yakun pleyeri: slaydlar o'zi o'tadi; o'ngga/chapga bosish — oldinga/orqaga, bosib turish — to'xtatish ---------- */
 const YK = { el: null, i: 0, t: 0, hold: false, raf: 0, close() { if (!YK.el) return; cancelAnimationFrame(YK.raf); document.removeEventListener('keydown', YK.key, true); YK.el.remove(); YK.el = null; if (YK.done) YK.done(); } };
@@ -4757,6 +4818,9 @@ function ykBuild(P){ const days=mergedDays(), A=ykAgg(days,P.D), B=ykAgg(days,P.
   if(A.act>=N*.8) good.push(`${N} kundan ${A.act} kuni shug'ullandingiz`); else next.push(`Har kuni 10 daqiqa oching: ${N-A.act} kun o'tkazib yuborilgan`);
   const C=ykCols(P.D,A.day); if(A.n&&C.length>1){ const bi=C.reduce((p,x,i)=>x.v>C[p].v?i:p,0), mx=C[bi].v, u=N<=45?0:N<=120?1:2;
     S.push({c:["#0369a1","#0c4a6e"],h:`<div class="yk-k">📈 ${["Kunlar","Haftalar","Oylar"][u]}</div><div class="yk-h">Eng faol ${["kun","hafta","oy"][u]}: ${C[bi].n}</div><div class="yk-v${C.length>12?" many":""}">${C.map((x,k)=>`<div class="${k===bi?"top":""}"><u style="--d:${k};height:${x.v/mx*86}%"></u>${x.l}</div>`).join("")}</div><div class="yk-p">${["O'sha kuni","O'sha haftada","O'sha oyda"][u]} <b>${mx}</b> ta javob berdingiz.${B.n?` Jami ${P.prev}da: <b>${B.n}</b> ta.`:""}</div>`}); }
+  const U=usAgg(P.D), UB=usAgg(P.P); if(U.sec>=60){ const K=Object.keys(US).filter(k=>U.by[k]>0).sort((a,b)=>U.by[b]-U.by[a]).slice(0,6), mx=U.by[K[0]], p=UB.sec>=600?Math.round((U.sec/UB.sec-1)*100):0;
+    S.push({c:["#4338ca","#312e81"],ms:8000,h:`<div class="yk-k">⏱ Ilovadagi vaqt</div><div class="yk-n m" data-n="${U.sec}" data-f="tm">0</div><div class="yk-p"><b>${U.V.length}</b> marta kirdingiz${Math.abs(p)>=5?` · <span class="yk-t">${p>0?"▲ +":"▼ −"}${Math.min(999,Math.abs(p))}%</span>`:""}</div><div class="yk-b">${K.map((k,i)=>`<div><span>${US[k][0]} <em>${US[k][1]}</em><b>${usFmt(U.by[k])}</b></span><u><b style="--d:${i};width:${Math.max(3,U.by[k]/mx*100)}%"></b></u></div>`).join("")}</div>`});
+    if(p>=10) good.push(`Ilovada ${Math.min(999,p)}% ko'proq vaqt o'tkazdingiz`); }
   if(A.n){ const df=B.acc==null||B.n<20?null:A.acc-B.acc, K=Object.entries(A.kind).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5);
     S.push({c:["#c2410c","#7c2d12"],ms:8000,h:`<div class="yk-k">🎯 Aniqlik</div><div class="yk-r"><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="70"/>${A.acc?`<circle cx="84" cy="84" r="70" style="stroke-dashoffset:${440-440*A.acc/100}"/>`:""}</svg><span data-n="${A.acc}" data-f="pc">0</span></div>${df?`<div class="yk-p" style="text-align:center"><span class="yk-t">${df>0?"▲ +":"▼ −"}${Math.abs(df)}%</span> ${P.prev}ga nisbatan</div>`:""}<div class="yk-c yk-b">${K.map(([k,a],i)=>`<div><span><em>${KIND[k]||k}</em><b>${a[0]} ta · ${Math.round(a[1]/a[0]*100)}%</b></span><u><b style="--d:${i};width:${Math.max(3,a[1]/a[0]*100)}%"></b></u></div>`).join("")}</div>`});
     if(A.acc>=80) good.push(`Javoblarning ${A.acc} foizi to'g'ri`); else next.push(`Aniqlik ${A.acc}%. Yangi so'zdan oldin eskilarini takrorlang`);
@@ -4773,7 +4837,7 @@ function ykBuild(P){ const days=mergedDays(), A=ykAgg(days,P.D), B=ykAgg(days,P.
   S.push({c:["#be185d","#581c87"],party:good.length>0,ms:9000,h:`<div class="yk-e">${good.length>1?"🎉":"💪"}</div><div class="yk-h">${good.length>1?"잘했어요! Barakalla!":"화이팅! Davom eting!"}</div>${good.length?`<div class="yk-c yk-l">${li(good.slice(0,4),"✅")}</div>`:""}${next.length?`<div class="yk-c"><div class="yk-p" style="margin-bottom:8px"><b>${P.next}</b></div><div class="yk-l">${li(next.slice(0,2),"🎯")}</div></div>`:""}<div class="yk-a"><button type="button" data-ykx>Yopish</button></div>`});
   return S; }
 const ykSeen=id=>LS.set("ykSeen",[...LS.get("ykSeen",[]).filter(x=>x!==id),id].slice(-20));
-function ykShowRep(k,off,x,y){ const P=ykPer(k,off,x,y), s=ykBuild(P); if(!s) return false; if(!P.part) ykSeen(P.id); if($("#modal").classList.contains("on")) closeModal(); ykOpen(s,{pc:v=>Math.round(v)+"%"}); return true; }
+function ykShowRep(k,off,x,y){ const P=ykPer(k,off,x,y), s=ykBuild(P); if(!s) return false; if(!P.part) ykSeen(P.id); if($("#modal").classList.contains("on")) closeModal(); ykOpen(s,{pc:v=>Math.round(v)+"%",tm:usFmt}); return true; }
 /* o'zi chiqishi: hafta — yakshanba 20:00 dan, oy va yil — oxirgi kuni 20:00 dan, «har N kunda» — N-kuni 20:00 dan; ko'rilmagan bo'lsa keyingi ochilishda (faqat Takror bosh sahifasida) */
 let ykOnce=false;
 const ykConf=()=>Object.assign({w:1,m:1,y:1,n:0,from:""},LS.get("ykAuto",1)===0?{w:0,m:0,y:0}:null,LS.get("ykCfg",{})), ykSet=o=>LS.set("ykCfg",Object.assign(ykConf(),o));
@@ -5152,7 +5216,7 @@ async function init(){
   if(!LS.get("gsign",false)) applySeed(); else setTimeout(applySeed, 20000);
   if(!settings.key) notice(`Boshlash uchun bepul Gemini kalitini kiriting: <a href="#" id="nk" style="color:inherit;font-weight:800">⚙️ Sozlamalarni ochish</a>`), $("#nk") && ($("#nk").onclick=e=>{e.preventDefault();openSettings();});
 }
-init().then(()=>{ setTimeout(ykAuto,4000); setInterval(ykAuto,60000); });
+init().then(()=>{ usInit(); setTimeout(ykAuto,4000); setInterval(ykAuto,60000); });
 })();
 </script>
 </body>
