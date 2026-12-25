@@ -842,7 +842,9 @@ html[data-theme=dark] .md-box.c0{--mc:#8ea2ff;--mb:#20263f}html[data-theme=dark]
 @keyframes ykup{from{opacity:0;transform:translateY(26px)}}@keyframes ykpop{from{opacity:0;transform:scale(.2) rotate(-18deg)}}@keyframes ykx{from{transform:scaleX(0)}}@keyframes yky{from{transform:scaleY(0)}}
 @keyframes ykring{from{stroke-dashoffset:440}}@keyframes ykfloat{to{transform:translate(46px,38px) scale(1.15)}}@keyframes ykfall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){#yakun *{animation-duration:.01s!important;animation-delay:0s!important}.yk-cf{display:none}}
-.yk-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yk-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yk-btns .field{min-width:0;width:100%;font-size:14px}
+.yk-lb{font-size:12.5px;font-weight:700;margin:12px 0 6px}
+.yk-ev{display:flex;align-items:center;gap:9px;margin:10px 0 4px;font-size:14px}.yk-ev .field{width:76px;text-align:center;flex:none}
 </style>
 </head>
 <body>
@@ -4733,21 +4735,28 @@ function ykOpen(slides, fmt, done) {
   document.addEventListener('keydown', YK.key, true);
   ykShow(0); YK.raf = requestAnimationFrame(ykLoop);
 }
-function ykPer(k,off){ const iso=d=>dayKey(d.getTime()), n=new Date(), D=(y,m,d)=>new Date(y,m,d,12), y=n.getFullYear(), m=n.getMonth(), wd=n.getDay()||7;
-  const a=k==="w"?D(y,m,n.getDate()+1-wd+7*off):D(y,m+off,1), b=k==="w"?D(a.getFullYear(),a.getMonth(),a.getDate()+6):D(a.getFullYear(),a.getMonth()+1,0), t=D(y,m,n.getDate()), e=b>t?t:b;
-  const lst=(p,q)=>{ const o=[]; for(let x=new Date(p);x<=q;x=D(x.getFullYear(),x.getMonth(),x.getDate()+1)) o.push(iso(x)); return o; }, L=lst(a,e);
-  const pa=k==="w"?D(a.getFullYear(),a.getMonth(),a.getDate()-7):D(a.getFullYear(),a.getMonth()-1,1), pe=D(a.getFullYear(),a.getMonth(),a.getDate()-1), pl=lst(pa,pe), ma=YK_M[a.getMonth()], me=YK_M[e.getMonth()];
-  return {k,id:k+iso(a),D:L,P:e<b?pl.slice(0,L.length):pl,part:e<b,t0:new Date(a.getFullYear(),a.getMonth(),a.getDate()).getTime(),t1:new Date(e.getFullYear(),e.getMonth(),e.getDate()+1).getTime(),
-    title:k==="w"?"Haftalik yakun":ma[0].toUpperCase()+ma.slice(1)+" yakuni", lbl:ma===me?`${a.getDate()}–${e.getDate()}-${me}`:`${a.getDate()}-${ma} – ${e.getDate()}-${me}`, prev:k==="w"?"oldingi hafta":"oldingi oy"}; }
+function ykPer(k,off,x,y){ // k: w — hafta, m — oy, y — yil, c — tanlangan muddat (x..y, "yyyy-mm-dd")
+  const iso=d=>dayKey(d.getTime()), n=new Date(), D=(Y,M,d)=>new Date(Y,M,d,12), Y=n.getFullYear(), m=n.getMonth(), wd=n.getDay()||7, t=D(Y,m,n.getDate());
+  const add=(d,q)=>D(d.getFullYear(),d.getMonth(),d.getDate()+q), lst=(p,q)=>{ const o=[]; for(let z=p;z<=q;z=add(z,1)) o.push(iso(z)); return o; };
+  let a,b,pa; if(k==="w"){ a=add(t,1-wd+7*off); b=add(a,6); pa=add(a,-7); } else if(k==="y"){ a=D(Y+off,0,1); b=D(Y+off,11,31); pa=D(Y+off-1,0,1); } else if(k==="c"){ a=new Date(x+"T12:00"); b=new Date(y+"T12:00"); } else { a=D(Y,m+off,1); b=D(a.getFullYear(),a.getMonth()+1,0); pa=D(a.getFullYear(),a.getMonth()-1,1); }
+  const e=b>t?t:b, F=lst(a,e), L=F.length; if(k==="c") pa=add(a,-L); const pl=lst(pa,add(a,-1)), first=Object.keys(mergedDays()).sort()[0], L1=first&&first>F[0]&&first<=F[L-1]?F.filter(d=>d>=first):F; // boshlanmagan kunlar hisobga kirmaydi
+  const ma=YK_M[a.getMonth()], me=YK_M[e.getMonth()], ya=a.getFullYear(), ye=e.getFullYear();
+  return {k,id:k+iso(a)+(k==="c"?iso(b):""),D:L1,P:e<b?pl.slice(0,L):pl,part:e<b,t0:new Date(ya,a.getMonth(),a.getDate()).getTime(),t1:new Date(ye,e.getMonth(),e.getDate()+1).getTime(),
+    title:k==="w"?"Haftalik yakun":k==="y"?ya+"-yil yakuni":k==="c"?L+" kunlik yakun":ma[0].toUpperCase()+ma.slice(1)+" yakuni",
+    lbl:(ma===me&&ya===ye?(iso(a)===iso(e)?"":a.getDate()+"–"):`${a.getDate()}-${ma}${ya!==ye?" "+ya:""} – `)+`${e.getDate()}-${me}`+(ya!==Y||ya!==ye||k==="y"?", "+ye:""),
+    prev:{w:"oldingi hafta",m:"oldingi oy",y:"oldingi yil"}[k]||"oldingi "+L+" kun", next:e<b?"Endi":{w:"Keyingi hafta",m:"Keyingi oy",y:"Keyingi yil"}[k]||"Bundan keyin"}; }
+/* ustunlar: 45 kungacha — kunlar, 120 kungacha — haftalar, undan uzog'i — oylar */
+function ykCols(D,day){ const N=D.length, W=["Ya","Du","Se","Ch","Pa","Ju","Sh"], nm=d=>+d.slice(8)+"-"+YK_M[+d.slice(5,7)-1]; if(N<=45) return D.map((d,i)=>({v:day[d]||0,n:nm(d),l:N<=7?W[new Date(d+"T12:00").getDay()]:i%5===0?+d.slice(8):"&nbsp;"}));
+  const G={}, o=[]; for(const d of D){ let k=d.slice(0,7); if(N<=120){ const z=new Date(d+"T12:00"); z.setDate(z.getDate()+1-(z.getDay()||7)); k=dayKey(z.getTime()); } if(!G[k]) o.push(G[k]=N>120?{v:0,n:YK_M[+k.slice(5)-1],l:YK_M[+k.slice(5)-1].slice(0,3)}:{v:0,n:nm(d),l:+d.slice(8)}); G[k].v+=day[d]||0; } return o; }
 const YK_M=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
 function ykAgg(days,L){ const o={n:0,ok:0,nw:0,act:0,day:{},kind:{}}; for(const d of L){ const x=days[d]; if(!x) continue; const [n,ok]=sumDay(x); o.nw+=x.new||0; if(n) o.act++; o.n+=n; o.ok+=ok; o.day[d]=n;
     for(const k in x) if(k!=="new"&&!/^(g:|~)/.test(k)){ const a=o.kind[k]||(o.kind[k]=[0,0]); a[0]+=x[k][0]; a[1]+=x[k][1]; } } o.acc=o.n?Math.round(o.ok/o.n*100):null; return o; }
-function ykBuild(P){ const days=mergedDays(), A=ykAgg(days,P.D), B=ykAgg(days,P.P), N=P.D.length, S=[], good=[], next=[], week=P.k==="w", inP=t=>t>=P.t0&&t<P.t1;
+function ykBuild(P){ const days=mergedDays(), A=ykAgg(days,P.D), B=ykAgg(days,P.P), N=P.D.length, S=[], good=[], next=[], inP=t=>t>=P.t0&&t<P.t1;
   const rd=grams.filter(g=>g.seen&&inP(g.seen)).sort((a,b)=>b.seen-a.seen); if(!A.n&&!rd.length) return null;
-  S.push({c:["#4357e8","#1e2a78"],ms:5000,h:`<div class="yk-e">${week?"📚":"🏆"}</div><div class="yk-k">${P.lbl}</div><div class="yk-h">${P.title}${P.part?" — hozircha":""}</div><div class="yk-n" data-n="${A.n}">0</div><div class="yk-p">ta savolga javob berdingiz · ${N} kundan <b>${A.act}</b> kuni shug'ullandingiz</div>`});
+  S.push({c:["#4357e8","#1e2a78"],ms:5000,h:`<div class="yk-e">${{w:"📚",m:"🏆",y:"🎆"}[P.k]||"🎬"}</div><div class="yk-k">${P.lbl}</div><div class="yk-h">${P.title}${P.part?" — hozircha":""}</div><div class="yk-n" data-n="${A.n}">0</div><div class="yk-p">ta savolga javob berdingiz · ${N} kundan <b>${A.act}</b> kuni shug'ullandingiz</div>`});
   if(A.act>=N*.8) good.push(`${N} kundan ${A.act} kuni shug'ullandingiz`); else next.push(`Har kuni 10 daqiqa oching: ${N-A.act} kun o'tkazib yuborilgan`);
-  if(A.n&&N>2){ const best=P.D.reduce((p,d)=>(A.day[d]||0)>(A.day[p]||0)?d:p,P.D[0]), mx=A.day[best], W=["Ya","Du","Se","Ch","Pa","Ju","Sh"], dw=d=>W[new Date(d+"T12:00").getDay()];
-    S.push({c:["#0369a1","#0c4a6e"],h:`<div class="yk-k">📈 Kunlar</div><div class="yk-h">Eng faol kun: ${+best.slice(8)}-${YK_M[+best.slice(5,7)-1]}</div><div class="yk-v${N>10?" many":""}">${P.D.map((d,k)=>`<div class="${d===best?"top":""}"><u style="--d:${k};height:${(A.day[d]||0)/mx*86}%"></u>${week?dw(d):(k%5===0?+d.slice(8):"&nbsp;")}</div>`).join("")}</div><div class="yk-p">O'sha kuni <b>${mx}</b> ta javob berdingiz.${B.n?` Jami ${P.prev}da: <b>${B.n}</b> ta.`:""}</div>`}); }
+  const C=ykCols(P.D,A.day); if(A.n&&C.length>1){ const bi=C.reduce((p,x,i)=>x.v>C[p].v?i:p,0), mx=C[bi].v, u=N<=45?0:N<=120?1:2;
+    S.push({c:["#0369a1","#0c4a6e"],h:`<div class="yk-k">📈 ${["Kunlar","Haftalar","Oylar"][u]}</div><div class="yk-h">Eng faol ${["kun","hafta","oy"][u]}: ${C[bi].n}</div><div class="yk-v${C.length>12?" many":""}">${C.map((x,k)=>`<div class="${k===bi?"top":""}"><u style="--d:${k};height:${x.v/mx*86}%"></u>${x.l}</div>`).join("")}</div><div class="yk-p">${["O'sha kuni","O'sha haftada","O'sha oyda"][u]} <b>${mx}</b> ta javob berdingiz.${B.n?` Jami ${P.prev}da: <b>${B.n}</b> ta.`:""}</div>`}); }
   if(A.n){ const df=B.acc==null||B.n<20?null:A.acc-B.acc, K=Object.entries(A.kind).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5);
     S.push({c:["#c2410c","#7c2d12"],ms:8000,h:`<div class="yk-k">🎯 Aniqlik</div><div class="yk-r"><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="70"/>${A.acc?`<circle cx="84" cy="84" r="70" style="stroke-dashoffset:${440-440*A.acc/100}"/>`:""}</svg><span data-n="${A.acc}" data-f="pc">0</span></div>${df?`<div class="yk-p" style="text-align:center"><span class="yk-t">${df>0?"▲ +":"▼ −"}${Math.abs(df)}%</span> ${P.prev}ga nisbatan</div>`:""}<div class="yk-c yk-b">${K.map(([k,a],i)=>`<div><span><em>${KIND[k]||k}</em><b>${a[0]} ta · ${Math.round(a[1]/a[0]*100)}%</b></span><u><b style="--d:${i};width:${Math.max(3,a[1]/a[0]*100)}%"></b></u></div>`).join("")}</div>`});
     if(A.acc>=80) good.push(`Javoblarning ${A.acc} foizi to'g'ri`); else next.push(`Aniqlik ${A.acc}%. Yangi so'zdan oldin eskilarini takrorlang`);
@@ -4761,17 +4770,32 @@ function ykBuild(P){ const days=mergedDays(), A=ykAgg(days,P.D), B=ykAgg(days,P.
   if(hw.length) next.push("Qiynagan so'zlarni takrorlang: "+hw.slice(0,3).map(c=>c.ko).join(", "));
   const st=streakDays(days); if(st>=3) good.unshift(`🔥 ${st} kun ketma-ket`);
   const li=(a,e)=>a.map(x=>`<div><span>${e}</span><span>${esc(x)}</span></div>`).join("");
-  S.push({c:["#be185d","#581c87"],party:good.length>0,ms:9000,h:`<div class="yk-e">${good.length>1?"🎉":"💪"}</div><div class="yk-h">${good.length>1?"잘했어요! Barakalla!":"화이팅! Davom eting!"}</div>${good.length?`<div class="yk-c yk-l">${li(good.slice(0,4),"✅")}</div>`:""}${next.length?`<div class="yk-c"><div class="yk-p" style="margin-bottom:8px"><b>${P.part?"Endi":week?"Keyingi hafta":"Keyingi oy"}</b></div><div class="yk-l">${li(next.slice(0,2),"🎯")}</div></div>`:""}<div class="yk-a"><button type="button" data-ykx>Yopish</button></div>`});
+  S.push({c:["#be185d","#581c87"],party:good.length>0,ms:9000,h:`<div class="yk-e">${good.length>1?"🎉":"💪"}</div><div class="yk-h">${good.length>1?"잘했어요! Barakalla!":"화이팅! Davom eting!"}</div>${good.length?`<div class="yk-c yk-l">${li(good.slice(0,4),"✅")}</div>`:""}${next.length?`<div class="yk-c"><div class="yk-p" style="margin-bottom:8px"><b>${P.next}</b></div><div class="yk-l">${li(next.slice(0,2),"🎯")}</div></div>`:""}<div class="yk-a"><button type="button" data-ykx>Yopish</button></div>`});
   return S; }
 const ykSeen=id=>LS.set("ykSeen",[...LS.get("ykSeen",[]).filter(x=>x!==id),id].slice(-20));
-function ykShowRep(k,off){ const P=ykPer(k,off), s=ykBuild(P); if(!s) return false; if(!P.part) ykSeen(P.id); if($("#modal").classList.contains("on")) closeModal(); ykOpen(s,{pc:v=>Math.round(v)+"%"}); return true; }
-/* o'zi chiqishi: hafta — yakshanba 20:00 dan, oy — oxirgi kuni 20:00 dan; ko'rilmagan bo'lsa keyingi ochilishda (faqat Takror bosh sahifasida) */
+function ykShowRep(k,off,x,y){ const P=ykPer(k,off,x,y), s=ykBuild(P); if(!s) return false; if(!P.part) ykSeen(P.id); if($("#modal").classList.contains("on")) closeModal(); ykOpen(s,{pc:v=>Math.round(v)+"%"}); return true; }
+/* o'zi chiqishi: hafta — yakshanba 20:00 dan, oy va yil — oxirgi kuni 20:00 dan, «har N kunda» — N-kuni 20:00 dan; ko'rilmagan bo'lsa keyingi ochilishda (faqat Takror bosh sahifasida) */
 let ykOnce=false;
-function ykAuto(){ if(ykOnce||YK.el||LS.get("ykAuto",1)===0||document.visibilityState!=="visible"||tab!=="review"||session||cfmOpen||$("#modal").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  const n=new Date(), eve=n.getHours()>=20, T=[], L=LS.get("ykSeen",[]); if(eve&&!ykPer("m",0).part) T.push(["m",0]); else if(n.getDate()<=7) T.push(["m",-1]); T.push(["w",eve&&n.getDay()===0?0:-1]);
-  for(const [k,o] of T){ const id=ykPer(k,o).id; if(L.includes(id)) continue; if(ykShowRep(k,o)){ ykOnce=true; return; } } }
-const ykBlock=()=>`<div class="sec-t">🎬 Yakun hisoboti</div><div class="yk-btns">${[["w",0,"Bu hafta"],["w",-1,"O'tgan hafta"],["m",0,"Bu oy"],["m",-1,"O'tgan oy"]].map(x=>`<button class="btn sm" data-yk="${x[0]+x[1]}">▶ ${x[2]}</button>`).join("")}</div><label class="row" style="margin-top:8px;font-size:13.5px"><input type="checkbox" id="ykAutoC"${LS.get("ykAuto",1)===0?"":" checked"}> <span>Hafta va oy oxirida o'zi chiqsin</span></label><div class="status" id="ykSt"></div>`;
-function ykWire(){ document.querySelectorAll("#modalBox [data-yk]").forEach(b=>b.onclick=()=>{ if(!ykShowRep(b.dataset.yk[0],+b.dataset.yk.slice(1))) $("#ykSt").textContent="Bu davrda mashq qilinmagan."; }); $("#ykAutoC").onchange=e=>LS.set("ykAuto",e.target.checked?1:0); }
+const ykConf=()=>Object.assign({w:1,m:1,y:1,n:0,from:""},LS.get("ykAuto",1)===0?{w:0,m:0,y:0}:null,LS.get("ykCfg",{})), ykSet=o=>LS.set("ykCfg",Object.assign(ykConf(),o));
+const ykAdd=(d,q)=>{ const z=new Date(d+"T12:00"); z.setDate(z.getDate()+q); return dayKey(z.getTime()); };
+function ykAuto(){ if(ykOnce||YK.el||document.visibilityState!=="visible"||tab!=="review"||session||cfmOpen||$("#modal").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const n=new Date(), eve=n.getHours()>=20, T=[], L=LS.get("ykSeen",[]), K=ykConf(), td=dayKey(), md=td.slice(5);
+  if(K.y){ if(eve&&md==="12-31") T.push(["y",0]); else if(md<="01-14") T.push(["y",-1]); }
+  if(K.m){ if(eve&&!ykPer("m",0).part) T.push(["m",0]); else if(n.getDate()<=7) T.push(["m",-1]); }
+  if(K.w) T.push(["w",eve&&n.getDay()===0?0:-1]);
+  if(K.n>0&&K.from){ const g=Math.floor((Math.round((new Date(td+"T12:00")-new Date(K.from+"T12:00"))/DAY)+(eve?1:0))/K.n); if(g>0){ const a=ykAdd(K.from,(g-1)*K.n); T.push(["c",0,a,ykAdd(a,K.n-1)]); } }
+  for(const x of T){ if(L.includes(ykPer(...x).id)) continue; if(ykShowRep(...x)){ ykOnce=true; return; } } }
+function ykInner(){ const K=ykConf(), R=LS.get("ykRng",null)||{a:ykAdd(dayKey(),-9),b:dayKey()}, td=dayKey(); let nx=""; if(K.n&&K.from){ nx=ykAdd(K.from,K.n-1); while(nx<td) nx=ykAdd(nx,K.n); }
+  return `<div class="sec-t">🎬 Yakun hisoboti</div><div class="yk-btns">${[["w",0,"Bu hafta"],["w",-1,"O'tgan hafta"],["m",0,"Bu oy"],["m",-1,"O'tgan oy"],["y",0,"Bu yil"],["y",-1,"O'tgan yil"]].map(x=>`<button class="btn sm" data-yk="${x[0]+x[1]}">▶ ${x[2]}</button>`).join("")}</div>
+  <div class="muted yk-lb">O'zim tanlagan muddat</div><div class="yk-btns"><input type="date" class="field" id="ykA" value="${R.a}" max="${td}" aria-label="Boshi"><input type="date" class="field" id="ykB" value="${R.b}" max="${td}" aria-label="Oxiri"></div><button class="btn sm" id="ykC" style="width:100%;margin-top:8px">▶ Ko'rish</button>
+  <div class="muted yk-lb">O'zi chiqsin</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[["w","Hafta oxirida"],["m","Oy oxirida"],["y","Yil oxirida"]].map(x=>`<button data-yka="${x[0]}" class="${K[x[0]]?"on":""}">${K[x[0]]?"✓ ":""}${x[1]}</button>`).join("")}</div>
+  <label class="yk-ev"><span>Har</span><input type="number" class="field" id="ykN" inputmode="numeric" min="0" max="366" placeholder="—" value="${K.n||""}"><span>kunda bir marta</span></label><div class="muted" style="font-size:12px">${nx?`Keyingisi: ${+nx.slice(8)}-${YK_M[+nx.slice(5,7)-1]}, soat 20:00 dan.`:"Kun sonini yozing, masalan 10. Bo'sh qoldirsangiz, chiqmaydi."}</div><div class="status" id="ykSt"></div>`; }
+const ykBlock=()=>`<div id="ykBox">${ykInner()}</div>`;
+function ykWire(){ const bx=$("#ykBox"), re=()=>{ bx.innerHTML=ykInner(); ykWire(); }, no=()=>{ $("#ykSt").textContent="Bu davrda mashq qilinmagan."; };
+  bx.querySelectorAll("[data-yk]").forEach(b=>b.onclick=()=>{ if(!ykShowRep(b.dataset.yk[0],+b.dataset.yk.slice(1))) no(); });
+  $("#ykC").onclick=()=>{ let a=$("#ykA").value, b=$("#ykB").value; const t=dayKey(); if(!a||!b){ $("#ykSt").textContent="Ikkala sanani ham tanlang."; return; } if(a>b) [a,b]=[b,a]; if(b>t) b=t; if(a>b) a=b; LS.set("ykRng",{a,b}); if(!ykShowRep("c",0,a,b)) no(); };
+  bx.querySelectorAll("[data-yka]").forEach(b=>b.onclick=()=>{ ykSet({[b.dataset.yka]:ykConf()[b.dataset.yka]?0:1}); re(); });
+  $("#ykN").onchange=e=>{ const n=Math.max(0,Math.min(366,Math.round(+e.target.value)||0)); ykSet({n,from:n?dayKey():""}); re(); }; }
 
 /* ===== tez aylantirish (grammatika) ===== */
 (function(){
