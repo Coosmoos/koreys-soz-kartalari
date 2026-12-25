@@ -843,6 +843,8 @@ html[data-theme=dark] .md-box.c0{--mc:#8ea2ff;--mb:#20263f}html[data-theme=dark]
 @keyframes ykring{from{stroke-dashoffset:440}}@keyframes ykfloat{to{transform:translate(46px,38px) scale(1.15)}}@keyframes ykfall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){#yakun *{animation-duration:.01s!important;animation-delay:0s!important}.yk-cf{display:none}}
 .yk-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yk-btns .field{min-width:0;width:100%;font-size:14px}
+.tfx{display:inline-block;padding:4px 8px;margin:-4px 0;font-size:12px;opacity:.55;cursor:pointer;vertical-align:baseline}.tfx:hover,.tfx:focus{opacity:1}
+.tfx-f{scroll-margin:70px 0 120px;display:grid;gap:8px;margin:8px 0 12px;padding:12px;border:1.5px solid var(--accent);border-radius:16px;background:var(--paper);color:var(--ink);text-align:left}.tfx-f label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}.tfx-f textarea{width:100%;color:var(--ink);font-weight:500;font-size:15px;line-height:1.4;padding:8px 10px;resize:vertical;font-family:inherit}.tfx-f .row{justify-content:flex-end}
 .us-tip{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--blue-soft,var(--b-eef3ff));display:grid;gap:8px;font-size:13.5px;line-height:1.45}.us-tip div{display:flex;gap:9px}.us-tip div span:last-child{flex:1;min-width:0}
 .us-st{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:6px 0 10px;background:var(--line)}.us-st i{display:block;height:100%}
 .us-g{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.us-g i{width:10px;height:10px;border-radius:50%;flex:none}.us-g b:nth-child(2){flex:1}
@@ -1841,7 +1843,7 @@ function backHTML(c){
     <div>${c.pos?`<span class="tag">${esc(c.pos)}</span>`:""}${c.hanja?`<span class="tag h">${esc(c.hanja)}</span>`:""}</div>
     ${c.note?`<div class="note">💡 ${esc(c.note)}</div>`:""}
     ${(c.examples||[]).length?`<div class="sec-t">Misollar</div>`:""}
-    ${(c.examples||[]).map(x=>`<div class="ex"><div class="t"><div class="k">${esc(x.ko)}</div><div class="r">${esc(x.roman)}</div><div class="u">${esc(x.uz)}</div>${x.en?`<div class="en">🇬🇧 ${esc(x.en)}</div>`:""}</div>${spk(x.ko)}</div>`).join("")}`;
+    ${(c.examples||[]).map(x=>`<div class="ex"><div class="t"><div class="k">${esc(x.ko)}</div><div class="r">${esc(x.roman)}</div><div class="u">${trU(x)}</div>${x.en?`<div class="en">🇬🇧 ${trE(x)}</div>`:""}</div>${spk(x.ko)}</div>`).join("")}`;
 }
 function renderReview(){
   const el=$("#tab-review");
@@ -2364,7 +2366,7 @@ function speakSeq(list, onStep, onDone, rep, dev){
       const u=new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=ttsRate(); if(koVoice) u.voice=koVoice; u.onend=done; speechSynthesis.speak(u); }); };
   next(); return { stop(){ stopped=true; speechSynthesis.cancel(); if(curAudio) curAudio.pause(); } };
 }
-async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); return SPD; }
+async function loadSP(){ if(SPD) return SPD; SPD=await (await fetch("sentences.json",{cache:"no-cache"})).json(); trApply(); return SPD; }
 const spGroups = () => [...(starW().length+starG().length?[["★",`★ Qiyinlarim: ${starSents().length} ta gap`]]:[]),["all","Ibrat: hammasi (18–74)"],["tk","TOPIK: hammasi (1–6급)"],...[1,2,3,4,5,6].map(n=>[n+"01",`TOPIK ${n}급`]),["74","74: -(으)ㄴ/는 반면에 · -(으)ㄴ/는데도"],["73","73: -(으)ㄹ걸요 · -(으)ㄹ지도 모르다"],["72","72: -(으)ㄹ 텐데 · -(으)ㄹ 테니까"],["71","71: -아/어 보이다 · 모양이다"],["70","70: Sinonim va antonimlar 2"],["69","69: Hanja 學 · 人 · 生 · 大"],["68","68: Hanja 家 · 校 · 國 · 女"],["67","67: Antonimlar"],["66","66: Sinonimlar · 드리다 / 모셔오다 / 여쭈다"],["65","65: 한복 · kundalik suhbat"],["64","64: 속담 — 4 ta maqol"],["63","63: \"…\"라고 · 말자고 / 말라고 · -대요 · -냬요"],["62","62: 그리고 · 하지만 · 그래서 · 그러니까 · 그러면"],["61","61: -(으)ㄴ/는데요 · ... 있어요?"],["60","60: -(으)ㄴ가요? / -나요? · 이거 주세요"],["59","59: -군요 / -는군요 · 한국어로 어떻게?"],["58","58: -는 데 걸리다 / 들다"],["57","57: -게 · 많이 / 일찍 / 천천히"],["56","56: -기 · -기를 좋아하다 · telefon"],["55","55: -아/어하다 · telefon raqami"],["54","54: -거나 · 때문에 / -기 때문에"],["53","53: -(으)ㅂ시다 · -(으)시겠어요 · 에서 왔어요"],["52","52: -(으)ㄹ래요 · -(으)러 가다/오다"],["51","51: 을/를 위해서 · -기 위해서 · -(으)려고"],["50","50: 결코/절대로 · -경 · -고 나면"],["49","49: -거든요 · -건 -건 · -건만"],["48","48: -ㄴ/는다 · -다 · -았다 (yozma uslub)"],["47","47: -(으)ㄴ 지 · 적이 있다 · -게 되다"],["46","46: -기 전에 · ㅂ/ㄹ sifat + ot"],["45","45: -아/어도 되다 · -다가 · sifat + ot"],["43","43: -겠- · -(으)ㄹ까요? · 것 같다"],["18","18: Asoslar (은/는 · -는/ㄴ/ㄹ + ot · 못 · 보다…)"],["19","19: raqamlar, sana · 나/저/우리"],["20-23","20–23-darslar"],["24-28","24–28-darslar"],["29-32","29–32-darslar"],["33-42","33, 41–42-darslar"],["39","39: noto'g'ri fe'llar"],["40","40: talaffuz"]];
 let tsM=null;
 function topicSents(num){ if(!SPD) return []; if(!tsM||tsM.src!==SPD){ tsM={src:SPD,m:{}}; const add=(t,x)=>(tsM.m[t]||(tsM.m[t]=[])).push(x);
@@ -2487,7 +2489,7 @@ async function renderSP(){
       ${rateBar()}
       <div class="sp-rev">
         ${x.p?`<button class="sp-row ${o.p?"on":""}" data-op="p"><b>🔊 O'qilishi</b><span class="ko">${o.p?esc(x.p):"ko'rish uchun bosing"}</span></button>`:""}
-        <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?esc(x.uz)+`<br>${x.en?`<em class="en">🇬🇧 ${esc(x.en)}</em>`:""}`:"ko'rish uchun bosing"}</span></button>
+        <button class="sp-row ${o.uz?"on":""}" data-op="uz"><b>🇺🇿 Tarjima</b><span>${o.uz?trU(x)+`<br>${x.en?`<em class="en">🇬🇧 ${trE(x)}</em>`:""}`:"ko'rish uchun bosing"}</span></button>
         <button class="sp-row ${o.n?"on":""}" data-op="n"><b>📘 So'zlar va grammatika</b><span>${o.n?wordsHTML(x):"ko'rish uchun bosing"}</span></button>
         ${(()=>{ const g=gFind(x.t); return g&&(g.similar||[]).length?`<div class="sp-row sim-row ${o.sim?"on":""}" data-op="sim" role="button"><b>🔀 O'xshash mavzular — farqi nimada?</b>${o.sim?simHTML(g,true):`<span>${g.similar.map(z=>esc(z.num)).join(" · ")} bilan solishtirish — bosing</span>`}</div>`:""; })()}
       </div>
@@ -2534,7 +2536,7 @@ async function renderSP(){
       ${rateBar()}
       <label class="switch" style="margin:6px 0 10px"><input type="checkbox" id="stHide" ${hide?"checked":""}><i></i>Tarjimani yashirish</label>
       <div class="st-list">${S.lines.map((l,k)=>`<div class="st-line ${sp.cur===k?"cur":""}" data-k="${k}"><div class="st-ko ko">${esc(l.ko)} <button class="iconbtn" data-sl="${k}">🔊</button><button class="iconbtn" data-ai="${esc(l.ko)}" title="Tabiiy ovoz">✨</button><button class="iconbtn" data-lp="${k}" title="Shu gapni takrorlash">🔁</button></div>
-        ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${esc(l.uz)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${esc(l.en)}</div>`:""}`:""}
+        ${!hide||o[k]?`<div class="st-uz">🇺🇿 ${trU(l)}</div>${l.en?`<div class="st-uz en">🇬🇧 ${trE(l)}</div>`:""}`:""}
         ${o[k]?`${l.p?`<div class="st-p ko">🔊 ${esc(l.p)}</div>`:""}<div class="st-g">📘 ${gLinks(l.g)}</div>`:""}</div>`).join("")}</div>
       <p class="muted" style="font-size:12.5px">Gapni bossangiz, o'qilishi va grammatik tahlili ochiladi. Ko'k raqamni (masalan, 21) bossangiz, o'sha grammatika ochiladi.</p>
       <div class="st-end">${nx?`<span class="muted">Keyingisi: <b class="ko">${esc(nx.title)}</b></span>`:""}${nav}</div>${(()=>{ const N=+S.lesson, n=N?cards.filter(c=>inL(c,N)).length:0; return n?`<div class="g-go-grid" style="margin-top:14px"><button class="gob" id="stRev"><span>🔁</span><b>${N}-dars lug'atini takrorlash</b><small>${n} ta so'z (kartochka)</small></button>${n>=4?`<button class="gob" id="stWp"><span>🎯</span><b>${N}-dars lug'ati: mashq</b><small>ma'nosini topish, 10 ta</small></button>`:""}</div>`:""; })()}<div id="stSp"></div></div>`;
@@ -2580,7 +2582,7 @@ async function renderSP(){
   if((q.k==="uz"||q.k==="listen")&&!(end&&sp.ans[sp.i])) speak(x.ko, ttsRate());
   const finish=(ok,v)=>{ if(sp.answered) return; sp.answered=true; beep(ok); sp.ans[sp.i]={ok,v}; spCommit(sp.i);
     $("#spFb").innerHTML=`<div class="fb-bar ${ok?"ok":"no"}"><div class="fb-h">${ok?pick(["To'g'ri! 👏","Barakalla! 🎉","Zo'r! ✨"]):"Noto'g'ri"}</div>
-      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${esc(x.uz)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${esc(x.en)}</div>`:""}<div class="fb-s">📘 ${wordsHTML(x)}</div>
+      <div class="fb-c ko">${hiKo(x)} ${spk(x.ko)}</div>${x.p?`<div class="fb-s ko">🔊 ${esc(x.p)}</div>`:""}<div class="fb-s">🇺🇿 ${trU(x)}</div>${x.en?`<div class="fb-s en">🇬🇧 ${trE(x)}</div>`:""}<div class="fb-s">📘 ${wordsHTML(x)}</div>
       <button class="btn ${ok?"green":"primary"}" id="spN">Davom etish</button></div>`;
     $("#spN").onclick=()=>{ sp.i++; renderSP(); }; $("#spN").focus(); if(q.k!=="listen"&&q.k!=="uz") speak(x.ko, ttsRate()); };
   el.querySelectorAll("[data-o]").forEach(b=>{ if(end&&sp.ans[sp.i]) b.classList.toggle("lv-on",q.opts[+b.dataset.o]===sp.ans[sp.i].v); b.onclick=()=>{ if(sp.answered) return; const v=q.opts[+b.dataset.o], ok=v===q.ans;
@@ -2673,7 +2675,7 @@ function openCardIn(b,a){ const id=b.dataset[a]; cardNav=[...new Set([...b.close
 function cardGo(d){ if(!cardNav||!cardImgState) return; const L=cardNav.filter(id=>cards.some(c=>c.id===id)), i=L.indexOf(cardImgState.id)+d; if(i<0) return; if(i>=L.length) return closeModal(); if(canSpeak) speechSynthesis.cancel(); openCard(L[i]); $("#modalBox").scrollTop=0; }
 function cardNavHTML(id){ const L=(cardNav||[]).filter(x=>cards.some(c=>c.id===x)), i=L.indexOf(id); return i<0||L.length<2?"":`<div class="card-nav"><button class="btn" data-cgo="-1" ${i?"":"disabled"}>← Oldingi</button><span>${i+1} / ${L.length}</span><button class="btn primary" data-cgo="1">${i<L.length-1?"Keyingi →":"✓ Tugatish"}</button></div>`; }
 { const m=$("#modal"); let s=null; m.addEventListener("click",e=>{ const b=e.target.closest("[data-cgo]"); if(b) cardGo(+b.dataset.cgo); });
-  m.addEventListener("touchstart",e=>{ s=e.touches.length===1&&!e.target.closest("input,select,.strip")?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});
+  m.addEventListener("touchstart",e=>{ s=e.touches.length===1&&!e.target.closest("input,select,textarea,.strip")?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});
   m.addEventListener("touchend",e=>{ if(!s||!cardNav) return; const t=e.changedTouches[0], x=t.clientX-s[0], y=t.clientY-s[1]; s=null; if(Math.abs(x)>70&&Math.abs(y)<45&&!(x<0&&cardNav.indexOf((cardImgState||{}).id)===cardNav.length-1)) cardGo(x<0?1:-1); },{passive:true}); }
 
 /* ===== test soni tanlagich ===== */
@@ -3186,7 +3188,7 @@ Format: {"answer":"…","examples":[{"ko":"…","roman":"…","uz":"…","en":"�
   return {q, a:String(j.answer||"").trim(), examples:(Array.isArray(j.examples)?j.examples:[]).slice(0,3).map(e=>({ko:String(e.ko||""),roman:String(e.roman||""),uz:String(e.uz||""),en:String(e.en||"")})), at:Date.now()};
 }
 
-const exHTML = list => list.map(x=>`<div class="ex"><div class="t"><div class="k">${esc(x.ko)}</div>${x.roman?`<div class="r">${esc(x.roman)}</div>`:""}<div class="u">${esc(x.uz)}</div>${x.en?`<div class="en">🇬🇧 ${esc(x.en)}</div>`:""}</div>${spk(x.ko)}</div>`).join("");
+const exHTML = list => list.map(x=>`<div class="ex"><div class="t"><div class="k">${esc(x.ko)}</div>${x.roman?`<div class="r">${esc(x.roman)}</div>`:""}<div class="u">${trU(x)}</div>${x.en?`<div class="en">🇬🇧 ${trE(x)}</div>`:""}</div>${spk(x.ko)}</div>`).join("");
 const para = t => mdLite(t);
 function gramBody(g, full){
   return `
@@ -4314,9 +4316,10 @@ function mergeProg(a,b){ a=a||{}; b=b||{}; const o={}, mx=(x,y)=>{ const r={...(
   const m=a.newDay, n=b.newDay; o.newDay=!m||!n?m||n||null:m.d===n.d?{d:m.d,n:Math.max(m.n||0,n.n||0)}:(m.d>n.d?m:n);
   const M={...(b.txM||{})}; for(const k in a.txM||{}) if(!M[k]||a.txM[k][1]>=M[k][1]) M[k]=a.txM[k]; o.txM=Object.fromEntries(Object.entries(M).sort((p,q)=>p[0]<q[0]?-1:1));
   if(a.fx||b.fx){ const X={...(b.fx||{})}; for(const k in a.fx||{}){ const p=a.fx[k], q=X[k]; if(!q||p.m>q.m||(p.m===q.m&&(p.s||0)>=(q.s||0))) X[k]=p; } o.fx=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
+  if(a.trFix||b.trFix){ const X={...(b.trFix||{})}; for(const k in a.trFix||{}) if(!X[k]||a.trFix[k].m>=X[k].m) X[k]=a.trFix[k]; o.trFix=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
   o.txHist={}; for(const l of [1,2,3,4,5,6,"w1","w2","w3","w4","w5","w6"]){ const z=new Map(); for(const x of [...((b.txHist||{})[l]||[]),...((a.txHist||{})[l]||[])]) z.set(x.at,x); if(z.size) o.txHist[l]=[...z.values()].sort((x,y)=>y.at-x.at).slice(0,10); }
   return o; }
-const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist","fx"];
+const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist","fx","trFix"];
 const progLocal=()=>Object.fromEntries(PROG.map(k=>[k,LS.get(k,null)]).filter(x=>x[1]!=null));
 async function syncNow(){
   if(!tokenOk()){ if(LS.get("gsign",false)) cloudState("need"); return; }
@@ -4702,6 +4705,26 @@ addEventListener("popstate",()=>{
     ()=>{ bkExit=true; try{ window.close(); }catch(e){} const n=history.length-1; if(n>0) history.go(-n); setTimeout(()=>{ try{ history.back(); }catch(e){} },150); setTimeout(()=>{ bkTip("Chiqish uchun yana bir marta orqaga torting"); },600); },
     ()=>history.pushState({app:1},""));
 });
+
+/* ===== TARJIMANI TUZATISH (gap misollari) =====
+   Foydalanuvchi tuzatgan tarjima LS trFix {koreyscha gap:{uz,en,m}} da turadi (sinxronda m yangisi yutadi) va shu gap uchragan hamma joyga qo'yiladi:
+   so'z kartasi, grammatika misoli, gap mashqi, hikoya. Yangi misol ko'rinishida trU(x)/trE(x) ishlat. */
+const trU=x=>`<span data-tu="${esc(x.ko)}">${esc(x.uz)}</span> <span class="tfx" role="button" tabindex="0" data-tfx="${esc(x.ko)}" title="Tarjimani tuzatish" aria-label="Tarjimani tuzatish">✏️</span>`, trE=x=>`<span data-te="${esc(x.ko)}">${esc(x.en)}</span>`;
+function trEach(fn){ for(const c of cards) for(const e of c.examples||[]) fn(e,c,0); for(const g of grams){ for(const e of g.examples||[]) fn(e,0,g); for(const q of g.qa||[]) for(const e of q.examples||[]) fn(e,0,g); }
+  if(SPD){ for(const x of SPD.s) fn(x); for(const S of SPD.stories||[]) for(const l of S.lines) fn(l); } }
+function trApply(){ const F=LS.get("trFix",null), C=new Set(), G=new Set(); if(!F) return {C,G}; let sp1=false;
+  trEach((x,c,g)=>{ const f=F[x.ko]; if(!f||(x.uz===f.uz&&(x.en||"")===f.en)) return; x.uz=f.uz; x.en=f.en; if(c) C.add(c); else if(g) G.add(g); else sp1=true; }); if(sp1) tsM=null; return {C,G}; }
+function trEdit(b){ const ko=b.dataset.tfx, host=b.closest(".sp-row,.ex,.st-line")||b.parentNode, old=host.nextElementSibling; document.querySelectorAll(".tfx-f").forEach(x=>x.remove()); if(old&&old.classList.contains("tfx-f")) return;
+  let cur=null; trEach(x=>{ if(!cur&&x.ko===ko) cur=x; }); if(!cur) cur={uz:(host.querySelector("[data-tu]")||{}).textContent||"",en:""};
+  const f=document.createElement("form"); f.className="tfx-f"; f.innerHTML=`<b class="ko">${esc(ko)}</b><label>🇺🇿 O'zbekcha<textarea class="field" rows="2" name="u">${esc(cur.uz)}</textarea></label><label>🇬🇧 Inglizcha<textarea class="field" rows="2" name="e">${esc(cur.en||"")}</textarea></label><div class="row"><button type="button" class="btn sm" data-x>Bekor</button><button class="btn sm primary">Saqlash</button></div>`;
+  host.after(f); for(const e of ["click","keydown","keyup","touchstart","touchmove","touchend","pointerdown"]) f.addEventListener(e,v=>v.stopPropagation());
+  f.querySelector("[data-x]").onclick=()=>f.remove(); const u=f.elements.u; u.focus(); u.setSelectionRange(u.value.length,u.value.length); f.scrollIntoView({block:"nearest"});
+  f.onsubmit=async v=>{ v.preventDefault(); const uz=u.value.trim(), en=f.elements.e.value.trim(); if(!uz){ u.focus(); return; }
+    LS.set("trFix",{...LS.get("trFix",{}),[ko]:{uz,en,m:Date.now()}}); const {C,G}=trApply(); f.remove();
+    document.querySelectorAll("[data-tu]").forEach(z=>{ if(z.dataset.tu===ko) z.textContent=uz; }); document.querySelectorAll("[data-te]").forEach(z=>{ if(z.dataset.te===ko) z.textContent=en; });
+    if(C.size) await persistMany([...C]); for(const g of G) await persistGram(g); scheduleSync(); notice("✅ Tarjima tuzatildi. Shu gap uchragan hamma joyda yangilandi."); }; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-tfx]"); if(!b) return; e.preventDefault(); e.stopPropagation(); trEdit(b); },true);
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const b=e.target.closest&&e.target.closest("[data-tfx]"); if(!b) return; e.preventDefault(); e.stopPropagation(); trEdit(b); },true);
 
 /* ===== ILOVADAGI VAQT (avtomatik hisob) =====
    statDays[kun]["~v:SS:DD:bo'lim"] = [soniya, kirish soni] — SS:DD tashrif boshlangan vaqt; "~o:<grammatika id>" = [soniya, ochilgan soni].
@@ -5170,7 +5193,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
   renderAll();
   if(!same){ const y=tabScroll[tab]||0; requestAnimationFrame(()=>window.scrollTo(0,y)); }
 });
-function renderAll(){
+function renderAll(){ trApply();
   renderFolders();
   if(tab==="review" && (!session || !session.flipped)) renderReview();
   if(tab==="practice" && !pr && !sp) renderPractice();
