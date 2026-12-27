@@ -2819,6 +2819,7 @@ function renderLibrary(){
   const unsorted=cards.filter(c=>!String(c.folder||"").startsWith("t-")).length;
   if(!q && !libFolder){
     // papkalar ko'rinishi
+    libMix=null;
     const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-")).sort((a,b)=>(a.ord||0)-(b.ord||0));
     const lg=LS.get("libGroup","theme");
     head.innerHTML = `<div class="lv-seg">${LGS.map(([v,l])=>`<button data-lg="${v}" class="${lg===v?"on":""}">${l}</button>`).join("")}</div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
@@ -2839,6 +2840,10 @@ function renderLibrary(){
   const s = libFolder && !q ? folderStats(libFolder) : null, an=!q&&String(libFolder).startsWith("N:"), hub=!q&&libFolder==="★", nS=list.filter(c=>c.star).length;
   const nRev=s?s.due+list.filter(starDue).length+(n=>n+Math.min(s.nw-n,newLeft()))(list.filter(c=>c.star&&isNew(c)).length):0;
   if(an){ const fo=c=>{ const x=folders.find(f=>f.id===c.folder); return x?x.name:"Papkasiz"; }, cnt={}; list.forEach(c=>cnt[fo(c)]=(cnt[fo(c)]||0)+1); list.sort((a,b)=>cnt[fo(b)]-cnt[fo(a)]||fo(a).localeCompare(fo(b))||anList.q.indexOf(a.id)-anList.q.indexOf(b.id)); }
+  // aralash tartib: guruhlar (mavzu sarlavhasi, qo'shimcha kartasi) joyida, ichidagi kartalar tasodifiy; papkadan chiqilsa asl tartibga qaytadi
+  if(libMix&&libMix.k!==(q?"?":libFolder)) libMix=null;
+  if(libMix){ const G=new Map(), gk=c=>an?(folders.some(x=>x.id===c.folder)?c.folder:""):String(c.id).startsWith("w-sfx-"), rn=c=>{ if(!libMix.m.has(c.id)) libMix.m.set(c.id,Math.random()); return libMix.m.get(c.id); };
+    list.forEach(c=>{ if(!G.has(gk(c))) G.set(gk(c),G.size); }); list.sort((a,b)=>G.get(gk(a))-G.get(gk(b))||rn(a)-rn(b)); }
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
     <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z · ${s.mature} tasi o'zlashtirilgan</div></div></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary" id="libRev">🔁 Takrorlash${nRev?` (${nRev})`:""}</button><button class="btn sm" id="libPr">🎯 Mashq</button></div>`;
@@ -2851,7 +2856,8 @@ function renderLibrary(){
   head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
   // karta bosilganda: katta ochilsin | joyida aylansin (LS libTap); rasm ko'rinsin | yashirilsin (LS libPic)
   const flip=LS.get("libTap","open")==="flip", pic=LS.get("libPic",1), seg2=(k,t,o,v)=>`<div class="lib-opt"><span>${t}</span><div class="seg">${o.map(([x,l])=>`<button data-lo="${k}:${x}" class="${String(v)===x?"on":""}">${l}</button>`).join("")}</div></div>`;
-  head.insertAdjacentHTML("beforeend",`<div class="lib-opts">${seg2("libTap","Kartani bossam",[["open","🔍 Ochilsin"],["flip","🔄 Aylansin"]],flip?"flip":"open")}${seg2("libPic","Rasmlar",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],pic)}</div>`);
+  head.insertAdjacentHTML("beforeend",`<div class="lib-opts">${seg2("libTap","Kartani bossam",[["open","🔍 Ochilsin"],["flip","🔄 Aylansin"]],flip?"flip":"open")}${seg2("libPic","Rasmlar",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],pic)}<div class="lib-opt"><span>Tartib</span><div class="seg"><button data-mix="0" class="${libMix?"":"on"}">📋 Asl tartib</button><button data-mix="1" class="${libMix?"on":""}">🔀 Aralashtir</button></div></div></div>`);
+  head.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{ libMix=+b.dataset.mix?{k:q?"?":libFolder,m:new Map()}:null; libFlip.s.clear(); renderLibrary(); });
   head.querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>{ const [k,x]=b.dataset.lo.split(":"); LS.set(k,k==="libPic"?+x:x); renderLibrary(); });
   const fk=[libFolder,lv].join("|"); if(libFlip.k!==fk||!flip) libFlip={k:fk,s:new Set()};
   const bk=$("#libBack"); if(bk) bk.onclick=()=>{ if(an) return anListBack(); if(hub&&hubFrom){ const f=hubFrom; hubFrom=null; libFolder=null; $(`nav.tabs button[data-tab=${f}]`).click(); window.scrollTo(0,0); return; } libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
@@ -2907,7 +2913,7 @@ Har bir so'zga eng mos mavzu id sini ber. Format: {"items":[{"id":"…","theme":
   await saveFolders(); renderAll();
   head.innerHTML=`<div class="status">✓ ${todo.length} ta so'z mavzular bo'yicha joylashtirildi.</div>`;
 }
-let libFlip={k:"",s:new Set()};
+let libFlip={k:"",s:new Set()}, libMix=null;
 // orqa tomoni: old tomonda ko'rinmagan ikki til; "Hammasi" da — misol gap
 function tileBack(c,lv){ const x=(c.examples||[])[0], big=`<span class="tb-b" role="button" data-big title="Katta ochish">🔍</span>`, say=canSpeak?`<span class="tb-b" role="button" data-say="${esc(lv==="all"&&x?x.ko:c.ko)}" title="Eshitish">🔊</span>`:"";
   const ko=`<div class="k">${esc(c.ko)}</div>`, uz=`<div class="u big">${esc(c.uz)}</div>`, en=`<div class="u en">🇬🇧 ${esc(c.en||"—")}</div>`;
