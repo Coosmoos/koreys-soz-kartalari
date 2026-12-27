@@ -795,6 +795,11 @@ html[data-theme=dark] .md-box.c0{--mc:#8ea2ff;--mb:#20263f}html[data-theme=dark]
 .star.big{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 12px;font:600 17px/1 inherit;font-family:inherit;flex:none}
 .star.big i{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}.star.big.on{border-color:var(--amber);background:var(--amber-soft)}.star.big.on i{color:var(--ink)}
 .tile{position:relative}.tile>.star{position:absolute;top:4px;right:4px;z-index:2;width:44px;height:44px;display:grid;place-items:center;font-size:25px}
+.lib-opts{display:grid;gap:8px;margin-top:10px}.lib-opt{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--muted)}.lib-opt .seg{grid-template-columns:1fr 1fr;margin:0}.lib-opt .seg button{padding:8px 4px;font-size:13px}
+.tb{display:none}.tile.fl>*:not(.star):not(.tb){display:none}.tile.fl{border-color:var(--accent)}.tile.fl .tb{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;padding-top:36px}
+.tb .k{font-size:22px}.tb .k.ex{font-size:16px;line-height:1.45}.tb .u{white-space:normal}.tb-r{display:flex;gap:8px;margin-top:auto;padding-top:4px}.tb-b{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:17px}
+.tile.nopic{padding-top:14px;min-height:140px}.tile.nopic .d{margin-top:auto}.tile.nopic.fl .tb{padding-top:0;justify-content:flex-start}.tile.nopic.fl .tb>:first-child{padding-right:42px}.tile.nopic>.star+.k,.tile.nopic>.star+.u,.tile.nopic>.tb+.k,.tile.nopic>.tb+.u{padding-right:42px}
+@media (min-width:700px){.lib-opts{grid-template-columns:1fr 1fr;gap:8px 20px}}
 .tile>.star::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--paper);opacity:.85;z-index:-1}
 .g-row>.star{flex:none;width:40px;height:40px;margin:-8px -8px -8px -4px;display:grid;place-items:center;font-size:22px}
 .star-m{margin:0 48px 10px 0}
@@ -2844,6 +2849,11 @@ function renderLibrary(){
   const lv=LS.get("libView","all");
   head.insertAdjacentHTML("beforeend",`<div class="lv-seg">${[["all","Hammasi"],["ko","한국어"],["uz","O'zbek"],["en","English"]].map(([v,l])=>`<button data-lv="${v}" class="${lv===v?"on":""}">${l}</button>`).join("")}</div>`);
   head.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ LS.set("libView",b.dataset.lv); renderLibrary(); });
+  // karta bosilganda: katta ochilsin | joyida aylansin (LS libTap); rasm ko'rinsin | yashirilsin (LS libPic)
+  const flip=LS.get("libTap","open")==="flip", pic=LS.get("libPic",1), seg2=(k,t,o,v)=>`<div class="lib-opt"><span>${t}</span><div class="seg">${o.map(([x,l])=>`<button data-lo="${k}:${x}" class="${String(v)===x?"on":""}">${l}</button>`).join("")}</div></div>`;
+  head.insertAdjacentHTML("beforeend",`<div class="lib-opts">${seg2("libTap","Kartani bossam",[["open","🔍 Ochilsin"],["flip","🔄 Aylansin"]],flip?"flip":"open")}${seg2("libPic","Rasmlar",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],pic)}</div>`);
+  head.querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>{ const [k,x]=b.dataset.lo.split(":"); LS.set(k,k==="libPic"?+x:x); renderLibrary(); });
+  const fk=[libFolder,lv].join("|"); if(libFlip.k!==fk||!flip) libFlip={k:fk,s:new Set()};
   const bk=$("#libBack"); if(bk) bk.onclick=()=>{ if(an) return anListBack(); if(hub&&hubFrom){ const f=hubFrom; hubFrom=null; libFolder=null; $(`nav.tabs button[data-tab=${f}]`).click(); window.scrollTo(0,0); return; } libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
   const go=t=>{ curFolder=libFolder; LS.set("folder",curFolder); session=null; pr=null; document.querySelector(`nav.tabs button[data-tab="${t}"]`).click(); };
   const lr=$("#libRev"); if(lr){ lr.onclick=()=>{ go("review"); const q=sessionQueue(false); if(q.length){ runSession(q); window.scrollTo(0,0); } };
@@ -2860,9 +2870,10 @@ function renderLibrary(){
     else if(an){ const x=folders.find(f=>f.id===c.folder), id=x?x.id:""; hd=gH(id,`<span>${fEmoji(x)}</span>`,esc(x?x.name:"Papkasiz"),list.filter(y=>(folders.some(f=>f.id===y.folder)?y.folder:"")===id).length); }
     else if(top.length) hd=gH("-","<span>📚</span>","Hamma so'zlar",list.length);
     const cls=isNew(c)?"":((c.due||0)<=now?"due":"ok");
-    return hd+`<button class="tile" data-c="${esc(c.id)}" ${tp?"data-tp":""}>${starBtn("w",c)}${picHTML(c)}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${an&&tlv(c)?tlv(c)+"급 · ":""}${dueLabel(c)}</div></button>`;
+    const fl=flip&&libFlip.s.has((tp?"★":"")+c.id);
+    return hd+`<button class="tile ${pic?"":"nopic"} ${fl?"fl":""}" data-c="${esc(c.id)}" ${tp?"data-tp":""}>${starBtn("w",c)}${flip?tileBack(c,lv):""}${pic?picHTML(c):""}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${an&&tlv(c)?tlv(c)+"급 · ":""}${dueLabel(c)}</div></button>`;
   }).join("");
-  grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCardIn(b,"c")); hubG();
+  grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=e=>{ if(!flip||e.target.closest("[data-big]")) return openCardIn(b,"c"); if(e.target.closest("[data-say]")) return; tileFlip(b); }); hubG();
   if(!q && (af || /^[LK]:/.test(libFolder))){
     const kt=String(libFolder).startsWith("K:"), L=af?affixFolders():kt?topikFolders():lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
     const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi${af?"":kt?" daraja":" dars"}</small><b>${pv.emoji} ${esc(pv.name)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi${af?"":kt?" daraja":" dars"} →</small><b>${nx.emoji} ${esc(nx.name)}</b></button>`:"<span></span>"}</div>`;
@@ -2896,6 +2907,14 @@ Har bir so'zga eng mos mavzu id sini ber. Format: {"items":[{"id":"…","theme":
   await saveFolders(); renderAll();
   head.innerHTML=`<div class="status">✓ ${todo.length} ta so'z mavzular bo'yicha joylashtirildi.</div>`;
 }
+let libFlip={k:"",s:new Set()};
+// orqa tomoni: old tomonda ko'rinmagan ikki til; "Hammasi" da — misol gap
+function tileBack(c,lv){ const x=(c.examples||[])[0], big=`<span class="tb-b" role="button" data-big title="Katta ochish">🔍</span>`, say=canSpeak?`<span class="tb-b" role="button" data-say="${esc(lv==="all"&&x?x.ko:c.ko)}" title="Eshitish">🔊</span>`:"";
+  const ko=`<div class="k">${esc(c.ko)}</div>`, uz=`<div class="u big">${esc(c.uz)}</div>`, en=`<div class="u en">🇬🇧 ${esc(c.en||"—")}</div>`;
+  return `<div class="tb">${lv==="ko"?uz+en:lv==="uz"?ko+en:lv==="en"?ko+uz:x?`<div class="k ex">${esc(x.ko)}</div><div class="u big">${esc(x.uz)}</div>`:`<div class="u big">Bu so'zga hali misol gap yo'q</div>`}<div class="tb-r">${say}${big}</div></div>`; }
+function tileFlip(b){ const k=("tp" in b.dataset?"★":"")+b.dataset.c, on=!b.classList.contains("fl"), sw=()=>{ if(on) b.style.minHeight=b.offsetHeight+"px"; b.classList.toggle("fl",on); if(!on) b.style.minHeight=""; }; on?libFlip.s.add(k):libFlip.s.delete(k);
+  if(!b.animate||matchMedia("(prefers-reduced-motion:reduce)").matches) return sw();
+  b.animate([{transform:"perspective(700px) rotateY(0)"},{transform:"perspective(700px) rotateY(90deg)"}],{duration:130,easing:"ease-in"}).onfinish=()=>{ sw(); b.animate([{transform:"perspective(700px) rotateY(-90deg)"},{transform:"none"}],{duration:150,easing:"ease-out"}); }; }
 let cardImgState = null;
 let libListY=0;
 function openCard(id){
