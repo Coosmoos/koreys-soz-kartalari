@@ -2624,16 +2624,28 @@ function makeSPQ(pool, n){
 const tmGet=k=>LS.get("tm",{})[k]||(k==="x"?"end":"now"), TMH={now:"Javobni bosishingiz bilan to'g'ri yoki xatoligi ko'rinadi.",end:"Testni oxirigacha yechasiz. Nima to'g'ri, nima xato ekani natijada chiqadi."};
 /* Test ko'rinishi: savollar tartibi (LS tOrd {p,s,g}: asl|mix) va so'z testida rasm (LS prPic 1/0, html.npq). tqOpts — tanlagich, tqSort — asl tartibga keltirish */
 const tqAsl=k=>(LS.get("tOrd",{})[k]||"mix")==="asl", tqRow=(t,a,o,v)=>`<div class="lib-opt"><span>${t}</span><div class="seg">${o.map(([x,l])=>`<button ${a}="${x}" class="${x===v?"on":""}">${l}</button>`).join("")}</div></div>`;
-const tqOpts=k=>`<div class="lib-opts tq-opts" data-tqk="${k}">${k==="p"?tqRow("Rasmlar","data-tqp",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],String(LS.get("prPic",1))):""}${tqRow("Tartib","data-tqo",[["asl","📋 Asl tartib"],["mix","🔀 Aralash"]],tqAsl(k)?"asl":"mix")}</div>`;
+const tqOpts=k=>`<div class="lib-opts tq-opts" data-tqk="${k}">${k==="p"?tqRow("Rasmlar","data-tqp",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],String(LS.get("prPic",1)))+tqRow("Variantlar","data-tqv",[["0","🙂 Oddiy"],["1","🌀 O'xshash"]],String(LS.get("optHard",0))):""}${tqRow("Tartib","data-tqo",[["asl","📋 Asl tartib"],["mix","🔀 Aralash"]],tqAsl(k)?"asl":"mix")}</div>`;
 const tqKey={p:(T)=>{ const s=T.src&&new Map(T.src.map((id,i)=>[id,i])); return (a,b)=>!!b.star-!!a.star||(s?(s.get(a.id)??1e6)-(s.get(b.id)??1e6):(a.lesson||99)-(b.lesson||99)||(b.created||0)-(a.created||0)); },
   s:()=>{ const n=t=>gNumKey({num:t}), I=new Map(((SPD&&SPD.s)||[]).map((x,i)=>[x,i])); return (a,b)=>n(a.x.t)-n(b.x.t)||(I.get(a.x)||0)-(I.get(b.x)||0); }, g:()=>(a,b)=>gNumKey(a.g)-gNumKey(b.g)};
 function tqSort(k,T){ if(T.oz) return; T.oz=1; if(tqAsl(k)) T.list=[...T.list].sort(tqKey[k](T)); }
 const picQ=()=>document.documentElement.classList.toggle("npq",!LS.get("prPic",1)), picBtn=`<button class="q-pic" type="button" data-tqp="x" title="Rasmni ko'rsatish / yashirish" aria-label="Rasmni ko'rsatish yoki yashirish">🖼</button>`; picQ();
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tqp],[data-tqo]"); if(!b) return; const on=(a,v)=>document.querySelectorAll(`[${a}]`).forEach(x=>x.classList.toggle("on",x.getAttribute(a)===v));
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tqp],[data-tqo],[data-tqv]"); if(!b) return; const on=(a,v)=>document.querySelectorAll(`[${a}]`).forEach(x=>x.classList.toggle("on",x.getAttribute(a)===v));
+  if(b.dataset.tqv){ LS.set("optHard",+b.dataset.tqv); on("data-tqv",b.dataset.tqv); return; }
   if(b.dataset.tqp){ const v=b.dataset.tqp==="x"?(LS.get("prPic",1)?0:1):+b.dataset.tqp; LS.set("prPic",v); picQ(); on("data-tqp",String(v)); return; }
   const k=b.closest("[data-tqk]").dataset.tqk, v=b.dataset.tqo; LS.set("tOrd",{...LS.get("tOrd",{}),[k]:v}); on("data-tqo",v);
   const T=k==="p"?pr:k==="g"?gPr:null; if(!T||T.setup||T.i||(T.ans||[]).some(Boolean)||T.answered) return; // test boshida turgan bo'lsa, darhol qayta tartiblanadi
   T.oz=0; T.opt=[]; if(v==="mix") T.list=shuffle(T.list); if(k==="p"){ renderPractice(); if(pr.mode==="mc-ls") speak(pr.list[0].ko); } else renderGPractice(); });
+/* O'xshash (chalg'ituvchi) variantlar (LS optHard): yozilishi/talaffuzi yaqin 2 ta + ma'nosi yaqin 1 ta. Ma'nosi (uz yoki en) ustma-ust tushgan so'z olinmaydi — ikki to'g'ri javob chiqmasin */
+const jmG=[..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"], jmT=["",..."ㄱㄲ",'ㄱ',"ㄴ",'ㄴ','ㄴ',"ㄷ","ㄹ",'ㄱ','ㅁ','ㅂ','ㄹ','ㄹ','ㅍ','ㄹ',"ㅁ","ㅂ","ㅂ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"], jmC=new Map(["ㄱㄲㅋ","ㄷㄸㅌ","ㅂㅃㅍ","ㅅㅆ","ㅈㅉㅊ"].flatMap((s,i)=>[...s].map(c=>[c,i])).concat([["v4","a"],["v8","a"],["v1","b"],["v5","b"],["v13","c"],["v18","c"],["v6","d"],["v12","d"]]));
+const jm=s=>[...String(s).replace(/\s/g,"").replace(/(하다|되다|다)$/,"")].flatMap(c=>{ const n=c.charCodeAt(0)-0xac00; return n<0||n>11171?[c]:[jmG[n/588|0],"v"+((n%588)/28|0),...(n%28?[jmT[n%28]]:[])]; });
+function jmSim(a,b){ const n=a.length, m=b.length; if(!n||!m) return 0; let P=[...Array(m+1).keys()]; for(let i=1;i<=n;i++){ const Q=[i]; for(let j=1;j<=m;j++){ const x=a[i-1], y=b[j-1], k=jmC.get(x); Q[j]=Math.min(P[j]+1,Q[j-1]+1,P[j-1]+(x===y?0:k!=null&&k===jmC.get(y)?.4:1)); } P=Q; } return 1-P[m]/Math.max(n,m); }
+const enSet=c=>new Set(String(c.en||"").toLowerCase().replace(/\(.*?\)/g,"").split(/[,;/]/).map(x=>x.replace(/^\s*(to be|to|a|an|the) /,"").trim()).filter(Boolean));
+const mnW=c=>new Set((String(c.uz||"")+" "+String(c.en||"")).toLowerCase().replace(/[^a-z'\s]/g," ").split(/\s+/).filter(x=>x.length>3&&!/^(qilmoq|bo'lmoq|olmoq|bermoq|uchun|yoki|bilan|with|someone|something|have|make|from)$/.test(x)));
+function hardOpts(c,n=3){ const u=uzSet(c), e=enSet(c), vb=x=>/다$/.test(x.ko)&&!/^(바다|캐나다)$/.test(x.ko), v=vb(c), k=koKey(c), J=jm(c.ko), W=mnW(c), fs=x=>[x.folder,...(x.also||[])].filter(f=>f&&!/^t-(topik|yasama|sinonim|fel$|sifat$)/.test(f)), F=new Set(fs(c));
+  const C=uniqKo(cards.filter(x=>koKey(x)!==k&&!/^-|-$/.test(x.ko)&&vb(x)===v&&![...uzSet(x)].some(z=>u.has(z))&&![...enSet(x)].some(z=>e.has(z)))).map(x=>({x,s:jmSim(J,jm(x.ko)),m:[...mnW(x)].filter(z=>W.has(z)).length*2+(fs(x).some(f=>F.has(f))?1.5:0)+(tlv(x)&&tlv(x)===tlv(c)?.3:0)+Math.random()*.6}));
+  const out=[], add=(L,q)=>{ for(const z of L){ if(q<=0||out.length>=n) break; if(out.some(o=>o.ko===z.x.ko||o.uz===z.x.uz)) continue; out.push(z.x); q--; } }, A=[...C].sort((a,b)=>b.s-a.s).filter(z=>z.s>=.5), B=[...C].sort((a,b)=>b.m-a.m);
+  add(A.slice(0,1),1); add(shuffle(A.slice(1,4)),1); add(shuffle(B.slice(0,3)),1); add(B,n); return out; }
+
 /* So'z testi sozlamasi, qaysi so'zlar (yechilmagan/yechilgan/aralash) va vaqt.
    wsOpen(cards,key,bk) — sozlash ekrani (ro'yxat, papka, mavzu, hikoya, ★ dan); wsRun — savollarni tanlab boshlaydi; pr.run={pool,key,n,ws,bk,last}.
    LS wtDone {key:{d,m,ids}} yechilgan so'zlar; wtLog [{at,m,sig,n,ms,p}] vaqtlar; wsN son (999 — hammasi), wsM shakl */
@@ -2664,7 +2676,7 @@ function wsRun(R,mode,w,n){ let P=wsCards(R.pool); if(mode==="mc-en") P=P.filter
 function wtTick(on){ if(!pr||pr.setup) return; if(pr.at) pr.ms=(pr.ms||0)+Math.min(Date.now()-pr.at,6e4); pr.at=on?Date.now():0; }
 document.addEventListener("visibilitychange",()=>{ if(!pr||pr.setup||pr.fin) return; if(document.visibilityState==="hidden"){ pr.zz=!!pr.at; wtTick(0); } else if(pr.zz){ pr.zz=false; pr.at=Date.now(); } });
 const wtF=ms=>{ const s=Math.round(ms/1000); return s<60?`${s} soniya`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }, wtD=ms=>(Math.round(ms/100)/10).toString().replace(".",",");
-function wtDone(){ if(pr.rec) return pr.rec; const L=pr.list, an=pr.ans.filter(a=>a&&a.v!=null).length, R=pr.run; if(!an) return pr.rec={html:""}; const ok=pr.ans.filter(a=>a&&a.ok).length, ms=pr.ms||0, a={at:Date.now(),m:pr.mode,sig:L.map(koKey).sort().join("|").split("").reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7),n:an,ms,p:Math.round(ok/L.length*100)}, log=LS.get("wtLog",[]);
+function wtDone(){ if(pr.rec) return pr.rec; const L=pr.list, an=pr.ans.filter(a=>a&&a.v!=null).length, R=pr.run; if(!an) return pr.rec={html:""}; const ok=pr.ans.filter(a=>a&&a.ok).length, ms=pr.ms||0, a={at:Date.now(),m:pr.mode+(pr.mode!=="type"&&LS.get("optHard",0)?"+":""),sig:L.map(koKey).sort().join("|").split("").reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7),n:an,ms,p:Math.round(ok/L.length*100)}, log=LS.get("wtLog",[]);
   if(R&&!pr.dr){ const D=wdGet(R.key); L.forEach((c,i)=>{ if(pr.ans[i]&&pr.ans[i].v!=null) D.add(c.id); }); wdPut(R.key,D); R.last=L.map(c=>c.id); }
   const S=log.filter(x=>x.sig===a.sig&&x.m===a.m&&x.n===a.n), s=S[0], o=log.find(x=>x.m===a.m), df=(d,f,q)=>Math.abs(d)<q?"deyarli bir xil":d>0?`<b style="color:var(--green)">${f(d)} tezroq 🚀</b>`:`<b style="color:var(--amber)">${f(-d)} sekinroq</b>`; let t="";
   if(s){ const best=Math.min(...S.map(x=>x.ms)); t=`Shu so'zlarni oldin ${wtF(s.ms)}${s.ms<59500?"da":" da"} yechgansiz: ${df(s.ms-ms,wtF,1000)}. To'g'ri javob: ${s.p}% → ${a.p}%.${ms<best&&S.length>1?" 🏆 Yangi rekord!":S.length>1?` Eng yaxshi vaqtingiz: ${wtF(best)}.`:""}`; }
@@ -2812,7 +2824,7 @@ function renderPractice(){
   const ls=pr.mode==="mc-ls", askKo=pr.mode==="mc-ko"||ls;
   // chalg'ituvchilar: ma'nosi ustma-ust tushmasin, iloji bo'lsa o'sha papkadan
   const enK=x=>String(x.en||"").toLowerCase().replace(/^to /,"").trim(), cu=uzSet(c), cd=L=>shuffle(uniqKo(L.filter(x=>koKey(x)!==koKey(c) && (pr.mode!=="mc-en"||enK(x)!==enK(c)) && ![...uzSet(x)].some(z=>cu.has(z))))); let cand=cd(cards.filter(inFolder)); if(cand.length<6) cand=cd(cards);
-  const same=cand.filter(x=>x.folder===c.folder), others=[...same,...cand.filter(x=>x.folder!==c.folder)].filter((x,i,a)=>a.findIndex(y=>y.uz===x.uz)===i).slice(0,3);
+  const same=cand.filter(x=>x.folder===c.folder), others=LS.get("optHard",0)&&!pr.opt[pr.i]?hardOpts(c):[...same,...cand.filter(x=>x.folder!==c.folder)].filter((x,i,a)=>a.findIndex(y=>y.uz===x.uz)===i).slice(0,3);
   const opts=(pr.opt[pr.i]||(pr.opt[pr.i]=shuffle([c,...others]).map(x=>x.id))).map(id=>cards.find(x=>x.id===id)).filter(Boolean);
   el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">
     ${ls?`<div class="muted">Eshiting va ma'nosini tanlang</div><div class="row" style="justify-content:center;margin:14px 0">${spk(c.ko)}</div>`:askKo?`<div class="word-ko" style="font-size:44px">${esc(c.ko)}</div><div class="row" style="justify-content:center;margin-top:6px">${spk(c.ko)}</div>`:`${picBtn}${picHTML(c)}<div class="word-uz">${esc(pr.mode==="mc-en"?c.en:c.uz)}</div>`}
