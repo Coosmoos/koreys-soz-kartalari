@@ -804,6 +804,7 @@ html[data-theme=dark] .md-box.c0{--mc:#8ea2ff;--mb:#20263f}html[data-theme=dark]
 .g-row>.star{flex:none;width:40px;height:40px;margin:-8px -8px -8px -4px;display:grid;place-items:center;font-size:22px}
 .star-m{margin:0 48px 10px 0}
 /* ===== test usuli, yakuniy tahlil, karta o'tkazgich ===== */
+.tq-opts{margin:0 0 10px}.q-wrap .tm-seg p{display:none}.q-card{position:relative}.q-pic{position:absolute;top:8px;right:8px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;z-index:1}.npq .q-pic{opacity:.55}.npq .q-card .pic{display:none}.npq .q-card:has(.q-pic){padding-top:52px}
 .tm-seg{margin:2px 0 10px}.tm-seg p{margin:6px 2px 0;font-size:13px}
 .tm-why{margin:8px 0 0;font-size:14.5px;line-height:1.55}.lv-row.tm-k{grid-template-columns:minmax(0,1.3fr) 1fr 44px!important}
 .tm-mix{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:6px 0;font-size:14px}.tm-mix span{background:var(--b-f3f4f9);border-radius:10px;padding:8px 10px}.tm-mix i{font-style:normal;font-weight:700;color:var(--red)}
@@ -2470,7 +2471,7 @@ async function renderSP(){
     el.innerHTML=`${back}<div class="panel" style="margin-top:10px"><h3 style="margin:0 0 4px">${sp.mode==="listen"?"🎧 Tinglab o'qish":"🧩 Gap testi"}</h3>
       <p class="muted" style="margin:0 0 10px;font-size:13.5px">${sp.mode==="listen"?"Gapni eshiting, ovoz chiqarib takrorlang, keyin tarjimasini oching.":"Aralash savollar: tarjimani toping, bo'sh joyni to'ldiring, eshitib toping, gapni tuzing."}</p>
       <div class="lbl">Qaysi mavzular</div><select id="spSel" class="field">${opts}</select>
-      ${sp.mode==="test"?`<div class="lbl">Savollar soni</div><div class="seg" style="grid-template-columns:repeat(6,1fr)">${[5,10,20,30,40,50].map(n=>`<button data-n="${n}" class="${(sp.n||10)===n?"on":""}">${n}</button>`).join("")}</div>${tmSeg("s")}`:""}
+      ${sp.mode==="test"?`<div class="lbl">Savollar soni</div><div class="seg" style="grid-template-columns:repeat(6,1fr)">${[5,10,20,30,40,50].map(n=>`<button data-n="${n}" class="${(sp.n||10)===n?"on":""}">${n}</button>`).join("")}</div>${tmSeg("s")}${tqOpts("s")}`:""}
       <div class="lbl">Ovoz tezligi</div>${rateBar()}
       <button class="btn primary" id="spGo" style="width:100%;margin-top:14px">Boshlash</button>${sp.mode==="listen"?`<button class="btn" id="spZero" style="width:100%;margin-top:8px;display:none">↺ Boshidan boshlash</button>`:""}</div>`;
     wireBack(); wireRate();
@@ -2480,7 +2481,7 @@ async function renderSP(){
     el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ sp.n=+b.dataset.n; LS.set("spN",sp.n); el.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("on",x===b)); });
     $("#spGo").onclick=()=>{ LS.set("spSel",sp.sel); const pool=spPool(sp.sel); if(!pool.length) return;
       if(sp.mode==="listen"){ sp={...sp, view:"listen", list:pool, i:Math.min(LS.get("spPos",{})[sp.sel]||0, pool.length-1), open:{}}; }
-      else { sp={...sp, view:"q", list:makeSPQ(pool, sp.n||10), i:0, ok:0, ...tmNew("s")}; }
+      else { sp={...sp, view:"q", list:makeSPQ(pool, sp.n||10), i:0, ok:0, ...tmNew("s")}; tqSort("s",sp); }
       renderSP(); };
     return;
   }
@@ -2620,6 +2621,18 @@ function makeSPQ(pool, n){
 // T — joriy test (pr, sp, gPr, nl yoki lv.r): T.tm "now" | "end", T.ans[i]={v javob matni, ok, …}, T.opt[i] variantlar, T.fin — hisobga yozilgan.
 // LS tm: {p so'z, s gap, g grammatika, n sonlar, x TOPIK va daraja testi}
 const tmGet=k=>LS.get("tm",{})[k]||(k==="x"?"end":"now"), TMH={now:"Javobni bosishingiz bilan to'g'ri yoki xatoligi ko'rinadi.",end:"Testni oxirigacha yechasiz. Nima to'g'ri, nima xato ekani natijada chiqadi."};
+/* Test ko'rinishi: savollar tartibi (LS tOrd {p,s,g}: asl|mix) va so'z testida rasm (LS prPic 1/0, html.npq). tqOpts — tanlagich, tqSort — asl tartibga keltirish */
+const tqAsl=k=>(LS.get("tOrd",{})[k]||"mix")==="asl", tqRow=(t,a,o,v)=>`<div class="lib-opt"><span>${t}</span><div class="seg">${o.map(([x,l])=>`<button ${a}="${x}" class="${x===v?"on":""}">${l}</button>`).join("")}</div></div>`;
+const tqOpts=k=>`<div class="lib-opts tq-opts" data-tqk="${k}">${k==="p"?tqRow("Rasmlar","data-tqp",[["1","🖼 Ko'rinsin"],["0","🚫 Yashirilsin"]],String(LS.get("prPic",1))):""}${tqRow("Tartib","data-tqo",[["asl","📋 Asl tartib"],["mix","🔀 Aralash"]],tqAsl(k)?"asl":"mix")}</div>`;
+const tqKey={p:(T)=>{ const s=T.src&&new Map(T.src.map((id,i)=>[id,i])); return (a,b)=>!!b.star-!!a.star||(s?(s.get(a.id)??1e6)-(s.get(b.id)??1e6):(a.lesson||99)-(b.lesson||99)||(b.created||0)-(a.created||0)); },
+  s:()=>{ const n=t=>gNumKey({num:t}), I=new Map(((SPD&&SPD.s)||[]).map((x,i)=>[x,i])); return (a,b)=>n(a.x.t)-n(b.x.t)||(I.get(a.x)||0)-(I.get(b.x)||0); }, g:()=>(a,b)=>gNumKey(a.g)-gNumKey(b.g)};
+function tqSort(k,T){ if(T.oz) return; T.oz=1; if(tqAsl(k)) T.list=[...T.list].sort(tqKey[k](T)); }
+const picQ=()=>document.documentElement.classList.toggle("npq",!LS.get("prPic",1)), picBtn=`<button class="q-pic" type="button" data-tqp="x" title="Rasmni ko'rsatish / yashirish" aria-label="Rasmni ko'rsatish yoki yashirish">🖼</button>`; picQ();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tqp],[data-tqo]"); if(!b) return; const on=(a,v)=>document.querySelectorAll(`[${a}]`).forEach(x=>x.classList.toggle("on",x.getAttribute(a)===v));
+  if(b.dataset.tqp){ const v=b.dataset.tqp==="x"?(LS.get("prPic",1)?0:1):+b.dataset.tqp; LS.set("prPic",v); picQ(); on("data-tqp",String(v)); return; }
+  const k=b.closest("[data-tqk]").dataset.tqk, v=b.dataset.tqo; LS.set("tOrd",{...LS.get("tOrd",{}),[k]:v}); on("data-tqo",v);
+  const T=k==="p"?pr:k==="g"?gPr:null; if(!T||T.i||(T.ans||[]).some(Boolean)||T.answered) return; // test boshida turgan bo'lsa, darhol qayta tartiblanadi
+  T.oz=0; T.opt=[]; if(v==="mix") T.list=shuffle(T.list); if(k==="p"){ renderPractice(); if(pr.mode==="mc-ls") speak(pr.list[0].ko); } else renderGPractice(); });
 const tmSeg=(k,v=tmGet(k))=>`<div class="tm-seg" data-tmk="${k}"><div class="lbl">Javob qachon ko'rinsin?</div><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[["now","⚡ Darhol"],["end","🏁 Oxirida"]].map(([m,t])=>`<button data-tm="${m}" class="${v===m?"on":""}">${t}</button>`).join("")}</div><p class="muted">${TMH[v]}</p></div>`;
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tm]"); if(!b) return; const v=b.dataset.tm, k=b.closest("[data-tmk]").dataset.tmk; LS.set("tm",{...LS.get("tm",{}),[k]:v});
   document.querySelectorAll(`[data-tmk="${k}"]`).forEach(s=>{ s.querySelectorAll("[data-tm]").forEach(x=>x.classList.toggle("on",x.dataset.tm===v)); s.querySelector("p").textContent=TMH[v]; });
@@ -2694,7 +2707,7 @@ function renderPractice(){
   if(!pr){
     const hard=pool.length>=4?uniqKo(pool.filter(c=>hardN(c)>=2)):[];
     el.innerHTML=quickHTML()+`<div class="panel">
-      <h3 style="margin:0 0 4px">Mashqlar</h3><p class="muted" style="margin:0 0 10px">Xato javob berilgan so'zlar darhol takrorlashga qo'shiladi.</p><div class="lbl">Savollar soni</div>${nChips("wN","wN",10)}${tmSeg("p")}<div style="height:12px"></div>
+      <h3 style="margin:0 0 4px">Mashqlar</h3><p class="muted" style="margin:0 0 10px">Xato javob berilgan so'zlar darhol takrorlashga qo'shiladi.</p><div class="lbl">Savollar soni</div>${nChips("wN","wN",10)}${tmSeg("p")}${tqOpts("p")}<div style="height:12px"></div>
       ${pool.length<4?`<div class="notice">Mashq uchun papkada kamida 4 ta so'z kerak (hozir ${pool.length} ta).</div>`:""}
       <div class="mode-pick">
         <button class="mode" data-m="mc-ko" ${pool.length<4?"disabled":""}><div class="i">한→🇺🇿</div><b>Ma'nosini toping</b><span>Koreyscha so'z — 4 ta tarjimadan to'g'risini tanlang</span></button>
@@ -2720,7 +2733,7 @@ function renderPractice(){
     wStatsMount(el, renderPractice);
     return;
   }
-  const end=tmInit(pr,"p"), PN=pr.list.length, prCommit=i=>{ const c=pr.list[i], ok=!!(pr.ans[i]&&pr.ans[i].ok); logAnswer("wp", ok, c.ko); if(ok) pr.score++; else { pr.bad.push(c); markWrong(c); } }, prShow=()=>{ renderPractice(); if(pr&&pr.mode==="mc-ls"&&pr.list[pr.i]&&!pr.ans[pr.i]) speak(pr.list[pr.i].ko); };
+  tqSort("p",pr); const end=tmInit(pr,"p"), PN=pr.list.length, prCommit=i=>{ const c=pr.list[i], ok=!!(pr.ans[i]&&pr.ans[i].ok); logAnswer("wp", ok, c.ko); if(ok) pr.score++; else { pr.bad.push(c); markWrong(c); } }, prShow=()=>{ renderPractice(); if(pr&&pr.mode==="mc-ls"&&pr.list[pr.i]&&!pr.ans[pr.i]) speak(pr.list[pr.i].ko); };
   const prTop=`<button class="btn sm" data-prq>${pr.bk?"← "+pr.bk.l:"← Mashqlar"}</button>`;
   if(pr.i>=PN){ if(tmGate(el,pr,PN,prShow,prCommit,prTop)) return;
     const M=pr.mode, uzA=M==="mc-ko"||M==="mc-ls", Z=pr.list.map((c,i)=>{ const a=pr.ans[i]||{}; return {ok:!!a.ok,a:a.v,r:uzA?c.uz:c.ko,kind:M,c,say:c.ko,mix:a.id&&!a.ok?cards.find(x=>x.id===a.id):null,q:M==="mc-ls"?`🎧 <span class="ko">${esc(c.ko)}</span>`:uzA?`<span class="ko">${esc(c.ko)}</span>`:esc(c.uz),e:(c.examples||[])[0]?`<span class="ko">${esc(c.examples[0].ko)}</span> — ${esc(c.examples[0].uz)}`:""}; });
@@ -2731,9 +2744,9 @@ function renderPractice(){
       keep:()=>{ const k=pr; return ()=>{ pr=k; renderPractice(); }; }}); return;
   }
   const c=pr.list[pr.i];
-  const head=`<div class="review-top"><button class="btn sm" data-prq>${pr.bk?"← "+pr.bk.l:"✕"}</button><span>${pr.i+1} / ${pr.list.length}</span><div class="bar"><i style="width:${pr.i/pr.list.length*100}%"></i></div>${end?"":`<span>✓ ${pr.score}</span>`}<button class="rom-tg" data-romtg title="Transkripsiya (o\'qilishi)">🔤</button>${starBtn("w",c,1)}</div>${pr.bk&&!pr.i&&!pr.ans.length&&!pr.base?tmSeg("p",pr.tm):""}${tmTop(pr,PN)}`;
+  const head=`<div class="review-top"><button class="btn sm" data-prq>${pr.bk?"← "+pr.bk.l:"✕"}</button><span>${pr.i+1} / ${pr.list.length}</span><div class="bar"><i style="width:${pr.i/pr.list.length*100}%"></i></div>${end?"":`<span>✓ ${pr.score}</span>`}<button class="rom-tg" data-romtg title="Transkripsiya (o\'qilishi)">🔤</button>${starBtn("w",c,1)}</div>${pr.bk&&!pr.i&&!pr.ans.length&&!pr.base?tmSeg("p",pr.tm)+tqOpts("p"):""}${tmTop(pr,PN)}`;
   if(pr.mode==="type"){
-    el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>${c.pos?`<span class="tag">${esc(c.pos)}</span>`:""}
+    el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">${picBtn}${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>${c.pos?`<span class="tag">${esc(c.pos)}</span>`:""}
       <input id="ans" class="field ko" style="margin-top:14px;text-align:center;font-size:20px" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off">
       <div class="fb" id="fb"></div>
       ${end?"":`<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="skip">Bilmayman</button><button class="btn primary" id="chk">Tekshirish</button></div>`}</div>${tmBot(pr,PN)}</div>`;
@@ -2758,7 +2771,7 @@ function renderPractice(){
   const same=cand.filter(x=>x.folder===c.folder), others=[...same,...cand.filter(x=>x.folder!==c.folder)].filter((x,i,a)=>a.findIndex(y=>y.uz===x.uz)===i).slice(0,3);
   const opts=(pr.opt[pr.i]||(pr.opt[pr.i]=shuffle([c,...others]).map(x=>x.id))).map(id=>cards.find(x=>x.id===id)).filter(Boolean);
   el.innerHTML=`<div class="q-wrap">${head}<div class="panel q-card">
-    ${ls?`<div class="muted">Eshiting va ma'nosini tanlang</div><div class="row" style="justify-content:center;margin:14px 0">${spk(c.ko)}</div>`:askKo?`<div class="word-ko" style="font-size:44px">${esc(c.ko)}</div><div class="row" style="justify-content:center;margin-top:6px">${spk(c.ko)}</div>`:`${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>`}
+    ${ls?`<div class="muted">Eshiting va ma'nosini tanlang</div><div class="row" style="justify-content:center;margin:14px 0">${spk(c.ko)}</div>`:askKo?`<div class="word-ko" style="font-size:44px">${esc(c.ko)}</div><div class="row" style="justify-content:center;margin-top:6px">${spk(c.ko)}</div>`:`${picBtn}${picHTML(c)}<div class="word-uz">${esc(c.uz)}</div>`}
     <div class="optsq">${opts.map(o=>`<button data-o="${esc(o.id)}" class="${askKo?"":"ko"}">${esc(askKo?o.uz:o.ko)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>
     <div class="row hidden" id="nx" style="justify-content:flex-end"><button class="btn primary" id="nextQ">Keyingisi →</button></div></div>${tmBot(pr,PN)}</div>`; const upd=tmWire(el,pr,PN,prShow);
@@ -2803,7 +2816,7 @@ const EXTRA_THEMES = [{id:"t-oila",name:"Oila va odamlar",emoji:"👨‍👩‍�
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-prq]")) tmQuit(pr,prExit); });
 function prExit(){ const b=pr&&pr.bk; pr=null; if(b) return b.go(); renderAll(); window.scrollTo(0,0); }
 function anListBack(){ const b=anList.lv, bk=anList.back; libFolder=null; anList=null; if(bk) return bk(); lv=b; $("nav.tabs button[data-tab=practice]").click(); window.scrollTo(0,0); }
-function anListPrac(L){ const A=anList, bk={l:"Ro'yxatga qaytish",go:()=>{ $("nav.tabs button[data-tab=library]").click(); anList=A; libFolder="N:"+A.k; renderLibrary(); window.scrollTo(0,0); }}, l=starFirst(shuffle(uniqKo(L))).slice(0,20); if(l.length<4){ notice("Mashq uchun kamida 4 ta so'z kerak"); return; } lv=null; sp=null; $("nav.tabs button[data-tab=practice]").click(); pr={mode:"mc-uz",list:l,i:0,score:0,answered:false,bad:[],bk}; renderPractice(); window.scrollTo(0,0); }
+function anListPrac(L){ const A=anList, bk={l:"Ro'yxatga qaytish",go:()=>{ $("nav.tabs button[data-tab=library]").click(); anList=A; libFolder="N:"+A.k; renderLibrary(); window.scrollTo(0,0); }}, l=starFirst(shuffle(uniqKo(L))).slice(0,20); if(l.length<4){ notice("Mashq uchun kamida 4 ta so'z kerak"); return; } lv=null; sp=null; $("nav.tabs button[data-tab=practice]").click(); pr={mode:"mc-uz",list:l,src:L.map(c=>c.id),i:0,score:0,answered:false,bad:[],bk}; renderPractice(); window.scrollTo(0,0); }
 let libFolder = null, anList = null; // anList: maslahatdan ochilgan ro'yxat (libFolder "N:…")
 function openAnList(k,t,i,L,o={}){ const b={...(lv||{view:"an",from:"review"})}; lv=null; sp=null; pr=null; $("#search").value=""; $("nav.tabs button[data-tab=library]").click(); anList={k,t,i,ids:new Set(L.map(c=>c.id)),q:starFirst(L).map(c=>c.id),lv:b,...o}; libFolder="N:"+k; renderLibrary(); window.scrollTo(0,0); }
 const fEmoji = f => (f && f.emoji) || "📁";
@@ -3481,7 +3494,7 @@ function renderGrammar(){ if(!SPD) loadSP().catch(()=>{}); if(!GB) loadGB().catc
       <button class="panel g-act" id="gRev" ${due?"":"disabled"}><span class="i">🔁</span><b>Kartochka bilan takrorlash</b><span>${due?`${due} ta mavzu tayyor`:"Hozircha yo'q"}</span></button>
       <button class="panel g-act" id="gTest20" ${quizN?"":"disabled"}><span class="i">🧠</span><b>Takror testi</b><span>Ma'nosi, qayerda ishlatiladi, shakli</span></button>
     </div>
-    <div class="lbl">Test savollari soni</div>${nChips("gN","gN",20)}${tmSeg("g")}
+    <div class="lbl">Test savollari soni</div>${nChips("gN","gN",20)}${tmSeg("g")}${tqOpts("g")}
     <div style="height:12px"></div>${gStatsHTML()}`:`${part==="tk"&&!q?tkHead(tl):""}
     <input id="gSearchIn" class="field" placeholder="Qidirish: raqam, nom, ma'no yoki harflar (masalan: ㅇ ㄹ)…" value="${esc(gSearch)}">
     ${tkv?tkLegend(tl):""}<div class="g-list2">${tiles||`<div class="muted" style="padding:14px">Hech narsa topilmadi.</div>`}</div>`}`
@@ -3841,7 +3854,7 @@ function startGTest(n=LS.get("gN",20),only=null,bk=null){ gtOnly=only; gBk=bk;
       list.push(qs.splice(i,1)[0]); added=true; }
     if(!added) break; round++; }
   if(!list.length) return;
-  gPr={list:shuffle(list), i:0, ok:0, combo:0, answered:false, only:null, big:true, wrong:{}}; gOpen=null;
+  gPr={list:shuffle(list), i:0, ok:0, combo:0, answered:false, only:null, big:true, wrong:{}}; tqSort("g",gPr); gOpen=null;
   renderGPractice();
 }
 function startGPractice(onlyId){
@@ -3884,7 +3897,7 @@ function renderGPractice(){
     ? `<div class="q-title">Bo'sh joyga qaysi grammatika mos?</div>${sent(q.sentence)}<div class="muted" style="font-size:13px">${esc(q.uz||"")}</div>`
     : `<div class="q-title">Bo'sh joyga to'g'ri shaklni qo'ying</div>${sent(q.sentence)}${q.base?`<div class="muted ko">(${esc(q.base)})</div>`:""}<div class="muted" style="font-size:13px;margin-top:4px">${esc(q.uz||"")}</div>`;
   el.innerHTML=`<div class="q-wrap">
-    <div class="lesson-top"><button class="iconbtn" id="gpQ">✕</button><div class="bar" style="margin:0"><i style="width:${gPr.i/gPr.list.length*100}%"></i></div><span class="combo ${!end&&gPr.combo>=3?"hot":""}">${end?`${gPr.i+1}/${GN}`:`🔥 ${gPr.combo}`}</span>${starBtn("g",g,1)}</div>${gBk&&!gPr.i&&!gPr.ans.length&&!gPr.base?tmSeg("g",gPr.tm):""}${tmTop(gPr,GN)}
+    <div class="lesson-top"><button class="iconbtn" id="gpQ">✕</button><div class="bar" style="margin:0"><i style="width:${gPr.i/gPr.list.length*100}%"></i></div><span class="combo ${!end&&gPr.combo>=3?"hot":""}">${end?`${gPr.i+1}/${GN}`:`🔥 ${gPr.combo}`}</span>${starBtn("g",g,1)}</div>${gBk&&!gPr.i&&!gPr.ans.length&&!gPr.base?tmSeg("g",gPr.tm)+(gPr.big?tqOpts("g"):""):""}${tmTop(gPr,GN)}
     <div class="panel q-card">${body}
       <div class="optsq ${kind==="meaning"||kind==="usage"||kind==="say"||kind==="err"||opts.some(o=>o.length>18)?"one":""}">${opts.map((o,i)=>`<button class="${/[가-힣]/.test(o)&&kind!=="meaning"?"ko":""}" data-o="${i}">${esc(o)}</button>`).join("")}</div>
     </div>${tmBot(gPr,GN)}<div id="gFb"></div></div>`; const upd=tmWire(el,gPr,GN,renderGPractice);
