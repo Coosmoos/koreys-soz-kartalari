@@ -1039,7 +1039,7 @@ const affixFolders=()=>AFX.map(a=>({id:"S:"+a.id, name:a.s+" · "+a.uz, emoji:a.
 const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["topik","🎓 TOPIK"],["affix","🧩 Qo'shimcha"]];
 const inL=(c,n)=>+c.lesson===n||(c.les||[]).includes(n); // les — so'z yana uchragan boshqa darslar (seed.les)
 function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
-  return id==="all" || (id==="★" ? !!c.star : String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? inL(c,+id.slice(2)) : c.folder===id); }
+  return id==="all" || (id==="★" ? !!c.star : String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? inL(c,+id.slice(2)) : c.folder===id || (c.also||[]).includes(id)); }
 function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=110))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
 function fObj(id){ return id==="★" ? {id, name:"Qiyinlarim", emoji:"⭐"} : folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
@@ -1769,7 +1769,7 @@ function sessionQueue(cram, extra){
   else {
     const due = dueCards().sort((a,b)=>(a.due||0)-(b.due||0));
     // yangi so'zlar: avval o'zingiz qo'shganlar, keyin darslar tartibida, keyin TOPIK ro'yxati
-    const rank=c=>c.folder==="t-yasama"?900:c.topik?1000+c.topik:(c.lesson?+c.lesson:c.folder==="t-vaqtibora"?63:c.folder==="t-topik-yangi"?1100+tlv(c):0);
+    const rank=c=>c.folder==="t-yasama"?900:c.topik?1000+c.topik:(c.lesson?+c.lesson:c.folder==="t-vaqtibora"?63:c.folder==="t-topik-yangi"?1100+tlv(c):c.life?63:0);
     const old=uniqKo(due.filter(c=>!isNew(c))), ok=new Set(old.map(koKey));
     const nw=uniqKo(due.filter(isNew).sort((a,b)=>rank(a)-rank(b))).filter(c=>!ok.has(koKey(c)));
     // qiyin (★) so'zlar birinchi; papka ichidan kirilganda vaqti kelmagan va me'yordan tashqari yangilari ham chiqadi
@@ -2819,7 +2819,7 @@ function renderLibrary(){
   const unsorted=cards.filter(c=>!String(c.folder||"").startsWith("t-")).length;
   if(!q && !libFolder){
     // papkalar ko'rinishi
-    const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-"));
+    const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-")).sort((a,b)=>(a.ord||0)-(b.ord||0));
     const lg=LS.get("libGroup","theme");
     head.innerHTML = `<div class="lv-seg">${LGS.map(([v,l])=>`<button data-lg="${v}" class="${lg===v?"on":""}">${l}</button>`).join("")}</div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
     head.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ LS.set("libGroup",b.dataset.lg); renderLibrary(); renderFolders(); });
@@ -4694,7 +4694,24 @@ $("#updBtn").onclick=async()=>{ const b=$("#updBtn"); if(b.disabled) return; b.d
 try{ if(sessionStorage.getItem("danEo.upd")){ sessionStorage.removeItem("danEo.upd"); setTimeout(()=>swVer().then(v=>notice(`✓ Eng yangi versiya ochildi (${v})`)).catch(()=>{}),2500); } }catch(e){}
 
 /* ================= darslik to'plami (20–35) ================= */
-const SEED_ID="18-74-v27";
+const SEED_ID="18-74-v28";
+/* Takroriy so'zlar bitta kartaga yig'iladi: dars kartasi (yoki o'zingiz qo'shgani) qoladi, TOPIK nusxasi (v-…) unga qo'shiladi.
+   Eng yaxshi o'rganish natijasi, ★, rasm, izoh, misollar saqlanadi; nusxaning papkasi `also` ga yoziladi (fMatch shuni ham ko'radi).
+   Faqat yozilishi bir xil va ma'nosi ustma-ust tushganlar (yoki seed.dup dagi aniq juftlar) — omonimlarga tegmaydi. */
+async function dedupeCards(dup){ dup=dup||{}; const by=new Map(), put=new Map(), gone=[], id2=new Map(cards.map(c=>[c.id,c]));
+  const pr=c=>String(c.id).startsWith("v-")?1:0, join=(k,x)=>{ if(k===x||gone.includes(x)||gone.includes(k)) return;
+    if((x.interval||0)>(k.interval||0)||((x.interval||0)===(k.interval||0)&&(x.reps||0)>(k.reps||0))) for(const f of ["due","reps","interval","ease","lapses","last"]) k[f]=x[f]||0;
+    if((x.star||0)>(k.star||0)) k.star=x.star; if(!k.img&&x.img) k.img=x.img; if(!k.en&&x.en) k.en=x.en; if(!k.lesson&&x.lesson) k.lesson=x.lesson;
+    if(x.note&&!String(k.note||"").includes(x.note)) k.note=[k.note,x.note].filter(Boolean).join("\n");
+    const h=new Set((k.examples||[]).map(e=>e.ko)); k.examples=[...(k.examples||[]),...(x.examples||[]).filter(e=>!h.has(e.ko))];
+    k.also=[...new Set([...(k.also||[]),...(x.also||[]),x.folder])].filter(f=>f&&f!==k.folder); put.set(k.id,k); gone.push(x); };
+  for(const x of [...cards]){ const k=id2.get(dup[x.id]); if(k) join(k,x); }
+  for(const c of cards){ if(gone.includes(c)||String(c.id).startsWith("w-sfx-")) continue; const q=koKey(c); if(q) by.has(q)?by.get(q).push(c):by.set(q,[c]); }
+  for(const L of by.values()){ if(L.length<2) continue; L.sort((a,b)=>pr(a)-pr(b)||(a.created||0)-(b.created||0));
+    for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const u=uzSet(L[i]); if([...uzSet(L[j])].some(z=>u.has(z))) join(L[i],L[j]); } }
+  if(!gone.length) return 0;
+  await persistMany([...put.values()]); const t=(await idb.get("deleted"))||{}, now=Date.now(); for(const x of gone) t[x.id]=now; await idb.set("deleted",t);
+  for(const x of gone) await idb.del(x.id); const G=new Set(gone.map(x=>x.id)); cards=cards.filter(c=>!G.has(c.id)); return gone.length; }
 let seeding=false;
 async function applySeed(){
   if(seeding || LS.get("seed","")===SEED_ID) return; seeding=true;
@@ -4713,22 +4730,26 @@ async function applySeed(){
     const gT=(await idb.get("gdeleted"))||{}, wT=(await idb.get("deleted"))||{};   // o'chirganlaringiz qaytib qo'shilmaydi
     const ng=s.grammar.filter(g=>!have.has(g.id)&&!gT[g.id]).map((g,i)=>stamp({...g, qa:[], created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(ng.length){ await idb.gPutMany(ng); grams.push(...ng); }
-    for(const f of s.folders){ const o=folders.find(x=>x.id===f.id); if(!o) folders.push({...f, mod:now}); else if(o.name!==f.name||o.emoji!==f.emoji){ o.name=f.name; o.emoji=f.emoji; o.mod=now; } }
+    for(const f of s.folders){ const o=folders.find(x=>x.id===f.id); if(!o) folders.push({...f, mod:now}); else if(o.name!==f.name||o.emoji!==f.emoji||o.ord!==f.ord){ o.name=f.name; o.emoji=f.emoji; o.ord=f.ord; o.mod=now; } }
     await idb.set("folders", folders);
     // mavjud so'zlar: inglizcha tarjima va mavzu papkasi
-    const byKo=new Map(s.words.map(w=>[w.ko.replace(/\s/g,""),w])), fix=[];
-    for(const c of cards){ const w=s.words.find(x=>x.id===c.id) || byKo.get(String(c.ko||"").replace(/\s/g,"")); if(!w) continue; let ch=false;
+    const nDup=await dedupeCards(s.dup);
+    const byKo=new Map(s.words.filter(w=>!w.hom).map(w=>[w.ko.replace(/\s/g,""),w])), byId=new Map([...s.words,...(s.topik||[])].map(w=>[w.id,w])), fix=[];
+    for(const c of cards){ const w=byId.get(c.id) || byKo.get(String(c.ko||"").replace(/\s/g,"")); if(!w) continue; let ch=false;
+      if((w.also||[]).some(f=>f!==c.folder&&!(c.also||[]).includes(f))){ c.also=[...new Set([...(c.also||[]),...w.also])]; ch=true; }
+      if(w.em && c.emoji!==w.emoji){ c.emoji=w.emoji; ch=true; }
+      if(w.ou && c.uz===w.ou){ c.uz=w.uz; ch=true; }
       if(!c.en && w.en){ c.en=w.en; ch=true; }
       if(!c.note && w.note){ c.note=w.note; ch=true; }
       if(!(c.examples||[]).length && (w.examples||[]).length){ c.examples=w.examples.map(x=>({roman:"",...x})); ch=true; }
       if(w.folder && c.folder!==w.folder && (!c.folder || String(c.folder).startsWith("t-") || !folders.find(f=>f.id===c.folder))){ c.folder=w.folder; ch=true; }
       if(ch) fix.push(stamp(c)); }
     if(fix.length) await idb.putMany(fix);
-    const lesOf=c=>(s.les||{})[String(c.ko||"").replace(/\s/g,"")]||[], lf=[];
+    const lesOf=c=>c.hom?[]:(s.les||{})[String(c.ko||"").replace(/\s/g,"")]||[], lf=[];
     for(const c of cards){ const L=lesOf(c); if(String(c.les||[])!==String(L)){ c.les=L; lf.push(stamp(c)); } }
     if(lf.length) await idb.putMany(lf);
     const kos=new Set(cards.map(c=>c.ko)), ids=new Set(cards.map(c=>c.id));
-    const nw=s.words.filter(w=>!kos.has(w.ko)&&!ids.has(w.id)&&!wT[w.id]).map((w,i)=>stamp({roman:"", en:"", note:"", hanja:"", ...w, examples:(w.examples||[]).map(x=>({roman:"",...x})), img:null, les:lesOf(w), created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
+    const nw=s.words.filter(w=>(w.hom||!kos.has(w.ko))&&!ids.has(w.id)&&!wT[w.id]).map((w,i)=>stamp({roman:"", en:"", note:"", hanja:"", ...w, examples:(w.examples||[]).map(x=>({roman:"",...x})), img:null, les:lesOf(w), created:now+i, due:now, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(nw.length){ await idb.putMany(nw); cards.push(...nw); }
     // TOPIK fe'l/sifat ro'yxati: alohida papkalarda, misollari bilan (o'chirilganlari qayta qo'shilmaydi)
     const tomb=(await idb.get("deleted"))||{}, ids2=new Set(cards.map(c=>c.id));
@@ -4737,7 +4758,7 @@ async function applySeed(){
     const tw=tl.map((w,i)=>({w,i})).filter(({w})=>!ids2.has(w.id)&&!tomb[w.id]).map(({w,i})=>stamp({roman:"", hanja:"", img:null, les:lesOf(w), ...w, created:now+5000+i, due:now+Math.floor(i/20)*864e5, reps:0, interval:0, ease:2.5, lapses:0, last:0}));
     if(tw.length){ await idb.putMany(tw); cards.push(...tw); nw.push(...tw); }
     LS.set("seed", SEED_ID); scheduleSync(); renderAll();
-    notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu${fix.length?`, ${fix.length} ta so'zga misol gaplar / inglizcha tarjima qo'shildi`:""}${upd.length?`, ${upd.length} ta mavzuning tushuntirishi darslikdagidek yangilandi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}.`);
+    notice(`📚 Darsliklar yangilandi: ${ng.length} ta yangi mavzu${fix.length?`, ${fix.length} ta so'zga misol gaplar / inglizcha tarjima qo'shildi`:""}${upd.length?`, ${upd.length} ta mavzuning tushuntirishi darslikdagidek yangilandi`:""}${nw.length?`, ${nw.length} ta yangi so'z`:""}${nDup?`, ${nDup} ta takroriy so'z birlashtirildi`:""}.`);
   }catch(e){} finally{ seeding=false; }
 }
 
