@@ -757,6 +757,7 @@ html,body{overflow-x:clip}
 .lib-act{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.lib-act .btn,.ws-go .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:16px;font-size:15.5px}.lib-act em{font-style:normal;font-size:13px;font-weight:750;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.24)}
 .lib-sub{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}.lib-sub button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:16px;background:var(--paper);box-shadow:var(--shadow);font-size:13px;font-weight:650;color:var(--ink)}.lib-sub .ic{color:var(--accent)}
 #libHead .lv-seg{margin-top:14px}.lib-tg{flex-wrap:nowrap;margin:10px 0 4px}.lib-tg .tg:not(.tg-i){flex:1;justify-content:center;padding:0 8px}
+.ag-r{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:6px}.ag-r span{width:62px;flex:none}.ag-r u{flex:1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.ag-r em{display:block;height:100%;background:var(--accent)}.ag-r b{font-size:12.5px;min-width:70px;text-align:right}.ag-l{display:flex;flex-wrap:wrap;gap:6px}.ag-l .tg{white-space:normal;text-align:left;height:auto;min-height:38px}
 .sbox{position:relative}.sbox .field{padding-right:52px}.sbox:has(input:not(:placeholder-shown)){position:sticky;top:8px;z-index:12}.sbox:has(input:not(:placeholder-shown)) .field{background:var(--paper);box-shadow:0 4px 16px rgba(20,24,40,.12)}
 .sb-x{position:absolute;right:4px;top:0;bottom:0;margin:auto;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer}.sbox input:placeholder-shown~.sb-x{display:none}#gBody{margin-top:12px}
 .hub-g4{margin:10px 0 2px}.hub-g4 .tg{flex:1;justify-content:center;padding:0 8px}
@@ -1107,23 +1108,23 @@ function pcmToWav(pcm, rate=24000){ const h=new DataView(new ArrayBuffer(44)), w
   return new Blob([h.buffer,pcm],{type:"audio/wav"}); }
 function findAudio(o){ if(!o||typeof o!=="object") return null; if(o.inlineData&&o.inlineData.data) return {d:o.inlineData.data,m:o.inlineData.mimeType||""};
   if(o.type==="audio"&&o.data) return {d:o.data,m:o.mime_type||o.mimeType||""}; for(const k in o){ const r=findAudio(o[k]); if(r) return r; } return null; }
-async function aiTTS(t){
+async function aiTTS(t,style){
   if(!settings.key) throw new Error("Tabiiy ovoz uchun Sozlamalarda Gemini kalitini kiriting.");
   const voice=LS.get("aiVoice","Kore"), H={"Content-Type":"application/json","x-goog-api-key":settings.key}, base="https://generativelanguage.googleapis.com/v1beta/";
-  const models=[LS.get("ttsModel",""),"gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"].filter((m,i,a)=>m&&a.indexOf(m)===i);
-  let last="";
+  const models=[LS.get("ttsModel",""),"gemini-3.8-flash-lite-tts","gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview"].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  let last="", quota="";
   for(const m of models){
     try{
-      let r=await fetch(base+"interactions",{method:"POST",headers:H,body:JSON.stringify({model:m,input:[{type:"user_input",content:[{type:"text",text:t,annotations:[{type:"speech_metadata",style:"clear, calm Korean teacher, standard Seoul pronunciation"}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{voice}]}})});
+      let r=await fetch(base+"interactions",{method:"POST",headers:H,body:JSON.stringify({model:m,input:[{type:"user_input",content:[{type:"text",text:t,annotations:[{type:"speech_metadata",style:style||"clear, calm Korean teacher, standard Seoul pronunciation"}]}]}],response_format:{type:"audio"},generation_config:{speech_config:[{voice}]}})});
       if(!r.ok && (r.status===404||r.status===400)) r=await fetch(base+"models/"+m+":generateContent",{method:"POST",headers:H,body:JSON.stringify({contents:[{parts:[{text:t}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
       const j=await r.json().catch(()=>({}));
-      if(!r.ok){ last=(j.error&&j.error.message)||("HTTP "+r.status); if(r.status===429) break; continue; }
+      if(!r.ok){ last=(j.error&&j.error.message)||("HTTP "+r.status); if(r.status===429) quota+=last+" "; continue; } // har modelning kunlik limiti alohida
       const a=findAudio(j); if(!a){ last="Javobda ovoz yo'q"; continue; }
       const bytes=b64bytes(a.d), isWav=bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70;
       LS.set("ttsModel",m); return isWav?new Blob([bytes],{type:"audio/wav"}):pcmToWav(bytes);
     }catch(e){ last=e.message; }
   }
-  throw new Error(/quota|exhaust|429/i.test(last)?"Bugungi bepul limit tugadi — qurilma ovozi ishlatiladi.":("Tabiiy ovoz ishlamadi: "+last));
+  throw Object.assign(new Error(quota||/quota|exhaust|429/i.test(last)?"Bugungi bepul limit tugadi — qurilma ovozi ishlatiladi.":("Tabiiy ovoz ishlamadi: "+last)),{quota:!!quota,day:/per ?day|daily/i.test(quota)});
 }
 let curAudio=null;
 function playBlob(b, rate){ if(curAudio){ curAudio.pause(); } const a=new Audio(URL.createObjectURL(b)); a.playbackRate=rate||LS.get("ttsRate",.9)/.9; a.preservesPitch=true; curAudio=a; return a.play().then(()=>a); }
@@ -1150,6 +1151,73 @@ function devSpeak(t, rate){
 }
 const spk = t => canSpeak ? `<button class="iconbtn" data-say="${esc(t)}" title="Eshitish">🔊</button><button class="iconbtn" data-ai="${esc(t)}" title="Tabiiy ovoz (Gemini)">✨</button>` : "";
 document.addEventListener("click", e => { const a=e.target.closest("[data-ai]"); if(a){ e.stopPropagation(); aiSpeak(a.dataset.ai, a); return; } const b=e.target.closest("[data-say]"); if(!b) return; e.stopPropagation(); speak(b.dataset.say); }, true);
+
+/* ===== AVTOMATIK O'QITISH (Gemini ovozi) =====
+   Ilova ochiq paytda har agMin daqiqada bitta so'rov: bir nechta so'z/gap birga o'qitiladi, jimlik bo'yicha kesiladi va har biri aiKey bilan saqlanadi (speak uni o'zi topadi).
+   Kesish shubhali bo'lsa hech narsa saqlanmaydi, to'plam kichrayadi (agN). LS: agOn, agMin, agWhat w|s|b, agCap kunlik so'rov, agLast, agDay {d,n,k}, agN {w,s}, agHold, agErr, agSeen (oxirgi to'plam) */
+let agBusy=false, agTurn=0;
+const agToday=()=>{ const o=LS.get("agDay",{}); return o.d===dayKey()?o:{d:dayKey(),n:0,k:0}; };
+const agOk=t=>/[가-힣]/.test(t)&&/^[가-힣0-9 .,?!'"“”‘’]+$/.test(t)&&t.length<90;
+async function agKeys(){ try{ const d=await audDB(); return await new Promise(r=>{ const q=d.transaction("a").objectStore("a").getAllKeys(); q.onsuccess=()=>{ d.close(); r(new Set(q.result)); }; q.onerror=()=>r(new Set()); }); }catch(e){ return new Set(); } }
+/* navbat: ★ → o'rganilayotgan → qolganlari (dars tartibida); gaplar: shu so'zlarning misollari, keyin gap mashqi */
+async function agQueue(){ await loadSP().catch(()=>{}); const have=await agKeys(), pre=LS.get("aiVoice","Kore")+"|", rk=c=>c.star?0:(c.reps||c.last)?1:2;
+  const C=[...cards].sort((a,b)=>rk(a)-rk(b)||(+a.lesson||63)-(+b.lesson||63)), un=L=>[...new Set(L.map(x=>String(x||"")).filter(agOk))];
+  const w=un(C.map(c=>c.ko)), ws=new Set(w), s=un([...C.filter(c=>rk(c)<2).flatMap(c=>(c.examples||[]).map(e=>e.ko)),...((SPD&&SPD.s)||[]).map(x=>x.ko),...C.flatMap(c=>(c.examples||[]).map(e=>e.ko))]).filter(x=>!ws.has(x));
+  const left=L=>L.filter(x=>!have.has(pre+x)); return {w:left(w),s:left(s),W:w.length,S:s.length}; }
+/* WAV ni jimlik bo'yicha n bo'lakka kesadi; ishonchsiz bo'lsa null */
+async function agSplit(b,T){ const buf=await b.arrayBuffer(), v=new DataView(buf); let o=12, rate=24000, ch=1, bits=16, ds=0, dl=0;
+  while(o+8<=buf.byteLength){ const id=v.getUint32(o), L=v.getUint32(o+4,true); if(id===0x666d7420){ ch=v.getUint16(o+10,true); rate=v.getUint32(o+12,true); bits=v.getUint16(o+22,true); } if(id===0x64617461){ ds=o+8; dl=Math.min(L,buf.byteLength-ds); break; } o+=8+L+(L&1); }
+  if(!ds||bits!==16) return null; const fr=2*ch, N=Math.floor(dl/fr), W=Math.round(rate*.02), m=Math.floor(N/W), e=new Float32Array(m); let mx=0;
+  for(let i=0;i<m;i++){ let q=0; for(let j=0;j<W;j++){ const x=v.getInt16(ds+(i*W+j)*fr,true); q+=x*x; } e[i]=Math.sqrt(q/W); if(e[i]>mx) mx=e[i]; }
+  if(mx<200) return null; const th=mx*.03; let a=0, z=m-1; while(a<m&&e[a]<th) a++; while(z>a&&e[z]<th) z--;
+  const G=[]; for(let i=a;i<=z;){ if(e[i]<th){ let j=i; while(j<=z&&e[j]<th) j++; G.push([i,j]); i=j; } else i++; }
+  const n=T.length, S=G.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0])), len=k=>S[k]?S[k][1]-S[k][0]:0;
+  if(n>1&&(len(n-2)<15||len(n-1)*1.25>len(n-2))) return null; // elementlar orasidagi jimlik gap ichidagidan aniq uzun bo'lishi kerak
+  const cut=S.slice(0,n-1).sort((x,y)=>x[0]-y[0]), P=[]; let st=a; for(const g of cut){ P.push([st,g[0]]); st=g[1]; } P.push([st,z+1]);
+  const sp=P.map(([x,y],i)=>(y-x)/((T[i].match(/[가-힣]/g)||[]).length+(T[i].match(/\d/g)||[]).length*1.6+1)), md=[...sp].sort((x,y)=>x-y)[n>>1];
+  if(n>1&&sp.some(x=>x<md*.42||x>md*2.4)) return null; // uzunligi matnga mos kelmasa — o'tkazib yuborilgan yoki qo'shilib ketgan
+  return P.map(([x,y])=>{ const s=Math.max(0,x-3)*W, f=Math.min(m,y+6)*W; return pcmToWav(new Uint8Array(buf.slice(ds+s*fr,ds+f*fr)),rate*ch); }); }
+const agReset=()=>{ const p=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles"})); return Date.now()+(86400-(p.getHours()*3600+p.getMinutes()*60+p.getSeconds()))*1000+60000; }; // kunlik limit Tinch okeani vaqti bilan yarim tunda yangilanadi
+async function agStep(){ if(agBusy) return 0; if(!settings.key){ LS.set("agErr","Avval Gemini kalitini kiriting."); return 0; } if(!navigator.onLine){ LS.set("agErr","Internet yo'q."); return 0; }
+  agBusy=true; LS.set("agLast",Date.now()); agShow();
+  try{ const q=await agQueue(), w=LS.get("agWhat","b"), k=w!=="b"?w:!q.s.length?"w":!q.w.length?"s":agTurn++%2?"s":"w", n=LS.get("agN",{w:12,s:6}), T=q[k].slice(0,n[k]);
+    if(!T.length){ LS.set("agErr",""); return 0; }
+    const es=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate().catch(()=>null):null; if(es&&es.quota&&es.quota-es.usage<2e8){ LS.set("agErr","Qurilmada joy kam qoldi, o'qitish to'xtatildi."); return 0; }
+    const day=agToday(); day.n++; LS.set("agDay",day); const vo=LS.get("aiVoice","Kore");
+    const b=await aiTTS(T.map(t=>/[.?!]$/.test(t)?t:t+".").join("\n\n"),T.length>1?"clear, calm Korean teacher, standard Seoul pronunciation; reads a list, one line at a time, with a full two-second silence between lines and no pause inside a line":"");
+    const P=await agSplit(b,T); if(!P){ n[k]=Math.max(1,n[k]>>1); LS.set("agN",n); LS.set("agErr","Oxirgi ovoz aniq ajralmadi va saqlanmadi. Keyingi safar kamroq o'qitiladi."); return 0; }
+    const d=await audDB(); await new Promise((y,x)=>{ const t=d.transaction("a","readwrite"), s=t.objectStore("a"); T.forEach((c,i)=>s.put(P[i],vo+"|"+c)); t.oncomplete=()=>{ d.close(); y(); }; t.onerror=t.onabort=()=>x(new Error("Saqlab bo'lmadi: xotira to'lgan bo'lishi mumkin.")); });
+    n[k]=Math.min(k==="w"?20:10,n[k]+1); LS.set("agN",n); day.k+=T.length; LS.set("agDay",day); LS.set("agErr",""); LS.set("agHold",0); LS.set("agSeen",T.map(t=>vo+"|"+t)); return T.length;
+  }catch(e){ if(e.quota) LS.set("agHold",e.day?agReset():Date.now()+36e5); LS.set("agErr",e.quota?"Gemini limiti tugadi.":e.message); return 0; }
+  finally{ agBusy=false; agShow(); } }
+/* yopiq turgan vaqt uchun ochilganda ko'pi bilan 3 ta to'plam (oralari 25 s — daqiqalik limit) */
+let agMore=0, agNext=0;
+function agTick(){ if(!LS.get("agOn",false)||agBusy||!settings.key||!navigator.onLine||Date.now()<LS.get("agHold",0)||agToday().n>=LS.get("agCap",20)) return;
+  const gap=LS.get("agMin",15)*60000, el=Date.now()-LS.get("agLast",0);
+  if(el>=gap){ agMore=Math.min(3,Math.floor(el/gap))-1; } else if(agMore>0&&Date.now()>=agNext) agMore--; else return;
+  agNext=Date.now()+25000; agStep(); }
+function agInit(){ setTimeout(agTick,8000); setInterval(agTick,10000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") agTick(); }); }
+const agT=t=>new Date(t).toLocaleTimeString("uz",{hour:"2-digit",minute:"2-digit",hour12:false});
+const agSeg=(k,L,v)=>`<div class="lv-seg">${L.map(([x,t])=>`<button type="button" data-ag="${k}" data-v="${x}" class="${String(v)===String(x)?"on":""}">${t}</button>`).join("")}</div>`;
+const agSum=()=>LS.get("agOn",false)?`Yoniq: har ${LS.get("agMin",15)} daqiqada · bugun ${agToday().k} ta`:"O'chiq: so'z va gaplarni Gemini o'zi o'qib saqlaydi";
+function agBlock(){ return `<label class="switch"><input type="checkbox" id="agOn" ${LS.get("agOn",false)?"checked":""}><i></i><b>O'zi o'qib, saqlab borsin</b></label>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">Ilova ochiq turganda ishlaydi. Yopiq bo'lsa kutadi va ochganingizda davom etadi.</p>
+    <div class="lbl">Necha daqiqada</div>${agSeg("agMin",[[10,"10"],[15,"15"],[20,"20"],[30,"30"],[60,"60"]],LS.get("agMin",15))}
+    <div class="lbl">Nimani o'qisin</div>${agSeg("agWhat",[["w","So'zlar"],["s","Gaplar"],["b","Ikkalasi"]],LS.get("agWhat","b"))}
+    <div class="lbl">Bir kunda ko'pi bilan nechta so'rov</div>${agSeg("agCap",[[5,"5"],[10,"10"],[20,"20"],[30,"30"]],LS.get("agCap",20))}
+    <div id="agSt" style="margin-top:14px"></div>
+    <button type="button" class="btn" id="agNow" style="width:100%;margin-top:10px">Hozir bittasini o'qitish</button>`; }
+async function agShow(){ const sm=document.querySelector('[data-sk="auto"] summary small'); if(sm) sm.textContent=agSum(); const el=$("#agSt"); if(!el) return; const b=$("#agNow"); if(b){ b.disabled=agBusy; b.innerHTML=agBusy?'<span class="spinner"></span> Gemini o\'qiyapti…':"Hozir bittasini o'qitish"; }
+  const q=await agQueue(), D=agToday(), hold=LS.get("agHold",0), err=LS.get("agErr",""), on=LS.get("agOn",false), sn=LS.get("agSeen",[]), row=(t,a,z)=>`<div class="ag-r"><span>${t}</span><u><em style="width:${z?a/z*100:0}%"></em></u><b>${a}/${z}</b></div>`;
+  if(!el.isConnected) return; const nx=LS.get("agLast",0)+LS.get("agMin",15)*60000;
+  const st=!settings.key?"Gemini kaliti kiritilmagan. Uni quyidagi «Gemini kaliti» bo'limida kiriting.":hold>Date.now()?`Gemini limiti tugadi. ${new Date(hold).toDateString()===new Date().toDateString()?"Bugun":"Ertaga"} ${agT(hold)} da davom etadi.`:err?err:D.n>=LS.get("agCap",20)?"Bugungi so'rovlar tugadi, ertaga davom etadi.":!on?"":nx>Date.now()?`Keyingisi: ${agT(nx)}`:"Hozir boshlanadi";
+  el.innerHTML=`${row("So'zlar",q.W-q.w.length,q.W)}${row("Gaplar",q.S-q.s.length,q.S)}<p class="muted" style="font-size:12.5px;margin:8px 0 0">Bugun: ${D.n} so'rov, ${D.k} ta saqlandi${st?`<br>${esc(st)}`:""}</p>
+    ${sn.length?`<div class="lbl">Oxirgi saqlanganlar: eshitib tekshiring</div><div class="ag-l">${sn.map(k=>`<button type="button" class="tg" data-agp="${esc(k)}">${esc(k.slice(k.indexOf("|")+1))}</button>`).join("")}</div><button type="button" class="btn sm" id="agBad" style="margin-top:8px">Noto'g'ri o'qilgan, shu to'plamni o'chirish</button>`:""}`; 
+  const bad=$("#agBad"); if(bad) bad.onclick=async()=>{ for(const k of sn) await audDel(k); LS.set("agSeen",[]); agShow(); }; }
+function agWire(){ const o=$("#agOn"); if(!o) return; o.onchange=()=>{ LS.set("agOn",o.checked); if(o.checked){ LS.set("agErr",""); setTimeout(agTick,300); } agShow(); };
+  document.querySelectorAll("[data-ag]").forEach(b=>b.onclick=()=>{ LS.set(b.dataset.ag,isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v); b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); agShow(); });
+  $("#agNow").onclick=()=>agStep(); agShow(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-agp]"); if(b) audGet(b.dataset.agp).then(x=>x&&playBlob(x)); });
 
 /* ================= images ================= */
 async function shrink(blob, max=480, q=.82){
@@ -3122,7 +3190,7 @@ function wireVoice(){
   const at=$("#aiTry"); if(at) at.onclick=()=>aiSpeak("안녕하세요. 만나서 반갑습니다.", at);
   const ap=$("#aiPref"); if(ap) ap.onchange=()=>LS.set("aiPrefer",ap.checked);
   const ms=$("#muteSet"); if(ms) ms.onchange=()=>{ LS.set("mute",ms.checked); updMute(); };
-  const ac=$("#aiClr"); if(ac) ac.onclick=e=>{ e.preventDefault(); aiCache.clear(); indexedDB.deleteDatabase("danEo-audio"); notice("Saqlangan ovozlar o'chirildi."); };
+  const ac=$("#aiClr"); if(ac) ac.onclick=e=>{ e.preventDefault(); aiCache.clear(); audDB().then(d=>{ d.transaction("a","readwrite").objectStore("a").clear(); d.close(); }).catch(()=>{}); notice("Saqlangan ovozlar o'chirildi."); };
 }
 function closeModal(){ $("#modal").classList.remove("on"); cardImgState=null; cardNav=null; }
 $("#modal").onclick=e=>{ if(e.target.id==="modal") closeModal(); };
@@ -3145,6 +3213,9 @@ function openSettings(msg){
       <h5>Transkripsiya (o'qilishi)</h5>
       <label class="switch"><input type="checkbox" id="romSet" ${LS.get("showRoman",false)?"checked":""}><i></i>Doim ko'rsatish</label>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">O'chiq bo'lsa, o'qilishi xira turadi — ustiga bossangiz ochiladi. Takrorlash va mashqda 🔤 tugmasi bilan ham almashtirish mumkin.</p>
+    </div></details>
+    <details class="set-g" data-sk="auto" ${op==="auto"?"open":""}><summary><i>🎙️</i><span><b>Avtomatik o'qitish</b><small>${agSum()}</small></span></summary><div class="set-b">
+      ${agBlock()}
     </div></details>
     <details class="set-g" data-sk="google" ${op==="google"?"open":""}><summary><i>☁️</i><span><b>Google hisobi</b><small>${LS.get("gsign",false)?esc(LS.get("gEmail","")||"ulangan"):"Ulanmagan: telefon va kompyuterni bir xil qilish uchun kiring"}</small></span></summary><div class="set-b">
       ${GOOGLE_CLIENT_ID ? (LS.get("gsign",false)
@@ -3185,7 +3256,7 @@ function openSettings(msg){
         : `<p class="muted" style="font-size:13px;margin:0">Chrome menyusi (⋮) → <b>«Ilovani o'rnatish»</b> yoki <b>«Bosh ekranga qo'shish»</b>.</p>`}
     </div></details>`;
   document.querySelectorAll(".set-g").forEach(d=>d.ontoggle=()=>{ if(d.open){ LS.set("setOpen",d.dataset.sk); document.querySelectorAll(".set-g[open]").forEach(x=>{ if(x!==d) x.open=false; }); } else if(LS.get("setOpen","")===d.dataset.sk) LS.set("setOpen",""); });
-  $("#modal").classList.add("on");
+  $("#modal").classList.add("on"); agWire();
   $("#mx").onclick=closeModal; $("#modalBox").scrollTop=again?sc:0;
   $("#keySave").onclick=async()=>{
     const k=$("#keyIn").value.trim(); if(!k) return;
@@ -5461,7 +5532,7 @@ async function init(){
   if(!LS.get("gsign",false)) applySeed(); else setTimeout(applySeed, 20000);
   if(!settings.key) notice(`Boshlash uchun bepul Gemini kalitini kiriting: <a href="#" id="nk" style="color:inherit;font-weight:800">⚙️ Sozlamalarni ochish</a>`), $("#nk") && ($("#nk").onclick=e=>{e.preventDefault();openSettings();});
 }
-init().then(()=>{ usInit(); setTimeout(ykAuto,4000); setInterval(ykAuto,60000); });
+init().then(()=>{ usInit(); agInit(); setTimeout(ykAuto,4000); setInterval(ykAuto,60000); });
 })();
 </script>
 </body>
