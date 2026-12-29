@@ -769,6 +769,9 @@ html,body{overflow-x:clip}
 .rh-l{padding:4px 14px}.h-g{display:block;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.h-g:first-child{border-top:0}.h-gt{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:15px}.h-gt em{font-style:normal;color:var(--muted);font-size:20px;line-height:1}
 .rh-w{margin-top:8px}.rh-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.rh-r:first-child{border-top:0}.rh-r b{flex:none;max-width:45%;font-size:16px}.rh-r>span:not(.star){flex:1;min-width:0;color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rh-r small{flex:none;font-weight:700}.rh-r .star{position:static;flex:none}
 .gh{margin-top:18px;padding:14px;border:1.5px solid var(--line);border-radius:18px}.gh-h{margin:4px 0 10px;font-size:15px}.gh-n{margin:10px 0 0;font-size:13.5px;color:var(--amber);font-weight:650}
+.tip-go{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--amber) 13%,var(--paper));font:inherit;color:var(--ink);text-align:left;cursor:pointer}.tip-go .ic{color:var(--amber);width:24px;height:24px}.tip-go span{flex:1}.tip-go b{display:block;font-size:15px}.tip-go small{color:var(--muted);font-size:12.5px}.tip-go em{font-style:normal;color:var(--muted);font-size:20px}
+.tip{display:block;max-width:760px}.tip .panel{margin-top:10px;padding:15px 16px}.tip-b>b{font-size:15.5px}.tip p{margin:6px 0 0;font-size:15px;line-height:1.55}.tip-i{background:var(--tint)}.tip-q{background:color-mix(in srgb,var(--amber) 13%,var(--paper))}.tip-q p{font-weight:650}.tip-li{margin-top:8px;padding-left:16px;position:relative;font-size:14.5px;line-height:1.5}.tip-li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tip-g .lib-act .btn:only-child{grid-column:1/-1}.tip-t,.tip-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.tip-t{font-size:13.5px}.tip-h b{font-size:16.5px}.tip-h span{font-size:12.5px;flex:none}.tip-g .rh-r>span:not(.star){white-space:normal}.rh-r.hid>span:not(.star){filter:blur(6px);user-select:none}
 .sbox{position:relative}.sbox .field{padding-right:52px}.sbox:has(input:not(:placeholder-shown)){position:sticky;top:8px;z-index:12}.sbox:has(input:not(:placeholder-shown)) .field{background:var(--paper);box-shadow:0 4px 16px rgba(20,24,40,.12)}
 .sb-x{position:absolute;right:4px;top:0;bottom:0;margin:auto;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer}.sbox input:placeholder-shown~.sb-x{display:none}#gBody{margin-top:12px}
 .hub-g4{margin:10px 0 2px}.hub-g4 .tg{flex:1;justify-content:center;padding:0 8px}
@@ -3055,6 +3058,31 @@ function folderStats(id){
   const all=cards.filter(c=>fMatch(c,id)), list=String(id).startsWith("★")?uniqKo(all):all, now=Date.now();
   return {n:list.length, due:list.filter(c=>!isNew(c)&&(c.due||0)<=now).length, nw:list.filter(isNew).length, mature:list.filter(c=>(c.interval||0)>=21).length};
 }
+/* ===== QO'LLANMA (papkani qanday yodlash) =====
+   tips.json {papka id:{w nega unutiladi, i obraz, g[[guruh, ilgak, [so'zlar]]], x[] adashtirmang, s[] mashq, q bir nafasda}}, "*" — umumiy (dars, TOPIK, o'z papkalari: guruhlar o'zi tuziladi). libTip — ochiq qo'llanma papkasi */
+let TIPS=null, libTip=null, tipHide=false;
+async function loadTips(){ if(!TIPS) TIPS=await (await fetch("tips.json",{cache:"no-cache"})).json(); return TIPS; }
+function tipOpen(id,y){ if(tab!=="library") $("nav.tabs button[data-tab=library]").click(); $("#search").value=""; libFolder=id; libTip=id; renderLibrary(); window.scrollTo(0,y||0); if(y) requestAnimationFrame(()=>window.scrollTo(0,y)); }
+function tipGroups(id,t){ const L=uniqKo(cards.filter(c=>fMatch(c,id)&&!String(c.id).startsWith("w-sfx-"))), by=new Map(L.map(c=>[koKey(c),c])), used=new Set(), G=[];
+  for(const [n,k,w] of t.g||[]){ const c=w.map(x=>by.get(x.replace(/\s/g,""))).filter(Boolean); c.forEach(x=>used.add(x.id)); if(c.length) G.push({n,k,c}); }
+  const rest=L.filter(c=>!used.has(c.id)).sort((a,b)=>isNew(b)-isNew(a)); if(!rest.length) return G;
+  if(G.length){ G.push({n:"Boshqa so'zlar",k:"Yuqoridagilar o'rnashgach, 8 tadan oling.",c:rest.slice(0,8),all:rest.length}); return G; }
+  for(let i=0;i<Math.min(40,rest.length);i+=8) G.push({n:`${i/8+1}-guruh`,k:"",c:rest.slice(i,i+8)}); return G; }
+function renderTip(head,grid,f){ const id=libFolder; grid.className="tip"; head.innerHTML=`<div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>Qanday oson yodlash</b><div class="muted" style="font-size:12.5px">${esc(f?f.name:"Papka")}</div></div></div>`;
+  $("#libBack").onclick=()=>{ libTip=null; renderLibrary(); window.scrollTo(0,0); };
+  if(!TIPS){ grid.innerHTML=`<div class="muted" style="padding:20px;text-align:center"><span class="spinner"></span></div>`; loadTips().then(()=>{ if(libTip===id&&libFolder===id) renderLibrary(); }).catch(()=>{ grid.innerHTML=`<div class="muted" style="padding:20px;text-align:center">Qo'llanma yuklanmadi. Internetni tekshirib, qayta oching.</div>`; }); return; }
+  const own=TIPS[id], t=own||TIPS["*"], c0=TIPS["*"], af=AFXM.get(id), G=tipGroups(id,t), li=L=>L.map(x=>`<div class="tip-li">${mdInline(x)}</div>`).join(""), bx=(h,b)=>`<div class="panel tip-b"><b>${h}</b>${b}</div>`;
+  grid.innerHTML=`${bx("Nega esdan chiqadi",`<p>${mdInline(af?`${af.s} — ${af.n} Bitta qo'shimchani bilsangiz, undagi hamma so'zning yarmi tayyor.`:t.w)}</p>`)}<div class="panel tip-b tip-i"><b>Ko'z oldingizga keltiring</b><p>${mdInline(t.i)}</p></div>
+  <div class="sec-h">${own?"Guruhlab yodlang":"Oz-ozdan yodlang"}</div><div class="tip-t"><span class="muted">Kuniga 1–2 guruh oling</span>${tgl("data-tph",tipHide,tipHide?0:1,"flip","Tarjimani berkitish")}</div>
+  ${G.map((g,i)=>{ const n=g.c.filter(c=>!isNew(c)).length; return `<div class="panel tip-g"><div class="tip-h"><b>${esc(g.n)}</b><span class="muted">${g.all?`${g.all} tadan 8 tasi`:`${n}/${g.c.length} o'rganilgan`}</span></div>${g.k?`<p>${mdInline(g.k)}</p>`:""}<div class="rh-w">${g.c.map(c=>`<div class="rh-r ${tipHide?"hid":""}" role="button" data-rw="${esc(c.id)}"><b class="ko">${esc(c.ko)}</b><span>${esc(c.uz)}</span>${starBtn("w",c)}</div>`).join("")}</div>
+    <div class="lib-act" style="margin-top:10px"><button class="btn primary" data-tpl="${i}">${ic("rep")}${n<g.c.length?"Yodlash":"Takrorlash"}</button>${g.c.length<4?"":`<button class="btn" data-tpt="${i}">${ic("target")}Test</button>`}</div></div>`; }).join("")}
+  ${t.x.length?bx("Adashtirmang",li(t.x)):""}${bx("Shunday mashq qiling",li([...t.s,...(own?[c0.s[0]]:[]),"Ertaga yangi guruh olishdan oldin kechagisini «Tarjimani berkitish» bilan eslang. Keyin 3 kundan so'ng yana."]))}<div class="panel tip-b tip-q"><b>Bir nafasda</b><p>${mdInline(t.q)}</p></div>`;
+  const bk=()=>{ const y=window.scrollY; return {l:"Qo'llanma",go:()=>tipOpen(id,y)}; };
+  grid.querySelector("[data-tph]").onclick=()=>{ const y=window.scrollY; tipHide=!tipHide; renderLibrary(); window.scrollTo(0,y); };
+  grid.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{ const c=G[+b.dataset.tpl].c; txLearn(starFirst(c).map(x=>x.id),!c.some(isNew),bk()); });
+  grid.querySelectorAll("[data-tpt]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpt; wsOpen(G[i].c,"q:"+id+":"+i,bk()); });
+  grid.querySelectorAll("[data-rw]").forEach(b=>b.onclick=()=>{ if(b.classList.contains("hid")){ b.classList.remove("hid"); speak(b.querySelector(".ko").textContent); return; } openCardIn(b,"rw"); }); }
+
 function renderLibrary(){
   const lack = cards.filter(c=>!c.en).length, fb=$("#enFill");
   if(fb && !fb.querySelector(".spinner")) fb.innerHTML = lack ? `<div class="en-fill"><span>🇬🇧 ${lack} ta kartada inglizcha tarjima yo'q.</span><button class="btn sm blue" id="enBtn">Qo'shish (${Math.ceil(lack/25)} ta so'rov)</button></div>` : (fb.querySelector(".status")?fb.innerHTML:"");
@@ -3063,7 +3091,7 @@ function renderLibrary(){
   const unsorted=cards.filter(c=>!String(c.folder||"").startsWith("t-")).length;
   if(!q && !libFolder){
     // papkalar ko'rinishi
-    libMix=null;
+    libMix=null; libTip=null;
     const used=folders.filter(f=>cards.some(c=>c.folder===f.id) || String(f.id).startsWith("t-")).sort((a,b)=>(a.ord||0)-(b.ord||0));
     const lg=LS.get("libGroup","theme");
     head.innerHTML = `<div class="lv-seg">${LGS.map(([v,l])=>`<button data-lg="${v}" class="${lg===v?"on":""}">${l}</button>`).join("")}</div>` + (lg==="theme" && unsorted ? `<div class="en-fill"><span>🗂 ${unsorted} ta so'z mavzusiz papkalarda.</span><button class="btn sm blue" id="sortBtn">Mavzular bo'yicha saralash</button></div>` : "");
@@ -3094,6 +3122,7 @@ function renderLibrary(){
   const s = libFolder && !q ? folderStats(libFolder) : null, an=!q&&String(libFolder).startsWith("N:"), hub=!q&&String(libFolder).startsWith("★"), nS=list.filter(c=>c.star).length;
   const nRev=s?s.due+list.filter(starDue).length+(n=>n+Math.min(s.nw-n,newLeft()))(list.filter(c=>c.star&&isNew(c)).length):0;
   if(an){ const fo=c=>{ const x=folders.find(f=>f.id===c.folder); return x?x.name:"Papkasiz"; }, cnt={}; list.forEach(c=>cnt[fo(c)]=(cnt[fo(c)]||0)+1); list.sort((a,b)=>cnt[fo(b)]-cnt[fo(a)]||fo(a).localeCompare(fo(b))||anList.q.indexOf(a.id)-anList.q.indexOf(b.id)); }
+  if(!q&&libTip&&libTip===libFolder&&!an&&!hub) return renderTip(head,grid,f);
   // aralash tartib: guruhlar (mavzu sarlavhasi, qo'shimcha kartasi) joyida, ichidagi kartalar tasodifiy; papkadan chiqilsa asl tartibga qaytadi
   if(libMix&&libMix.k!==(q?"?":libFolder)) libMix=null;
   if(libMix){ const G=new Map(), gk=c=>an?(folders.some(x=>x.id===c.folder)?c.folder:""):String(c.id).startsWith("w-sfx-"), rn=c=>{ if(!libMix.m.has(c.id)) libMix.m.set(c.id,Math.random()); return libMix.m.get(c.id); };
@@ -3103,6 +3132,7 @@ function renderLibrary(){
     <div class="row lib-act"><button class="btn primary" id="libRev">${ic("rep")}Takrorlash${nRev?`<em>${nRev}</em>`:""}</button><button class="btn" id="libPr">${ic("target")}Test</button></div>`;
   if(hub){ const w=starW(libFolder).length, g=starG(libFolder).length; head.querySelector(".row").innerHTML=w?`<button class="btn primary" data-hub="rev">${ic("rep")}Takrorlash<em>${Math.min(30,w)}</em></button><button class="btn" data-hub="prac">${ic("target")}So'z testi</button>`:""; head.querySelector(".row").insertAdjacentHTML("afterend",w+g?`<div class="lib-sub"><button data-hub="test">${ic("puzzle")}Gap testi</button><button data-hub="listen">${ic("head")}Tinglash</button>${g?`<button data-hub="gram">${ic("pen")}Grammatika</button>`:""}</div>`:"");
     head.querySelector(".lib-head .muted").textContent=`${w} ta so'z · ${g?g+" ta mavzu · ":""}yod bo'lsa, ★ ni qayta bosing`; hubWire(head); if(libFolder==="★"){ head.querySelector(".lib-head").insertAdjacentHTML("afterend",hubSeg); hubSegWire(); } }
+  if(!q&&!hub&&!an&&libFolder!=="all"&&s.n){ head.insertAdjacentHTML("beforeend",`<button class="tip-go" id="tipGo">${ic("bulb")}<span><b>Qanday oson yodlash</b><small>Qo'llanma va tayyor guruhlar</small></span><em>›</em></button>`); $("#tipGo").onclick=()=>tipOpen(libFolder); }
   const af=!q&&AFXM.get(libFolder);
   if(af) head.insertAdjacentHTML("beforeend",`<div class="afx"><b class="ko">${esc(af.s)}${af.h?` <small>${esc(af.h)}</small>`:""}</b><span>${esc(af.n)}</span></div>`);
   const lv=LS.get("libView","all");
