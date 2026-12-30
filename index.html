@@ -784,6 +784,9 @@ html,body{overflow-x:clip}
 .sbox #search{padding-right:92px}.sb-s{position:absolute;right:4px;top:0;bottom:0;margin:auto;width:44px;height:44px;border:0;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}.sb-s svg{width:21px;height:21px}#search:not(:placeholder-shown)~.sb-s{right:46px}
 .sy-f{position:relative}.sy-f textarea{width:100%;font-size:19px;line-height:1.45;padding-right:46px}#syX{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}#syP{display:grid;gap:3px;margin-top:10px;max-height:34vh;overflow:auto}#syP:empty{display:none}#syP .lbl{margin:0}#syP b{font-size:21px;line-height:1.4}#syP span{color:var(--muted);font-size:15px}#syP small{color:var(--muted);font-size:12.5px;margin-top:4px}
 .sy-b{display:grid;grid-template-columns:1.3fr .8fr 1.1fr;gap:8px;margin-top:14px}.sy-b .btn{min-height:50px;padding:0 8px}
+.fbar.kw{display:flex;width:100%}.fbar.kw i{background:var(--green)}.fbar.kw i.w{background:var(--red)}.ftile .kw{margin-top:auto}
+.kw-h{display:grid;gap:7px;margin:10px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);font-size:14px}.kw-h>div b{font-size:20px}.kw-h small{font-size:12.5px;color:var(--muted)}.kw-h>div small{display:block;margin-top:2px}.kw-h .fbar{height:7px;margin:0}
+.hj-l{margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.hj-l b{color:var(--ink);font-weight:650}.hj-l mark{background:var(--tint);color:var(--accent);font-weight:650;border-radius:5px;padding:0 3px}.box .hj-l{margin:12px 0 0;font-size:14.5px}
 .tip{display:block;max-width:760px}.tip .panel{margin-top:10px;padding:15px 16px}.tip-b>b{font-size:15.5px}.tip p{margin:6px 0 0;font-size:15px;line-height:1.55}.tip-i{background:var(--tint)}.tip-q{background:color-mix(in srgb,var(--amber) 13%,var(--paper))}.tip-q p{font-weight:650}.tip-li{margin-top:8px;padding-left:16px;position:relative;font-size:14.5px;line-height:1.5}.tip-li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .tip-g .lib-act .btn:only-child{grid-column:1/-1}.tip-t,.tip-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.tip-t{font-size:13.5px}.tip-h b{font-size:16.5px}.tip-h span{font-size:12.5px;flex:none}.tip-g .rh-r>span:not(.star){white-space:normal}.rh-r.hid>span:not(.star){filter:blur(6px);user-select:none}
 .sbox{position:relative}.sbox .field{padding-right:52px}.sbox:has(input:not(:placeholder-shown)){position:sticky;top:8px;z-index:12}.sbox:has(input:not(:placeholder-shown)) .field{background:var(--paper);box-shadow:0 4px 16px rgba(20,24,40,.12)}
@@ -1095,10 +1098,11 @@ const LGS=[["theme","🗂 Mavzular"],["lesson","📘 Darslar"],["topik","🎓 TO
 const inL=(c,n)=>+c.lesson===n||(c.les||[]).includes(n); // les — so'z yana uchragan boshqa darslar (seed.les)
 function fMatch(c,id){ const a=AFXM.get(id); if(a) return c.id==="w-sfx-"+a.id || a.set.has(String(c.ko||"").replace(/\s/g,""));
   if(String(id).startsWith("★:")) return !!c.star&&fMatch(c,id.slice(2));
+  if(/^[XH]:/.test(id)){ const x=hjX.exec(id); return x?tlv(c)===+x[1]&&(x[2][0]==="H"&&x[2][1]===":"?hjMatch(c,x[2]):fMatch(c,x[2])):hjMatch(c,id); }
   return id==="all" || (id==="★"||id==="★?" ? !!c.star : String(id).startsWith("N:") ? !!anList&&anList.ids.has(c.id) : String(id).startsWith("K:") ? tlv(c)===+id.slice(2) : String(id).startsWith("L:") ? inL(c,+id.slice(2)) : c.folder===id || (c.also||[]).includes(id)); }
 function lessonFolders(){ const ns=[...new Set(cards.map(c=>+c.lesson).filter(n=>n>=19&&n<=110))].sort((a,b)=>a-b);
   return ns.map(n=>({id:"L:"+n, name:n+"-dars", emoji:"📘"})); }
-function fObj(id){ if(String(id).startsWith("★:")){ const f=fObj(id.slice(2))||{name:"Papka",emoji:"📁"}; return {id,name:f.name,emoji:f.emoji}; } return id==="★"||id==="★?" ? {id, name:"Qiyinlarim", emoji:"⭐"} : folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
+function fObj(id){ const xm=hjX.exec(id); if(xm||/^H:/.test(id)){ const s=xm?xm[2]:id, f=/^H:/.test(s)?hjName(s):fObj(s)||{name:"Papka",emoji:"📁"}; return {...f,id,name:f.name+(xm?` (${xm[1]}급)`:"")}; } if(String(id).startsWith("★:")){ const f=fObj(id.slice(2))||{name:"Papka",emoji:"📁"}; return {id,name:f.name,emoji:f.emoji}; } return id==="★"||id==="★?" ? {id, name:"Qiyinlarim", emoji:"⭐"} : folders.find(f=>f.id===id) || (String(id).startsWith("N:")&&anList ? {id, name:anList.t, emoji:anList.i} : String(id).startsWith("L:") ? {id, name:id.slice(2)+"-dars", emoji:"📘"} : String(id).startsWith("K:") ? {id, name:`TOPIK ${id.slice(2)}급`, emoji:"🎓"} : AFXM.has(id) ? affixFolders().find(f=>f.id===id) : null); }
 function inFolder(c){ return fMatch(c,curFolder); }
 function dueCards(){ const now=Date.now(); return cards.filter(c=>inFolder(c)&&(c.due||0)<=now); }
 function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -2222,6 +2226,26 @@ let WLV={};
 fetch("wlevel.json").then(r=>r.json()).then(j=>{ WLV=j; if(tab==="library"&&LS.get("libGroup","theme")==="topik"){ renderLibrary(); renderFolders(); } }).catch(()=>{});
 const tlv=c=>WLV[String(c.ko||"").replace(/\s/g,"")]||(+c.lesson?(+c.lesson<=34?1:2):0);
 function topikFolders(){ return [1,2,3,4,5,6].map(n=>({id:"K:"+n,name:`TOPIK ${n}급`,emoji:"🎓"})).filter(f=>cards.some(c=>fMatch(c,f.id))); }
+/* ===== TOPIK ICHKI PAPKALARI (mavzu / hanja) VA O'ZLASHTIRISH =====
+   hanja.json {c:{belgi:[o'qilishi, ma'nosi]}, w:{so'z(bo'shliqsiz):hanjasi}}, manba work/hj. Papka id: "H:學" (hanja), "H:~1" (hanjasi bor, juftsiz), "H:~0" (hanjasi yo'q); "X:<daraja>|<ichki id>" — daraja ichidagi mavzu yoki hanja. LS kGrp all|theme|hanja.
+   O'zlashtirish: so'z oxirgi marta ishlangan kundagi javoblari (~w:) 75%+ to'g'ri → biladi, aks holda qiynaladi. LS fRes {papka kaliti:[[vaqt, foiz, son]]} — papka testlari natijasi (sinxronda). */
+let HJ={c:{},w:{}}, kwM=null;
+fetch("hanja.json").then(r=>r.json()).then(j=>{ HJ=j; if(tab==="library"&&/^[KX]:/.test(libFolder||"")) renderLibrary(); }).catch(()=>{});
+const hjW=c=>HJ.w[koKey(c)]||"", hjX=/^X:(\d)\|(.+)$/;
+function hjMatch(c,id){ const w=hjW(c); if(id==="H:~0") return !w; if(id==="H:~1"){ const n=tlv(c), T=hjCnt(n); return !!w&&![...w].some(x=>T[x]>1); } return w.includes(id.slice(2)); }
+let hjC={}; function hjCnt(n){ if(hjC.n!==n||hjC.l!==cards.length||hjC.h!==HJ||hjC.v!==WLV){ hjC={n,l:cards.length,h:HJ,v:WLV,T:{}}; for(const c of uniqKo(cards.filter(c=>tlv(c)===n))) for(const x of new Set(hjW(c))) hjC.T[x]=(hjC.T[x]||0)+1; } return hjC.T; }
+const hjName=id=>id==="H:~0"?{id,name:"Hanjasiz so'zlar",emoji:"가"}:id==="H:~1"?{id,name:"Boshqa hanja so'zlari",emoji:"字"}:{id,name:`${(HJ.c[id.slice(2)]||["",""])[0]} · ${(HJ.c[id.slice(2)]||["","hanja"])[1]}`,emoji:id.slice(2)};
+function subFolders(n,g){ const L=cards.filter(c=>tlv(c)===n), X=x=>"X:"+n+"|"+x; if(g==="hanja"){ const T=hjCnt(n); return [...Object.keys(T).filter(x=>T[x]>1&&HJ.c[x]).sort((a,b)=>T[b]-T[a]||HJ.c[a][0].localeCompare(HJ.c[b][0],"ko")).map(x=>"H:"+x),"H:~1","H:~0"].filter(x=>L.some(c=>hjMatch(c,x))).map(x=>({...hjName(x),id:X(x)})); }
+  return folders.filter(f=>L.some(c=>fMatch(c,f.id))).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(f=>({...f,id:X(f.id)})); }
+/* 學校 → «學 o'qish + 校 maktab» */
+const hjLine=(c,b)=>{ const w=hjW(c); return w?`<div class="hj-l"><b>${w}</b> ${[...w].map(x=>HJ.c[x]?`${x===b?"<mark>":""}${x} ${esc(HJ.c[x][1].split(/[;,]/)[0])}${x===b?"</mark>":""}`:x).join(" + ")}</div>`:""; };
+function kwMap(){ if(kwM) return kwM; const D=mergedDays(), id=new Map(cards.map(c=>["~w:"+c.id,koKey(c)])), last={}; kwM=new Map(); for(const d in D) for(const k in D[d]){ const w=id.get(k); if(w===undefined) continue; if(!last[w]||d>last[w]){ last[w]=d; kwM.set(w,[...D[d][k]]); } else if(d===last[w]){ const a=kwM.get(w); a[0]+=D[d][k][0]; a[1]+=D[d][k][1]; } } return kwM; }
+function kwStat(L){ const M=kwMap(), U=uniqKo(L), o={n:U.length,k:0,w:0}; for(const c of U){ const a=M.get(koKey(c)); if(a&&a[0]) a[1]/a[0]>=.75?o.k++:o.w++; } o.p=o.n?Math.floor(o.k/o.n*100):0; return o; }
+const kwBar=s=>`<span class="fbar kw"><i style="width:${s.n?s.k/s.n*100:0}%"></i><i class="w" style="width:${s.n?s.w/s.n*100:0}%"></i></span>`;
+const fTile=(f,s,k)=>`<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw&&!k.k&&!k.w?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span>${k.k||k.w?`<span class="fm"><span style="color:var(--green)">${k.p}% yodda</span>${k.w?` · <span style="color:var(--red)">${k.w} ta qiyin</span>`:""}</span>`:""}${kwBar(k)}</button>`;
+function kwHead(id,L){ const s=kwStat(L), T=(LS.get("fRes",{})["f:"+id]||[]).slice(-5), rest=s.n-s.k-s.w; return `<div class="kw-h"><div><b>${s.p}%</b> yodda<small>${s.k} ta biladi · ${s.w} ta qiyin · ${rest} ta hali tekshirilmagan</small></div>${kwBar(s)}${T.length?`<small>Testlar: ${T.map((x,i)=>i===T.length-1?`<b>${x[1]}%</b>`:x[1]+"%").join(" → ")}${T.length>1?"":` (${T[0][2]} ta so'z)`}</small>`:""}</div>`; }
+function fResAdd(key,p,n){ if(!/^f:/.test(key||"")) return; const R=LS.get("fRes",{}); R[key]=[...(R[key]||[]),[Date.now(),p,n]].slice(-8); LS.set("fRes",R); scheduleSync(); }
+
 function gPartHTML(){ const p=gPart(), l=LS.get("gTkL",1);
   const n=gDue().length, tb=(k,i,b,s,e)=>`<button class="gp-tab ${p===k?"on":""}" data-gp="${k}"><i>${i}</i><span><b>${b}</b><small>${s}</small></span>${e?`<em>${e}</em>`:""}</button>`;
   return `<div class="gp-tabs">${tb("rv","🔔","Takrorlang",n?"bugun tayyor":"hozircha yo'q",n)}${tb("ib","📘","Ibrat",`${grams.filter(g=>!isTk(g.num)).length} ta mavzu`)}${tb("tk","🎓","TOPIK 1–6",`${Object.values(tkMap().L).flat().length} ta dars`)}</div>${p==="tk"?`<div class="lv-seg gp-lv">${[1,2,3,4,5,6].map(n=>`<button data-gl="${n}" class="${l===n?"on":""}">${n}급</button>`).join("")}</div>`:""}`; }
@@ -2962,7 +2986,7 @@ function wtDone(){ if(pr.rec) return pr.rec; const L=pr.list, an=pr.ans.filter(a
   const S=log.filter(x=>x.sig===a.sig&&x.m===a.m&&x.n===a.n), s=S[0], o=log.find(x=>x.m===a.m), df=(d,f,q)=>Math.abs(d)<q?"deyarli bir xil":d>0?`<b style="color:var(--green)">${f(d)} tezroq 🚀</b>`:`<b style="color:var(--amber)">${f(-d)} sekinroq</b>`; let t="";
   if(s){ const best=Math.min(...S.map(x=>x.ms)); t=`Shu so'zlarni oldin ${wtF(s.ms)}${s.ms<59500?"da":" da"} yechgansiz: ${df(s.ms-ms,wtF,1000)}. To'g'ri javob: ${s.p}% → ${a.p}%.${ms<best&&S.length>1?" 🏆 Yangi rekord!":S.length>1?` Eng yaxshi vaqtingiz: ${wtF(best)}.`:""}`; }
   else if(o){ t=`Shu shakldagi oldingi testda har savolga ${wtD(o.ms/o.n)} soniya ketgan: ${df(o.ms/o.n-ms/an,d=>wtD(d)+" soniya",100)}.`; }
-  if(!pr.dr) LS.set("wtLog",[a,...log].slice(0,80));
+  if(!pr.dr){ LS.set("wtLog",[a,...log].slice(0,80)); if(R) fResAdd(R.key,a.p,L.length); }
   return pr.rec={html:`<div class="wt-r"><b>⏱ ${wtF(ms)}</b><span>har savolga ${wtD(ms/an)} soniya</span>${t?`<p>${t}</p>`:""}</div>`}; }
 function wsNext(){ const R=pr.run; if(!R||!R.last) return ""; const D=wdGet(R.key), un=R.pool.filter(i=>!D.has(i)).length, k=R.last.length, n=Math.min(R.n,un), b=(w,i,t,s)=>`<button class="lv-open" data-wx="${w}"><i>${i}</i><span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
   return `<div class="panel ws-nx" style="margin-top:12px"><h3 style="margin:0 0 8px">Endi qaysi so'zlar?</h3>${un?b("new","🆕",`Boshqalari: ${n} ta`,`Hozirgilar chiqmaydi · hali yechilmagani ${un} ta`):b("new","🎉","Boshidan boshlash",`Ro'yxatdagi ${R.pool.length} ta so'zning hammasi yechildi`)}${b("same","🔁",`Shu ${k} tani qayta`,"Aynan shu so'zlar, vaqtingiz solishtiriladi")}${un?b("mix","🔀","Aralashtirib","Yarmi hozirgilar, yarmi yangilari"):""}</div>`; }
@@ -3139,8 +3163,8 @@ function anListPrac(L){ const A=anList, F=libFolder; wsOpen(L,A?"a:"+A.k+":"+A.t
 let libFolder = null, anList = null; // anList: maslahatdan ochilgan ro'yxat (libFolder "N:…")
 function openAnList(k,t,i,L,o={}){ const b={...(lv||{view:"an",from:"review"})}; lv=null; sp=null; pr=null; $("#search").value=""; $("nav.tabs button[data-tab=library]").click(); anList={k,t,i,ids:new Set(L.map(c=>c.id)),q:starFirst(L).map(c=>c.id),lv:b,...o}; libFolder="N:"+k; renderLibrary(); window.scrollTo(0,0); }
 const fEmoji = f => (f && f.emoji) || "📁";
-function folderStats(id){
-  const all=cards.filter(c=>fMatch(c,id)), list=String(id).startsWith("★")?uniqKo(all):all, now=Date.now();
+function folderStats(id,all=cards.filter(c=>fMatch(c,id))){
+  const list=String(id).startsWith("★")?uniqKo(all):all, now=Date.now();
   return {n:list.length, due:list.filter(c=>!isNew(c)&&(c.due||0)<=now).length, nw:list.filter(isNew).length, mature:list.filter(c=>(c.interval||0)>=21).length};
 }
 /* ===== QO'LLANMA (papkani qanday yodlash) =====
@@ -3195,7 +3219,7 @@ function rcBar(L){ let b=$("#rcBar"); rcL=L; if(!L){ rcStars(null); if(b) b.remo
     if(!x.dataset.ok){ x.dataset.ok=1; x.textContent="Tozalansinmi?"; setTimeout(()=>{ if(x.isConnected){ delete x.dataset.ok; x.innerHTML=ic("undo"); } },3000); return; } rcF=""; rcSet([...A,...B].map(c=>c.id),0); renderLibrary(); }); }
 function rcTap(b,v,L){ const id=b.dataset.c, now=(rcSet([id],v)[id]||[0])[0]; document.querySelectorAll("#grid .tile").forEach(t=>{ if(t.dataset.c!==id) return; t.classList.toggle("rc1",now===1); t.classList.toggle("rc0",now===-1); t.querySelectorAll("[data-rc]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.rc===now)); }); rcBar(L); }
 
-function renderLibrary(){
+function renderLibrary(){ kwM=null;
   const lack = cards.filter(c=>!c.en).length, fb=$("#enFill");
   if(fb && !fb.querySelector(".spinner")) fb.innerHTML = lack ? `<div class="en-fill"><span>🇬🇧 ${lack} ta kartada inglizcha tarjima yo'q.</span><button class="btn sm blue" id="enBtn">Qo'shish (${Math.ceil(lack/25)} ta so'rov)</button></div>` : (fb.querySelector(".status")?fb.innerHTML:"");
   const eb=$("#enBtn"); if(eb) eb.onclick=fillEnglish;
@@ -3211,8 +3235,7 @@ function renderLibrary(){
     const sb=$("#sortBtn"); if(sb) sb.onclick=sortByTheme;
     grid.className="fgrid";
     const tiles=[{id:"all",name:"Hamma so'zlar",emoji:"📚"}, ...(starW().length+starG().length?[fObj("★")]:[]), ...(lg==="affix" ? affixFolders() : lg==="lesson" ? lessonFolders() : lg==="topik" ? topikFolders() : used.filter(f=>folderStats(f.id).n))];
-    grid.innerHTML=tiles.map(f=>{ const s=folderStats(f.id), pct=s.n?Math.round(s.mature/s.n*100):0;
-      return `<button class="ftile" data-lf="${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm">${s.n} ta so'z${s.due?` · <span style="color:var(--red)">${s.due} takrorga</span>`:""}${s.nw?` · <span style="color:var(--blue)">${s.nw} yangi</span>`:""}</span><span class="fbar"><i style="width:${pct}%"></i></span></button>`; }).join("")
+    grid.innerHTML=tiles.map(f=>{ return (M=>fTile(f,folderStats(f.id,M),kwStat(M)))(cards.filter(c=>fMatch(c,f.id))); }).join("")
       || `<div class="muted" style="padding:20px">Hali so'z yo'q.</div>`;
     grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ libListY=window.scrollY; hubFrom=null; libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
     return;
@@ -3224,6 +3247,13 @@ function renderLibrary(){
     hubSegWire(); $("#libBack").onclick=hubBack; head.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{ LS.set("starGrp",b.dataset.sg); renderLibrary(); });
     grid.className="fgrid"; const now=Date.now();
     grid.innerHTML=T.map(({f,n})=>{ const d=n.filter(c=>isNew(c)||(c.due||0)<=now||starDue(c)).length; return `<button class="ftile" data-lf="★:${esc(f.id)}" ${f.color?`style="--fc:${f.color}"`:""}><span class="fe">${fEmoji(f)}</span><b>${esc(f.name)}</b><span class="fm"><span style="color:var(--amber)">★ ${n.length} ta qiyin</span>${d?` · ${d} tasi bugunga`:""}</span></button>`; }).join("")||`<div class="muted" style="grid-column:1/-1;padding:20px;text-align:center">${starW().length?"Bu bo'limda qiyin so'z yo'q. Yuqoridan boshqasini tanlang.":"Hali belgilanmagan. Kartochkadagi ★ ni bossangiz, so'z shu yerda yig'iladi."}</div>`;
+    grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ hubListY=window.scrollY; libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
+    return; }
+  const kl=!q&&/^[KX]:/.test(libFolder)?+libFolder[2]:0, kg=kl?LS.get("kGrp","all"):"all", kSeg=()=>`<div class="lv-seg k-seg">${[["all","Hammasi"],["theme","Mavzular"],["hanja","Hanja"]].map(([v,l])=>`<button data-kg="${v}" class="${kg===v?"on":""}">${l}</button>`).join("")}</div>`, kWire=()=>head.querySelectorAll("[data-kg]").forEach(b=>b.onclick=()=>{ LS.set("kGrp",b.dataset.kg); renderLibrary(); });
+  if(kl&&libFolder[0]==="K"&&kg!=="all"){ libMix=null; libTip=null; const T=subFolders(kl,kg), L=cards.filter(c=>tlv(c)===kl), a=txLast("w"+kl);
+    head.innerHTML=`<div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">🎓</span><div style="flex:1"><b>TOPIK ${kl}급</b><div class="muted" style="font-size:12.5px">${uniqKo(L).length} ta so'z · ${T.length} ta papka</div></div></div>${kwHead(libFolder,L)}${kSeg()}${kg==="hanja"?`<p class="muted" style="font-size:13px;margin:10px 2px 0">Bitta hanja bir nechta so'zda uchraydi. Uning ma'nosini bilsangiz, so'zlarning hammasi osonroq yodda qoladi.</p>`:""}`;
+    kWire(); $("#libBack").onclick=()=>{ libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
+    grid.className="fgrid"; grid.innerHTML=T.map(f=>(M=>fTile(f,folderStats(f.id,M),kwStat(M)))(L.filter(c=>fMatch(c,f.id)))).join("")||`<div class="muted" style="grid-column:1/-1;padding:20px;text-align:center">Ma'lumot yuklanmoqda…</div>`;
     grid.querySelectorAll("[data-lf]").forEach(b=>b.onclick=()=>{ hubListY=window.scrollY; libFolder=b.dataset.lf; renderLibrary(); window.scrollTo(0,0); });
     return; }
   grid.className="grid";
@@ -3240,11 +3270,12 @@ function renderLibrary(){
   if(libMix){ const G=new Map(), gk=c=>an?(folders.some(x=>x.id===c.folder)?c.folder:""):String(c.id).startsWith("w-sfx-"), rn=c=>{ if(!libMix.m.has(c.id)) libMix.m.set(c.id,Math.random()); return libMix.m.get(c.id); };
     list.forEach(c=>{ if(!G.has(gk(c))) G.set(gk(c),G.size); }); list.sort((a,b)=>G.get(gk(a))-G.get(gk(b))||rn(a)-rn(b)); }
   head.innerHTML = q ? `<div class="muted" style="font-size:13px;margin-top:8px">Qidiruv: ${list.length} ta natija</div>` : `
-    <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z · ${s.mature} tasi o'zlashtirilgan</div></div></div>
+    <div class="lib-head"><button class="iconbtn" id="libBack">←</button><span class="fe">${fEmoji(f)}</span><div style="flex:1"><b>${esc(f?f.name:"Papka")}</b><div class="muted" style="font-size:12.5px">${s.n} ta so'z</div></div></div>${hub||an?"":kwHead(libFolder,list)}${kl&&libFolder[0]==="K"?kSeg():""}
     <div class="row lib-act"><button class="btn primary" id="libRev">${ic("rep")}Takrorlash${nRev?`<em>${nRev}</em>`:""}</button><button class="btn" id="libPr">${ic("target")}Test</button></div>`;
   if(hub){ const w=starW(libFolder).length, g=starG(libFolder).length; head.querySelector(".row").innerHTML=w?`<button class="btn primary" data-hub="rev">${ic("rep")}Takrorlash<em>${Math.min(30,w)}</em></button><button class="btn" data-hub="prac">${ic("target")}So'z testi</button>`:""; head.querySelector(".row").insertAdjacentHTML("afterend",w+g?`<div class="lib-sub"><button data-hub="test">${ic("puzzle")}Gap testi</button><button data-hub="listen">${ic("head")}Tinglash</button>${g?`<button data-hub="gram">${ic("pen")}Grammatika</button>`:""}</div>`:"");
     head.querySelector(".lib-head .muted").textContent=`${w} ta so'z · ${g?g+" ta mavzu · ":""}yod bo'lsa, ★ ni qayta bosing`; hubWire(head); if(libFolder==="★"){ head.querySelector(".lib-head").insertAdjacentHTML("afterend",hubSeg); hubSegWire(); } }
-  if(!q&&!hub&&!an&&libFolder!=="all"&&s.n){ head.insertAdjacentHTML("beforeend",`<button class="tip-go" id="tipGo">${ic("bulb")}<span><b>Qanday oson yodlash</b><small>Qo'llanma va tayyor guruhlar</small></span><em>›</em></button>`); $("#tipGo").onclick=()=>tipOpen(libFolder); if(/^L:/.test(libFolder)?!!SPD&&fStories(libFolder).length:/^t-/.test(libFolder)) head.insertAdjacentHTML("beforeend",stGo(libFolder,"lib")); if(!SPD) loadSP().catch(()=>{}); }
+  if(kl) kWire(); const hx=!q&&(/^X:\d\|H:([^~])$/u.exec(libFolder)||[])[1];
+  if(!q&&!hub&&!an&&libFolder!=="all"&&libFolder[0]!=="X"&&s.n){ head.insertAdjacentHTML("beforeend",`<button class="tip-go" id="tipGo">${ic("bulb")}<span><b>Qanday oson yodlash</b><small>Qo'llanma va tayyor guruhlar</small></span><em>›</em></button>`); $("#tipGo").onclick=()=>tipOpen(libFolder); if(/^L:/.test(libFolder)?!!SPD&&fStories(libFolder).length:/^t-/.test(libFolder)) head.insertAdjacentHTML("beforeend",stGo(libFolder,"lib")); if(!SPD) loadSP().catch(()=>{}); }
   const af=!q&&AFXM.get(libFolder);
   if(af) head.insertAdjacentHTML("beforeend",`<div class="afx"><b class="ko">${esc(af.s)}${af.h?` <small>${esc(af.h)}</small>`:""}</b><span>${esc(af.n)}</span></div>`);
   const lv=LS.get("libView","all");
@@ -3256,7 +3287,7 @@ function renderLibrary(){
   head.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{ libMix=+b.dataset.mix?{k:q?"?":libFolder,m:new Map()}:null; libFlip.s.clear(); renderLibrary(); });
   head.querySelectorAll("[data-lo]").forEach(b=>b.onclick=()=>{ const [k,x]=b.dataset.lo.split(":"); LS.set(k,k==="libTap"?x:+x); renderLibrary(); });
   const fk=[libFolder,lv].join("|"); if(libFlip.k!==fk||!flip) libFlip={k:fk,s:new Set()};
-  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ if(an) return anListBack(); if(hub&&libFolder!=="★"){ libFolder="★?"; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,hubListY)); return; } if(hub) return hubBack(); libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
+  const bk=$("#libBack"); if(bk) bk.onclick=()=>{ if(an) return anListBack(); if(hub&&libFolder!=="★"){ libFolder="★?"; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,hubListY)); return; } if(hub) return hubBack(); if(libFolder[0]==="X"){ libFolder="K:"+libFolder[2]; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,hubListY)); return; } libFolder=null; renderLibrary(); requestAnimationFrame(()=>window.scrollTo(0,libListY)); };
   const go=t=>{ curFolder=libFolder; LS.set("folder",curFolder); session=null; pr=null; document.querySelector(`nav.tabs button[data-tab="${t}"]`).click(); };
   const lr=$("#libRev"); if(lr){ lr.onclick=()=>{ go("review"); const q=sessionQueue(false); if(q.length){ runSession(q); window.scrollTo(0,0); } };
     if(an){ lr.innerHTML=`${ic("rep")}${anList.cram||list.some(c=>!isNew(c))?"Takrorlash":"Yodlash"}<em>${s.n}</em>`; lr.onclick=()=>txLearn(anList.q.filter(id=>cards.some(c=>c.id===id)),anList.cram); } }
@@ -3275,12 +3306,12 @@ function renderLibrary(){
     else if(top.length) hd=gH("-","<span>📚</span>","Hamma so'zlar",list.length);
     const cls=isNew(c)?"":((c.due||0)<=now?"due":"ok");
     const fl=flip&&libFlip.s.has((tp?"★":"")+c.id);
-    return hd+`<button class="tile ${pic?"":"nopic"} ${fl?"fl":""} ${rv===1?"rc1":rv===-1?"rc0":""}" data-c="${esc(c.id)}" ${tp?"data-tp":""}>${starBtn("w",c)}${flip?tileBack(c,lv):""}${pic?picHTML(c):""}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${an&&tlv(c)?tlv(c)+"급 · ":""}${dueLabel(c)}</div>${rc?rcBtns(rv):""}</button>`;
+    return hd+`<button class="tile ${pic?"":"nopic"} ${fl?"fl":""} ${rv===1?"rc1":rv===-1?"rc0":""}" data-c="${esc(c.id)}" ${tp?"data-tp":""}>${starBtn("w",c)}${flip?tileBack(c,lv):""}${pic?picHTML(c):""}${lv==="all"||lv==="ko"?`<div class="k ${c.ko.length>8?"long":""}">${esc(c.ko)}</div>`:""}${lv==="all"||lv==="uz"?`<div class="u ${lv==="uz"?"big":""}">${esc(c.uz)}</div>`:""}${lv==="all"||lv==="en"?`<div class="u en ${lv==="en"?"big":""}">${esc(c.en||"—")}</div>`:""}${hx&&lv==="all"?hjLine(c,hx):""}<div class="d"><span class="dot ${cls}"></span>${c.lesson?c.lesson+"-dars · ":""}${an&&tlv(c)?tlv(c)+"급 · ":""}${dueLabel(c)}</div>${rc?rcBtns(rv):""}</button>`;
   }).join("");
   grid.querySelectorAll("[data-c]").forEach(b=>b.onclick=e=>{ const m=e.target.closest("[data-rc]"); if(m) return rcTap(b,+m.dataset.rc,list); if(!flip||e.target.closest("[data-big]")) return openCardIn(b,"c"); if(e.target.closest("[data-say]")) return; tileFlip(b); }); hubG();
-  if(!q && (af || /^[LK]:/.test(libFolder))){
-    const kt=String(libFolder).startsWith("K:"), L=af?affixFolders():kt?topikFolders():lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
-    const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi${af?"":kt?" daraja":" dars"}</small><b>${pv.emoji} ${esc(pv.name)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi${af?"":kt?" daraja":" dars"} →</small><b>${nx.emoji} ${esc(nx.name)}</b></button>`:"<span></span>"}</div>`;
+  if(!q && (af || /^[LKX]:/.test(libFolder))){
+    const kt=String(libFolder).startsWith("K:"), xt=libFolder[0]==="X", L=xt?subFolders(kl,libFolder.includes("|H:")?"hanja":"theme"):af?affixFolders():kt?topikFolders():lessonFolders(), i=L.findIndex(x=>x.id===libFolder), pv=L[i-1], nx=L[i+1];
+    const nav=cls=>`<div class="g-nav ${cls}">${pv?`<button class="btn" data-lnav="${pv.id}"><small>← Oldingi${af||xt?"":kt?" daraja":" dars"}</small><b>${pv.emoji} ${esc(pv.name)}</b></button>`:"<span></span>"}${nx?`<button class="btn primary" data-lnav="${nx.id}"><small>Keyingi${af||xt?"":kt?" daraja":" dars"} →</small><b>${nx.emoji} ${esc(nx.name)}</b></button>`:"<span></span>"}</div>`;
     if(kt){ const l=+libFolder.slice(2), a=txLast("w"+l); head.insertAdjacentHTML("beforeend",`<button class="btn primary" data-txopen="${l}" data-txm="w" style="width:100%;margin-top:10px">🧠 ${l}급 so'zlar testi${a?` · oxirgisi ${a.pct}%`:""}</button>`); }
     head.insertAdjacentHTML("beforeend",nav("top")); grid.insertAdjacentHTML("beforeend",nav("bot"));
     document.querySelectorAll("[data-lnav]").forEach(b=>b.onclick=()=>{ libFolder=b.dataset.lnav; renderLibrary(); window.scrollTo(0,0); });
@@ -3325,7 +3356,7 @@ function openCard(id){
   const c=cards.find(x=>x.id===id); if(!c) return;
   const st = cardImgState && cardImgState.id===id ? cardImgState : (cardImgState={id, open:false, opts:null, loading:false, q:c.img_query||""});
   const nav=cardNavHTML(id);
-  $("#modalBox").innerHTML=`<button class="iconbtn x" id="mx">✕</button><div class="star-m">${starBtn("w",c,1)}</div>${backHTML(c)}
+  $("#modalBox").innerHTML=`<button class="iconbtn x" id="mx">✕</button><div class="star-m">${starBtn("w",c,1)}</div>${backHTML(c)}${hjLine(c)}
     <div class="sec-t">Rasm</div>
     <div class="img-tools">
       <button class="btn sm" id="cFind">🔍 Internetdan topish</button>
@@ -4824,10 +4855,11 @@ function mergeProg(a,b){ a=a||{}; b=b||{}; const o={}, mx=(x,y)=>{ const r={...(
   if(a.fx||b.fx){ const X={...(b.fx||{})}; for(const k in a.fx||{}){ const p=a.fx[k], q=X[k]; if(!q||p.m>q.m||(p.m===q.m&&(p.s||0)>=(q.s||0))) X[k]=p; } o.fx=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
   if(a.trFix||b.trFix){ const X={...(b.trFix||{})}; for(const k in a.trFix||{}) if(!X[k]||a.trFix[k].m>=X[k].m) X[k]=a.trFix[k]; o.trFix=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
   o.txHist={}; for(const l of [1,2,3,4,5,6,"w1","w2","w3","w4","w5","w6"]){ const z=new Map(); for(const x of [...((b.txHist||{})[l]||[]),...((a.txHist||{})[l]||[])]) z.set(x.at,x); if(z.size) o.txHist[l]=[...z.values()].sort((x,y)=>y.at-x.at).slice(0,10); }
+  if(a.fRes||b.fRes){ o.fRes={}; for(const k of [...new Set([...Object.keys(b.fRes||{}),...Object.keys(a.fRes||{})])].sort()) o.fRes[k]=[...new Map([...((b.fRes||{})[k]||[]),...((a.fRes||{})[k]||[])].map(x=>[x[0],x])).values()].sort((x,y)=>x[0]-y[0]).slice(-8); }
   if(a.rcMk||b.rcMk){ const X={...(b.rcMk||{})}; for(const k in a.rcMk||{}) if(!X[k]||a.rcMk[k][1]>=X[k][1]) X[k]=a.rcMk[k]; o.rcMk=Object.fromEntries(Object.entries(X).sort((p,q)=>p[0]<q[0]?-1:1)); }
   if(a.gqs||b.gqs){ o.gqs={}; for(const S of [a.gqs||{},b.gqs||{}]) for(const g in S){ const T=o.gqs[g]||(o.gqs[g]={}); for(const k in S[g]) if(Math.abs(S[g][k])>Math.abs(T[k]||0)) T[k]=S[g][k]; } }
   return o; }
-const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist","fx","trFix","gqs","rcMk"];
+const PROG=["lvHist","lvLast","lvSeen","stRead","planSt","anPlan","newDay","txM","txHist","fx","trFix","gqs","rcMk","fRes"];
 const progLocal=()=>Object.fromEntries(PROG.map(k=>[k,LS.get(k,null)]).filter(x=>x[1]!=null));
 async function syncNow(){
   if(!tokenOk()){ if(LS.get("gsign",false)) cloudState("need"); return; }
